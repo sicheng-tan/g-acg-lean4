@@ -1,0 +1,23 @@
+{
+  "domain_name": "peg_solitaire_tree",
+  "problem_type": "type_I_characterization",
+  "rounds_completed": 1,
+  "gap_trajectory": [
+    0.833333
+  ],
+  "stagnant": false,
+  "mirage_rejection_precision": 0.7143,
+  "counters": {
+    "candidates_evaluated": 0,
+    "conjectures_proposed": 2,
+    "conjectures_killed_by_holdout": 4,
+    "conjectures_killed_by_guide": 1,
+    "conjectures_refuted_by_hunter": 0,
+    "counterexamples_found": 40,
+    "lean_audits_passed": 1,
+    "lean_audits_failed": 2,
+    "abstentions": 0
+  },
+  "verified_count": 1,
+  "nogo_count": 7
+}

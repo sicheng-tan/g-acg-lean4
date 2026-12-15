@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "g-acg-lean4"
+version = "1.0.0"
+description = "G-ACG: Generalized Automated Conjecturing, Mathematical Discovery & Zero-Trust Lean 4 Certification"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+authors = [
+  { name = "sicheng-tan" }
+]
+keywords = ["automated-conjecturing", "mathematical-discovery", "lean4", "formal-verification", "llm-agents"]
+dependencies = []
+
+[project.scripts]
+g-acg = "g_acg.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["g_acg*"]
+
+[tool.setuptools.package-data]
+g_acg = ["configs/*.json"]

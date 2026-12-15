@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run unit test suite & core purity checks
+        run: python3 tests/test_smoke.py
+
+      - name: CLI smoke check (Type I - Coxeter Type D_n)
+        run: >
+          python3 -m g_acg.cli
+          --adapter weak_bruhat_type_d
+          --train-scales 3
+          --holdout-scale 4
+          --hunter-scales 5
+          --hunter-budget 20
+          --runs-dir /tmp/g_acg_ci_runs
+          --run-id ci_type_d
+
+      - name: CLI smoke check (Type I - Peg Solitaire Trees)
+        run: >
+          python3 -m g_acg.cli
+          --adapter peg_solitaire_tree
+          --train-scales 4,5,6
+          --holdout-scale 7
+          --hunter-scales 8
+          --hunter-budget 20
+          --runs-dir /tmp/g_acg_ci_runs
+          --run-id ci_peg_tree
+
+      - name: CLI smoke check (Type II - Near-Skolem Sequences)
+        run: >
+          python3 -m g_acg.cli
+          --adapter near_skolem
+          --train-scales 2,3,4,5
+          --holdout-scale 6
+          --hunter-scales 7
+          --hunter-budget 20
+          --runs-dir /tmp/g_acg_ci_runs
+          --run-id ci_near_skolem

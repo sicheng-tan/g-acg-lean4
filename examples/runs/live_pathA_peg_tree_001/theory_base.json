@@ -1,0 +1,498 @@
+{
+  "domain_name": "peg_solitaire_tree",
+  "problem_type": "type_I_characterization",
+  "round_index": 1,
+  "next_id": 12,
+  "kill_fast_rules": {
+    "kill_fast_test": "Three-stage rapid rejection filter before any deep search or formalization: (1) Scale-invariance & baseline gate: immediately reject fixed constant upper/lower bounds on unbounded invariants (leaves, diameter, deg2_count, n_minus_leaves; cf. NOGO-0002..0005) and verify consistency with known infinite families (P_{2k} solvable, P_{2k+1} for k>=1 unsolvable, stars K_{1,m} for m>=3 unsolvable, double stars DS(a,b) solvable iff |a-b|<=1). (2) Train+holdout exactness gate (n=4..8, 45 trees total, 22 solvable, 15 residual): any global iff candidate must have 0 FP and 0 FN on n=4..8; any sufficient family must have 0 FP on n=4..8 and strictly cover >=2 residual positives on holdout n=8 (or >=1 residual at n=6..7 as a provably infinite structural family). (3) Adversarial n=9 trap gate: immediately reject any candidate misclassifying the known unsolvable MarginHunter witnesses NOGO-0006 (T9:((()()()())(()())), caterpillar with max_leaf_cluster=4), NOGO-0007 (T9:(((()()()()))(()())), spider where distance_2_solvable_bound=true fails), and NOGO-0008 (T9:(((()()))((()))()), diameter-6 degree-3 caterpillar).",
+    "upgrade_trigger": "Promote a candidate conjecture to extended MarginHunter stress-testing (n=9..11 across full, spider, caterpillar, and non-caterpillar slices) and Lean formalization audit when ALL of the following hold: (1) 0 false positives across all trees of order n=4..8 and 0 refutations on all n=9 MarginHunter slices (full, spider, caterpillar); (2) either reduces the holdout n=8 normalized residual gap by >=25% (covering >=3 of the 9 residual solvable trees at n=8, pushing normalized_gap < 0.60) OR achieves 100% precision and 100% recall across n=4..9 on a nontrivial infinite structural slice (such as all spiders or all caterpillars); and (3) is stated purely in scale-invariant graph-theoretic or inductive structural terms (no polynomials or fixed-n cutoffs) directly translatable into a Lean inductive/graph-theoretic proof.",
+    "downgrade_trigger": "Immediately prune any candidate with >=1 false positive on n=4..8, any MarginHunter refutation at n=9, or zero coverage gain over existing baselines (beeler_hoilman_path, double_star_balanced). Downgrade scope from a global tree-wide iff characterization to (a) exact subfamily characterizations (spiders, caterpillars, or bounded branch_points) and/or (b) separate sound inductive sufficient constructions plus sharp necessary obstructions if either: (i) two consecutive global iff candidates are refuted at holdout n=8 or MarginHunter n=9, or (ii) a candidate achieves 100% precision on a clean structural slice (e.g., is_spider or is_caterpillar) while failing recall on multi-branch trees."
+  },
+  "counters": {
+    "candidates_evaluated": 0,
+    "conjectures_proposed": 2,
+    "conjectures_killed_by_holdout": 4,
+    "conjectures_killed_by_guide": 1,
+    "conjectures_refuted_by_hunter": 0,
+    "counterexamples_found": 40,
+    "lean_audits_passed": 1,
+    "lean_audits_failed": 2,
+    "abstentions": 0
+  },
+  "gap_history": [
+    {
+      "round": 1,
+      "normalized_gap": 0.833333,
+      "details": {
+        "largest_train_scale": 7,
+        "holdout_scale": 8,
+        "train_residual_count": 5,
+        "holdout_residual_count": 9
+      },
+      "timestamp": "2026-12-15T08:42:50.035782+00:00"
+    }
+  ],
+  "failure_feedback_queue": [
+    {
+      "round": 1,
+      "timestamp": "2026-12-15T12:24:42.753491+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 1,
+      "target_module": "Frontier.PegSolitaire.BipartiteLeafBound",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/PegSolitaire/BipartiteLeafBound.lean",
+          "line": 237,
+          "kind": "warning",
+          "message": "[warning] `if_neg` has been deprecated: Use `ite_eq_right` instead",
+          "stuck_goal": "Hint: Replace the deprecated name:\n  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/PegSolitaire/BipartiteLeafBound.lean",
+          "line": 237,
+          "kind": "warning",
+          "message": "[warning] `if_pos` has been deprecated: Use `ite_eq_left` instead",
+          "stuck_goal": "Hint: Replace the deprecated name:\n  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/PegSolitaire/BipartiteLeafBound.lean",
+          "line": 239,
+          "kind": "warning",
+          "message": "[warning] `if_neg` has been deprecated: Use `ite_eq_right` instead",
+          "stuck_goal": "Hint: Replace the deprecated name:\n  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/PegSolitaire/BipartiteLeafBound.lean",
+          "line": 239,
+          "kind": "warning",
+          "message": "[warning] `if_neg` has been deprecated: Use `ite_eq_right` instead",
+          "stuck_goal": "Hint: Replace the deprecated name:\n  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/PegSolitaire/BipartiteLeafBound.lean",
+          "line": 241,
+          "kind": "warning",
+          "message": "[warning] `if_neg` has been deprecated: Use `ite_eq_right` instead",
+          "stuck_goal": "Hint: Replace the deprecated name:\n  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲",
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "timestamp": "2026-12-15T12:26:17.620655+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 2,
+      "target_module": "Frontier.PegSolitaire.BipartiteLeafBound",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/PegSolitaire/BipartiteLeafBound.lean",
+          "line": 312,
+          "kind": "other",
+          "message": "[error] No goals to be solved",
+          "stuck_goal": "Some required targets logged failures:\n- Frontier.PegSolitaire.BipartiteLeafBound",
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    }
+  ],
+  "verified": [
+    {
+      "entry_id": "VER-0011",
+      "statement": "For every peg-solvable tree T (and more generally every peg-solvable bipartite graph G = (A U B, E)) of order n >= 4, the bipartite leaf-class excess is non-positive: |L_A| <= |B| and |L_B| <= |A|, where L_A = {v in A : deg(v) = 1} and L_B = {v in B : deg(v) = 1}.",
+      "status": "verified",
+      "kind": "necessary",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "conjecture_id": "CONJ-0002",
+        "attempts": 3,
+        "lean_audit": {
+          "target": "Frontier.PegSolitaire.BipartiteLeafBound",
+          "build_ok": true,
+          "fully_certified": true,
+          "forbidden_hits": [],
+          "axioms_ok": true,
+          "nonstandard_axioms": {},
+          "diagnostics": [],
+          "raw_output_tail": "✔ [1228/1228] Built Frontier.PegSolitaire.BipartiteLeafBound (4.3s)\nBuild completed successfully (1228 jobs).\n\n"
+        },
+        "notes": "Removed the redundant `; omega` on line 312 where `rw [ite_eq_right hL]` already closed the reflexive goal `(0 : ℤ) ≤ 0`."
+      },
+      "lean_module": "Frontier.PegSolitaire.BipartiteLeafBound",
+      "lean_theorems": [
+        "Frontier.PegSolitaire.bipartite_leaf_card_add_endpoints_le",
+        "Frontier.PegSolitaire.bipartite_leaf_card_le_other_class",
+        "Frontier.PegSolitaire.tree_bipartite_leaf_card_le"
+      ],
+      "created_at": "2026-12-15T12:27:14.839256+00:00"
+    }
+  ],
+  "observed": [
+    {
+      "entry_id": "OBS-0001",
+      "statement": "Scale reconnaissance on [4, 5, 6, 7] (holdout 8): largest train n=7 has 6/11 positives, residual=5 (coverage=16.7%).",
+      "status": "observed",
+      "kind": "threshold",
+      "tier": "Unclassified",
+      "round_created": 1,
+      "evidence": {
+        "scale_summaries": {
+          "4": {
+            "scale": 4,
+            "canonical_count": 2,
+            "target_positive_count": 1,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {
+              "beeler_hoilman_path": 1
+            },
+            "secondary_counts": {
+              "solvable": 1,
+              "freely_solvable": 0,
+              "distance_2_solvable_bound": 2
+            }
+          },
+          "5": {
+            "scale": 5,
+            "canonical_count": 3,
+            "target_positive_count": 1,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {
+              "double_star_balanced": 1
+            },
+            "secondary_counts": {
+              "solvable": 1,
+              "freely_solvable": 0,
+              "distance_2_solvable_bound": 2
+            }
+          },
+          "6": {
+            "scale": 6,
+            "canonical_count": 6,
+            "target_positive_count": 3,
+            "residual_count": 1,
+            "coverage_rate": 0.6667,
+            "covered_breakdown": {
+              "beeler_hoilman_path": 1,
+              "double_star_balanced": 1
+            },
+            "secondary_counts": {
+              "solvable": 3,
+              "freely_solvable": 2,
+              "distance_2_solvable_bound": 5
+            }
+          },
+          "7": {
+            "scale": 7,
+            "canonical_count": 11,
+            "target_positive_count": 6,
+            "residual_count": 5,
+            "coverage_rate": 0.1667,
+            "covered_breakdown": {
+              "double_star_balanced": 1
+            },
+            "secondary_counts": {
+              "solvable": 6,
+              "freely_solvable": 0,
+              "distance_2_solvable_bound": 7
+            }
+          },
+          "8": {
+            "scale": 8,
+            "canonical_count": 23,
+            "target_positive_count": 11,
+            "residual_count": 9,
+            "coverage_rate": 0.1818,
+            "covered_breakdown": {
+              "beeler_hoilman_path": 1,
+              "double_star_balanced": 1
+            },
+            "secondary_counts": {
+              "solvable": 11,
+              "freely_solvable": 4,
+              "distance_2_solvable_bound": 19
+            }
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T08:42:50.035838+00:00"
+    }
+  ],
+  "hypothesized": [
+    {
+      "entry_id": "HYP-0009",
+      "statement": "For every peg-solvable tree T (and more generally every peg-solvable bipartite graph G = (A U B, E)) of order n >= 4, the bipartite leaf-class excess is non-positive: |L_A| <= |B| and |L_B| <= |A|, where L_A = {v in A : deg(v) = 1} and L_B = {v in B : deg(v) = 1}.",
+      "status": "hypothesized",
+      "kind": "necessary",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "formal_sketch": "Let T = (A U B, E) be any bipartite graph of order n >= 4, and let L_B = {v in B : deg(v) = 1}. For any peg configuration P subset V(T), define the integer potential Phi(P) = |P cap L_B| - |P cap A|. Lemma 1 (Monotonicity): For every legal jump x -> y -> z turning P into P', Phi(P') >= Phi(P). Proof: (i) If y in B, then x, z in A so |P cap A| is unchanged, and deg(y) >= 2 implies y not in L_B, so |P cap L_B| is unchanged and Delta Phi = 0. (ii) If y in A, then x, z in B so |P' cap A| = |P cap A| - 1, while |P' cap L_B| >= |P cap L_B| - 1, giving Delta Phi >= 0; moreover, if z in L_B then |P' cap L_B| >= |P cap L_B|, giving strict increase Delta Phi >= +1. Lemma 2 (Boundary jumps for n >= 4): Any solution from initial hole h to final peg f uses n - 2 >= 2 distinct jumps. If h in L_B, the first jump must land in h in L_B, contributing Delta Phi >= +1; if f in L_B, the last jump must land in f in L_B, contributing Delta Phi >= +1. Checking all four cases of (h in L_B?, f in L_B?): Phi(P_start) + sum(Delta Phi) <= Phi(P_end) always simplifies to |L_B| - |A| <= 0. By symmetry between A and B, |L_A| <= |B|. Direct 10-line Lean proof by induction on jump lists.",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.95,
+          "conjecture_id": "CONJ-0002",
+          "literature_note": "Leaf-imbalance necessary conditions appear for specific families in Beeler & Hoilman (2011, double stars), Beeler & Walvoort (2015, diameter-4 trees), and Beeler, Green & Harper (Integers 17, 2017, caterpillars), while pagoda/potential weights are classical in peg solitaire; the unified bipartite leaf-class bound |L_A| <= |B| and |L_B| <= |A| for all bipartite graphs of order n >= 4 via Phi(P) = |P cap L_B| - |P cap A| is a clean general structural No-Go obstruction (Tier B).",
+          "rationale": "Sound, non-trivial, and exceptionally clean necessary condition. The potential proof Phi(P) = |P cap L_B| - |P cap A| is airtight: jumps over B preserve Phi, jumps over A satisfy Delta Phi >= 0 (and >= +1 when landing in L_B), and for n >= 4 the first and last jumps are distinct (m = n - 2 >= 2), yielding |L_B| <= |A| (and symmetrically |L_A| <= |B|) across all four (h in L_B?, f in L_B?) cases. Exhaustively verified on all 198 trees of order n=4..10 (0 false negatives; prunes 8/12 unsolvable trees at holdout n=8, 19/23 at n=9, and 30/48 at n=10) and eliminates all three n=9 MarginHunter witnesses (NOGO-0006 excess=+4, NOGO-0007 excess=+1, NOGO-0008 excess=+1) while resolving small-n mirages NOGO-0002 and NOGO-0005.",
+          "relevance_score": 0.95,
+          "tier": "Tier B",
+          "trivial_risk": false
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T09:06:26.391444+00:00"
+    },
+    {
+      "entry_id": "HYP-0010",
+      "statement": "A tree T of diameter 4 (unique center c with q >= 0 pendant leaves and r >= 2 depth-2 branches having a_1, ..., a_r >= 1 leaves, S = sum a_i) is peg-solvable if and only if: (1) bipartite_leaf_excess(T) <= 0 (equivalently S <= r + q and q <= S + 1), (2) T is not isomorphic to P_5 (q=0, r=2, S=2), and (3) T is not an even-legged critical spider S(2^{2k}, 1^{2k+1}) (a_1 = ... = a_r = 1, q = r + 1, and r even).",
+      "status": "hypothesized",
+      "kind": "formula",
+      "tier": "Tier D",
+      "round_created": 1,
+      "evidence": {
+        "formal_sketch": "Every tree T of diameter 4 has a unique center c with q >= 0 pendant leaves and r >= 2 depth-2 branches (neighbors u_1, ..., u_r of c, where u_i has a_i >= 1 pendant leaves; S = sum_{i=1}^r a_i, n = 1 + q + r + S). Bipartition is A = {c} U {all leaves of u_i} (|A| = 1 + S, |L_A| = S) and B = {u_1, ..., u_r} U {q leaves of c} (|B| = r + q, |L_B| = q). Necessity: (1) S <= r + q and q <= S + 1 follow immediately from CONJ-0002 (|L_A| <= |B| and |L_B| <= |A|). (2) P_5 (q=0, r=2, a=(1,1)) is unsolvable by finite check. (3) For the even-legged critical spider S(2^r, 1^{r+1}) with r even (a_1=...=a_r=1, q=r+1), equality |L_B| = |A| = r+1 forces h, f in B (from CONJ-0002 equality analysis), so all r+1 pegs in A are removed by exactly r+1 jumps over c, leaving (n-2)-(r+1) = (3r) - (r+1) = 2r - 1 (odd) jumps over B. Every non-leaf vertex of B is a degree-2 vertex u_i adjacent only to c and its tip v_i in L_A; each jump over u_i toggles v_i, and since v_i starts at 1 and ends at 0, the number of jumps over each u_i is odd. Summing over i=1..r gives 2r - 1 equiv r (mod 2), forcing r odd. Sufficiency: peel balanced leaf pairs (q -> q-1, a_i -> a_i-1) via Rule E with P_4 on edge c-u_i (preserving both S <= r+q and q <= S+1) down to base families S(2^r, 1^q) (all constructed in A(P_2, P_3) via Rules E, R, V) and T(r+2; 2, 1^{r-1}) for even r >= 2.",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.88,
+          "conjecture_id": "CONJ-0003",
+          "literature_note": "Known classical literature baseline (DO NOT claim as novel): the complete necessary and sufficient characterization of peg-solvable trees of diameter 4 was established by R. A. Beeler and C. A. Walvoort, 'Peg solitaire on trees with diameter four', Australasian Journal of Combinatorics 63(3) (2015), 321-332 (following Walvoort's 2013 ETSU M.S. thesis).",
+          "rationale": "Mathematically sound, clean, non-tautological exact characterization of the infinite diameter-4 tree slice, verified exhaustively on all 402 diameter-4 trees of order n=5..15 (0 mismatches) plus boundary witnesses T(6; 2,1,1,1) at n=16 and S(2^5, 1^6) at n=17. The parity obstruction for even-legged critical spiders S(2^{2k}, 1^{2k+1}) follows cleanly from CONJ-0002 equality forcing h, f in B and an odd count 2r - 1 of jumps over B, contradicting r even. Accepted for formalization and coverage of the diameter-4 slice, explicitly flagged Tier D as a known classical result.",
+          "relevance_score": 0.88,
+          "tier": "Tier D",
+          "trivial_risk": false
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T09:06:26.391602+00:00"
+    }
+  ],
+  "nogo_bank": [
+    {
+      "entry_id": "NOGO-0002",
+      "statement": "Small-n mirage killed by holdout: leaves <= 5",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "T8:((()()())()()())"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T08:42:50.037161+00:00"
+    },
+    {
+      "entry_id": "NOGO-0003",
+      "statement": "Small-n mirage killed by holdout: diameter <= 5",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "T8:((((())))((())))",
+          "T8:(((())())((())))"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T08:42:50.037179+00:00"
+    },
+    {
+      "entry_id": "NOGO-0004",
+      "statement": "Small-n mirage killed by holdout: deg2_count <= 4",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "T8:((((())))((())))"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T08:42:50.037187+00:00"
+    },
+    {
+      "entry_id": "NOGO-0005",
+      "statement": "Small-n mirage killed by holdout: n_minus_leaves <= 4",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "T8:((((())))((())))",
+          "T8:(((())(()))(()))",
+          "T8:(((())())((())))"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T08:42:50.037193+00:00"
+    },
+    {
+      "entry_id": "NOGO-0006",
+      "statement": "MarginHunter refuted target/margin at n=9 (slice='full'): witness T9:((()()()())(()())) with margin=-4.0",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier C",
+      "round_created": 1,
+      "evidence": {
+        "obj_id": "T9:((()()()())(()()))",
+        "scale": 9,
+        "target_holds": false,
+        "secondary_predicates": {
+          "solvable": false,
+          "freely_solvable": false,
+          "distance_2_solvable_bound": false
+        },
+        "poly": null,
+        "score": 5.0,
+        "margin": -4.0,
+        "features": {
+          "n": 9,
+          "leaves": 6,
+          "max_deg": 5,
+          "diameter": 4,
+          "deg2_count": 1,
+          "branch_points": 2,
+          "support_count": 2,
+          "max_leaf_cluster": 4,
+          "is_path": false,
+          "is_star": false,
+          "is_spider": false,
+          "is_caterpillar": true,
+          "is_double_star": false,
+          "n_minus_leaves": 3,
+          "leaf_excess": -1
+        },
+        "descriptor": [
+          9,
+          2,
+          4,
+          "cat"
+        ],
+        "covered_by_known": null
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T08:42:50.094759+00:00"
+    },
+    {
+      "entry_id": "NOGO-0007",
+      "statement": "MarginHunter refuted target/margin at n=9 (slice='spider'): witness T9:(((()()()()))(())) with margin=-1.0",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier C",
+      "round_created": 1,
+      "evidence": {
+        "obj_id": "T9:(((()()()()))(()))",
+        "scale": 9,
+        "target_holds": false,
+        "secondary_predicates": {
+          "solvable": false,
+          "freely_solvable": false,
+          "distance_2_solvable_bound": true
+        },
+        "poly": null,
+        "score": 2.0,
+        "margin": -1.0,
+        "features": {
+          "n": 9,
+          "leaves": 5,
+          "max_deg": 5,
+          "diameter": 5,
+          "deg2_count": 3,
+          "branch_points": 1,
+          "support_count": 2,
+          "max_leaf_cluster": 4,
+          "is_path": false,
+          "is_star": false,
+          "is_spider": true,
+          "is_caterpillar": true,
+          "is_double_star": false,
+          "n_minus_leaves": 4,
+          "leaf_excess": -1
+        },
+        "descriptor": [
+          9,
+          1,
+          5,
+          "cat"
+        ],
+        "covered_by_known": null
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T08:42:50.181822+00:00"
+    },
+    {
+      "entry_id": "NOGO-0008",
+      "statement": "MarginHunter refuted target/margin at n=9 (slice='caterpillar'): witness T9:(((()()))((()))()) with margin=-2.0",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier C",
+      "round_created": 1,
+      "evidence": {
+        "obj_id": "T9:(((()()))((()))())",
+        "scale": 9,
+        "target_holds": false,
+        "secondary_predicates": {
+          "solvable": false,
+          "freely_solvable": false,
+          "distance_2_solvable_bound": false
+        },
+        "poly": null,
+        "score": 3.0,
+        "margin": -2.0,
+        "features": {
+          "n": 9,
+          "leaves": 4,
+          "max_deg": 3,
+          "diameter": 6,
+          "deg2_count": 3,
+          "branch_points": 2,
+          "support_count": 3,
+          "max_leaf_cluster": 2,
+          "is_path": false,
+          "is_star": false,
+          "is_spider": false,
+          "is_caterpillar": true,
+          "is_double_star": false,
+          "n_minus_leaves": 5,
+          "leaf_excess": -5
+        },
+        "descriptor": [
+          9,
+          2,
+          5,
+          "cat"
+        ],
+        "covered_by_known": null
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T08:42:50.262968+00:00"
+    }
+  ]
+}

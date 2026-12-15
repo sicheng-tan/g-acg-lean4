@@ -1,0 +1,80 @@
+{
+  "mode": "resume_stage_5bc",
+  "run_id": "live_pathA_peg_tree_001",
+  "run_dir": "/home/tsc/mathlib4/Frontier/g_acg/runs/live_pathA_peg_tree_001",
+  "adapter": "peg_solitaire_tree",
+  "ablation": "full",
+  "formalization_result": {
+    "certified": true,
+    "target_module": "Frontier.PegSolitaire.BipartiteLeafBound",
+    "target_file": "/home/tsc/mathlib4/Frontier/PegSolitaire/BipartiteLeafBound.lean",
+    "last_exec": {
+      "abstain_reason": "",
+      "blocking_subgoal": "",
+      "exported_theorems": [
+        "Frontier.PegSolitaire.bipartite_leaf_card_add_endpoints_le",
+        "Frontier.PegSolitaire.bipartite_leaf_card_le_other_class",
+        "Frontier.PegSolitaire.tree_bipartite_leaf_card_le"
+      ],
+      "file_path": "/home/tsc/mathlib4/Frontier/PegSolitaire/BipartiteLeafBound.lean",
+      "notes": "Removed the redundant `; omega` on line 312 where `rw [ite_eq_right hL]` already closed the reflexive goal `(0 : ℤ) ≤ 0`.",
+      "status": "implemented",
+      "target_module": "Frontier.PegSolitaire.BipartiteLeafBound"
+    },
+    "last_audit": {
+      "target": "Frontier.PegSolitaire.BipartiteLeafBound",
+      "build_ok": true,
+      "fully_certified": true,
+      "forbidden_hits": [],
+      "axioms_ok": true,
+      "nonstandard_axioms": {},
+      "diagnostics": [],
+      "raw_output_tail": "✔ [1228/1228] Built Frontier.PegSolitaire.BipartiteLeafBound (4.3s)\nBuild completed successfully (1228 jobs).\n\n"
+    }
+  },
+  "bandit_router": {
+    "formalizer_concept": {
+      "inherit": {
+        "pulls": 1,
+        "mean_reward": 0.1
+      },
+      "pro": {
+        "pulls": 0,
+        "mean_reward": 0.0
+      }
+    },
+    "formalizer_syntax_fix": {
+      "flash": {
+        "pulls": 1,
+        "mean_reward": 0.1
+      },
+      "inherit": {
+        "pulls": 1,
+        "mean_reward": 1.0
+      }
+    }
+  },
+  "metrics": {
+    "domain_name": "peg_solitaire_tree",
+    "problem_type": "type_I_characterization",
+    "rounds_completed": 1,
+    "gap_trajectory": [
+      0.833333
+    ],
+    "stagnant": false,
+    "mirage_rejection_precision": 0.7143,
+    "counters": {
+      "candidates_evaluated": 0,
+      "conjectures_proposed": 2,
+      "conjectures_killed_by_holdout": 4,
+      "conjectures_killed_by_guide": 1,
+      "conjectures_refuted_by_hunter": 0,
+      "counterexamples_found": 40,
+      "lean_audits_passed": 1,
+      "lean_audits_failed": 2,
+      "abstentions": 0
+    },
+    "verified_count": 1,
+    "nogo_count": 7
+  }
+}

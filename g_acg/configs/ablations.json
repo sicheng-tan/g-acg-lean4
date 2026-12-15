@@ -1,0 +1,37 @@
+{
+  "full": {
+    "enable_peeling": true,
+    "enable_holdout": true,
+    "enable_cegar": true,
+    "enable_attribution_probe": true,
+    "enable_margin_hunter": true,
+    "enable_map_elites": true,
+    "enable_failure_feedback": true,
+    "enable_prove_or_disprove_split": true,
+    "enable_guide_filter": true,
+    "enable_novelty_grounding": true,
+    "enable_static_tier_routing": true
+  },
+  "no_peeling": {
+    "enable_peeling": false
+  },
+  "no_falsification": {
+    "enable_holdout": false,
+    "enable_cegar": false,
+    "enable_attribution_probe": false
+  },
+  "no_holdout": {
+    "enable_holdout": false
+  },
+  "no_margin_search": {
+    "enable_margin_hunter": false,
+    "enable_map_elites": false
+  },
+  "no_sensor_feedback": {
+    "enable_failure_feedback": false,
+    "enable_prove_or_disprove_split": false
+  },
+  "all_strong_model": {
+    "enable_static_tier_routing": false
+  }
+}

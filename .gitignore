@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+.venv/
+venv/
+
+# Local experiment scratch outputs (curated artifacts live under examples/runs/)
+/runs/
+
+# Lean 4 build artifacts (if locally linked)
+.lake/
+*.olean
+*.ilean
+*.trace
+
+# OS & editor junk
+.DS_Store
+*:Zone.Identifier
+.vscode/
+.idea/
