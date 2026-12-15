@@ -17,7 +17,11 @@ import time
 from pathlib import Path
 from typing import Any
 
-PKG_REPO_ROOT = Path(__file__).resolve().parents[2]
+PKG_REPO_ROOT = (
+    Path(__file__).resolve().parents[2]
+    if "__file__" in globals()
+    else Path.cwd().resolve()
+)
 if str(PKG_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(PKG_REPO_ROOT))
 
@@ -26,7 +30,7 @@ def _resolve_lean_project_root() -> Path:
     env = os.environ.get("G_ACG_LEAN_PROJECT_ROOT")
     if env:
         return Path(env)
-    for parent in Path(__file__).resolve().parents:
+    for parent in (PKG_REPO_ROOT, *PKG_REPO_ROOT.parents):
         if (parent / "lakefile.lean").exists() or (parent / "lakefile.toml").exists():
             return parent
     return PKG_REPO_ROOT

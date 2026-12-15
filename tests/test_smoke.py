@@ -104,9 +104,18 @@ def test_peg_solitaire_ground_truth() -> None:
 
 
 def test_p0_stage35_dynamic_peeling_and_antileakage() -> None:
-    # 1. AST security check blocks imports & dunder access
+    # 1. AST security check blocks imports & dunder access, while allowing defensive try/except + isinstance/next/iter
     assert len(validate_safe_python("import os\ndef check(ev): return True")) > 0
     assert len(validate_safe_python("def check(ev): return ev.__class__ is dict")) > 0
+    safe_try = (
+        "def check(ev):\n"
+        "    try:\n"
+        "        x = int(ev['scale'])\n"
+        "        return isinstance(x, int) and next(iter({x})) == x\n"
+        "    except ValueError:\n"
+        "        return False\n"
+    )
+    assert validate_safe_python(safe_try) == []
 
     tmp = Path(tempfile.mkdtemp(prefix="g_acg_p0_"))
     try:
