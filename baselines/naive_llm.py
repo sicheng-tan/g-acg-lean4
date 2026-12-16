@@ -13,6 +13,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -87,7 +88,8 @@ adapter_name = str(wf_args.get("adapter", "peg_solitaire_tree"))
 adapter_kwargs = dict(wf_args.get("adapter_kwargs", {}))
 num_rounds = int(wf_args.get("rounds", 1))
 max_lean_retries = int(wf_args.get("max_lean_retries", 4))
-lean_timeout_sec = int(wf_args.get("lean_timeout_sec", 300))
+lean_timeout_sec = int(wf_args.get("lean_timeout_sec", 360))
+lean_threads = int(wf_args.get("lean_threads", 6))
 run_id = str(wf_args.get("run_id", f"baseline_naive_llm_{adapter_name}_{int(time.time())}"))
 
 LEAN_ROOT = _resolve_lean_root()
@@ -96,7 +98,7 @@ run_dir = RUNS_DIR / run_id
 
 adapter = get_adapter(adapter_name, **adapter_kwargs)
 tb = LivingTheoryBase(run_dir=run_dir, domain_name=adapter.name, problem_type=adapter.problem_type.value)
-auditor = LeanAuditor(project_root=LEAN_ROOT)
+auditor = LeanAuditor(project_root=LEAN_ROOT, lean_threads=lean_threads)
 corpus_searcher = LocalCorpusSearcher()
 router = StaticTierRouter(use_tiered_routing=False)  # Always strong model (`inherit`)
 
@@ -126,9 +128,9 @@ for r in range(1, num_rounds + 1):
     tb.counters["candidates_evaluated"] += 1
     tb.log_trace("naive_proposal", {"round": r, "proposal": proposal})
 
-    target_module = proposal["target_module"]
-    if not target_module.startswith("Frontier."):
-        target_module = "Frontier.Generated.Baselines." + target_module
+    leaf = re.sub(r"[^A-Za-z0-9_]", "_", proposal["target_module"].split(".")[-1]) or "Conjecture"
+    safe_run = re.sub(r"[^A-Za-z0-9_]", "_", run_id)
+    target_module = f"Frontier.Runs.Run_{safe_run}.{leaf}"
     target_file = _module_to_lean_path(LEAN_ROOT, target_module)
     target_file.parent.mkdir(parents=True, exist_ok=True)
 

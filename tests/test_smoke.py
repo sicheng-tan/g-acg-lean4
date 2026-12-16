@@ -37,7 +37,7 @@ from g_acg.core.theory_base import LivingTheoryBase
 from g_acg.core.verifier_sandbox import ConjectureVerifierSandbox, validate_safe_python
 from g_acg.guardrails.experiment_report import collect_run_metrics, render_markdown_table
 from g_acg.guardrails.grounding import LocalCorpusSearcher, MathlibSearcher
-from g_acg.guardrails.lean_auditor import LeanAuditor
+from g_acg.guardrails.lean_auditor import LeanAuditor, _run_with_pgroup_timeout
 from g_acg.guardrails.model_router import StaticTierRouter
 from g_acg.plugins.kronecker_replay import (
     generate_kronecker_valley_replay_module,
@@ -300,6 +300,32 @@ def test_guardrails_router_grounding_lean_and_report() -> None:
     # 7. rp_acg_v1 preset check
     cfg_v1 = load_ablation_preset("rp_acg_v1")
     assert cfg_v1.enable_peeling and cfg_v1.enable_holdout and not cfg_v1.enable_stage35_verifier
+
+    # 8. Resource guardrails: Stage 3.5 timeout catches infinite loops, maxHeartbeats scanner, pgroup timeout
+    sb = ConjectureVerifierSandbox(timeout_sec=0.25)
+    ad_peg = PegSolitaireTreeAdapter()
+    dummy_ev = [ad_peg.eval((4, ((0, 1), (1, 2), (2, 3))))]
+    t_res = sb.verify_conjecture(
+        {"id": "CONJ-LOOP", "kind": "sufficient", "python_predicate": "def check(ev):\n    while True:\n        pass\n"},
+        dummy_ev,
+        dummy_ev,
+    )
+    assert t_res["passed_empirical_gate"] is False and t_res.get("verdict") == "timeout"
+
+    tmp_hb = Path(tempfile.mkdtemp(prefix="g_acg_hb_"))
+    try:
+        bad_lean = tmp_hb / "Bad.lean"
+        bad_lean.write_text(
+            "set_option maxHeartbeats 0\nset_option maxHeartbeats 1000000\nset_option maxHeartbeats 400000\n",
+            encoding="utf-8",
+        )
+        hits = LeanAuditor(project_root=tmp_hb).scan_forbidden_constructs([bad_lean])
+        assert len(hits) == 2, f"Expected 2 maxHeartbeats hits (0 and 1000000), got {hits}"
+    finally:
+        shutil.rmtree(tmp_hb, ignore_errors=True)
+
+    rc, _, _, timed_out = _run_with_pgroup_timeout(["python3", "-c", "import time; time.sleep(5)"], str(REPO_ROOT), timeout_sec=1)
+    assert timed_out is True and rc == -1
     print(f"[PASS] test_guardrails_router_grounding_lean_and_report (mathlib_hits={len(mhits)}, runs={len(rows)})")
 
 

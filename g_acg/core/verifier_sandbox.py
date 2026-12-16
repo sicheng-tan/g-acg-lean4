@@ -10,10 +10,17 @@ from __future__ import annotations
 
 import ast
 import math
+import signal
+import threading
+import time
 from collections import Counter, deque
 from typing import Any, Callable
 
 from .adapter import EvalResult
+
+
+class _SandboxTimeout(Exception):
+    """Raised when an untrusted predicate exceeds its wall-clock time budget."""
 
 
 SAFE_BUILTINS: dict[str, Any] = {
@@ -164,13 +171,18 @@ def eval_result_to_sandbox_dict(ev: EvalResult) -> dict[str, Any]:
 class ConjectureVerifierSandbox:
     """Empirically tests executable conjectures on D_train and unseen D_hold."""
 
+    def __init__(self, timeout_sec: float = 45.0) -> None:
+        self.timeout_sec = float(timeout_sec)
+
     def verify_conjecture(
         self,
         conjecture: dict[str, Any],
         train_evals: list[EvalResult],
         holdout_evals: list[EvalResult],
+        timeout_sec: float | None = None,
     ) -> dict[str, Any]:
         """Measure exact TP/FP/TN/FN and true residual/gap impact on D_train & D_hold."""
+        limit_sec = float(self.timeout_sec if timeout_sec is None else timeout_sec)
         code = str(conjecture.get("python_predicate", "")).strip()
         kind = str(conjecture.get("kind", "necessary"))
         fn, err = compile_safe_predicate(code)
@@ -182,6 +194,8 @@ class ConjectureVerifierSandbox:
                 "passed_empirical_gate": False,
             }
 
+        deadline = time.monotonic() + limit_sec
+
         def score_split(evals: list[EvalResult]) -> dict[str, Any]:
             tp = fp = tn = fn_cnt = 0
             residual_covered = 0
@@ -191,10 +205,14 @@ class ConjectureVerifierSandbox:
             runtime_errors: list[str] = []
 
             for ev in evals:
+                if time.monotonic() > deadline:
+                    raise _SandboxTimeout(f"Predicate execution exceeded {limit_sec:.1f}s")
                 if ev.target_holds and ev.covered_by_known is None:
                     residual_total += 1
                 try:
                     pred = bool(fn(eval_result_to_sandbox_dict(ev)))
+                except _SandboxTimeout:
+                    raise
                 except Exception as exc:
                     runtime_errors.append(f"{ev.obj_id}: {exc}")
                     if len(runtime_errors) >= 3:
@@ -231,8 +249,36 @@ class ConjectureVerifierSandbox:
                 "runtime_errors": runtime_errors,
             }
 
-        tr = score_split(train_evals)
-        ho = score_split(holdout_evals)
+        use_sigalrm = (
+            hasattr(signal, "SIGALRM")
+            and hasattr(signal, "setitimer")
+            and threading.current_thread() is threading.main_thread()
+            and limit_sec > 0
+        )
+        old_handler = None
+
+        def _alarm_handler(_signum: int, _frame: Any) -> None:
+            raise _SandboxTimeout(f"Predicate execution exceeded {limit_sec:.1f}s")
+
+        try:
+            if use_sigalrm:
+                old_handler = signal.signal(signal.SIGALRM, _alarm_handler)
+                signal.setitimer(signal.ITIMER_REAL, limit_sec)
+            tr = score_split(train_evals)
+            ho = score_split(holdout_evals)
+        except _SandboxTimeout as exc:
+            return {
+                "conjecture_id": conjecture.get("id"),
+                "executable": True,
+                "error": str(exc),
+                "passed_empirical_gate": False,
+                "verdict": "timeout",
+            }
+        finally:
+            if use_sigalrm:
+                signal.setitimer(signal.ITIMER_REAL, 0.0)
+                if old_handler is not None:
+                    signal.signal(signal.SIGALRM, old_handler)
 
         has_err = bool(tr["runtime_errors"] or ho["runtime_errors"])
         if has_err:

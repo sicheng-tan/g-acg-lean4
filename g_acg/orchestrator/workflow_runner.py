@@ -13,6 +13,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -69,6 +70,21 @@ def module_to_lean_path(target_module: str) -> Path:
     if not parts or parts[0] != "Frontier":
         parts = ["Frontier", "Generated"] + parts
     return LEAN_PROJECT_ROOT.joinpath(*parts[:-1], parts[-1] + ".lean")
+
+
+def resolve_target_module(proposed_module: str, run_id: str, isolate: bool) -> str:
+    """Optionally isolate generated Lean modules under `Frontier.Runs.Run_<run_id>.<Leaf>`."""
+    mod = str(proposed_module or "Frontier.Generated.Conjecture").strip()
+    parts = [p.strip() for p in mod.split(".") if p.strip()]
+    if not parts:
+        parts = ["Frontier", "Generated", "Conjecture"]
+    if not isolate:
+        return mod if parts[0] == "Frontier" else "Frontier.Generated." + ".".join(parts)
+    leaf = re.sub(r"[^A-Za-z0-9_]", "_", parts[-1]) or "Conjecture"
+    if not leaf[0].isalpha():
+        leaf = "M_" + leaf
+    safe_run = re.sub(r"[^A-Za-z0-9_]", "_", str(run_id or "default"))
+    return f"Frontier.Runs.Run_{safe_run}.{leaf}"
 
 
 async def call_agent_with_retry(
@@ -145,13 +161,20 @@ async def run_stage_5bc_formalization(
     mathlib_searcher: MathlibSearcher,
     selected_conjecture: dict[str, Any],
     formalizer_plan: dict[str, Any],
+    run_id: str = "default",
+    isolate_lean_by_run_id: bool = True,
     max_lean_retries: int = 4,
-    lean_timeout_sec: int = 300,
+    lean_timeout_sec: int = 360,
 ) -> dict[str, Any]:
     """Execute Stage 5B (Mathlib-grounded Lean writing) + Stage 5C (zero-trust audit, Prove-or-Disprove split, repair & hot-register)."""
-    target_module = str(formalizer_plan.get("target_module", "Frontier.Generated.Conjecture"))
-    if not target_module.startswith("Frontier."):
-        target_module = "Frontier.Generated." + target_module
+    target_module = resolve_target_module(
+        str(formalizer_plan.get("target_module", "Frontier.Generated.Conjecture")),
+        run_id=run_id,
+        isolate=isolate_lean_by_run_id,
+    )
+    effective_plan = dict(formalizer_plan)
+    effective_plan["target_module"] = target_module
+    formalizer_plan = effective_plan
     target_file = module_to_lean_path(target_module)
     target_file.parent.mkdir(parents=True, exist_ok=True)
 
@@ -339,9 +362,11 @@ wf_args = args if "args" in globals() and isinstance(args, dict) else {}
 formalize_from_run_id = wf_args.get("formalize_from_run_id")
 execute_lean = bool(wf_args.get("execute_lean", True))
 max_lean_retries = int(wf_args.get("max_lean_retries", 4))
-lean_timeout_sec = int(wf_args.get("lean_timeout_sec", 300))
+lean_timeout_sec = int(wf_args.get("lean_timeout_sec", 360))
+lean_threads = int(wf_args.get("lean_threads", 6))
+isolate_lean_by_run_id = bool(wf_args.get("isolate_lean_by_run_id", True))
 
-auditor = LeanAuditor(project_root=LEAN_PROJECT_ROOT)
+auditor = LeanAuditor(project_root=LEAN_PROJECT_ROOT, lean_threads=lean_threads)
 mathlib_searcher = MathlibSearcher(repo_root=LEAN_PROJECT_ROOT)
 corpus_searcher = LocalCorpusSearcher()
 
@@ -389,6 +414,8 @@ if formalize_from_run_id:
         mathlib_searcher=mathlib_searcher,
         selected_conjecture=selected_target,
         formalizer_plan=saved_plan,
+        run_id=run_id,
+        isolate_lean_by_run_id=isolate_lean_by_run_id,
         max_lean_retries=max_lean_retries,
         lean_timeout_sec=lean_timeout_sec,
     )
@@ -669,6 +696,8 @@ if num_rounds >= start_round:
                         mathlib_searcher=mathlib_searcher,
                         selected_conjecture=selected_target,
                         formalizer_plan=form_plan,
+                        run_id=run_id,
+                        isolate_lean_by_run_id=isolate_lean_by_run_id,
                         max_lean_retries=max_lean_retries,
                         lean_timeout_sec=lean_timeout_sec,
                     )

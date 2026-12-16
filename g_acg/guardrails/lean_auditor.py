@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import os
 import re
+import signal
 import subprocess
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -19,6 +21,37 @@ FORBIDDEN_TOKENS = (
     "extern",
 )
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+MAX_ALLOWED_HEARTBEATS = 400_000
+
+
+def _run_with_pgroup_timeout(
+    cmd: list[str],
+    cwd: str,
+    timeout_sec: int,
+    input_text: str | None = None,
+    env: dict[str, str] | None = None,
+) -> tuple[int, str, str, bool]:
+    """Run subprocess in its own process group so timeouts cleanly kill all child `lean` workers."""
+    proc = subprocess.Popen(
+        cmd,
+        cwd=cwd,
+        stdin=subprocess.PIPE if input_text is not None else None,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        env=env,
+        start_new_session=True,
+    )
+    try:
+        out, err = proc.communicate(input=input_text, timeout=timeout_sec)
+        return proc.returncode, out or "", err or "", False
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        out, err = proc.communicate()
+        return -1, out or "", err or "", True
 
 
 @dataclass
@@ -67,14 +100,17 @@ class LeanAuditReport:
 
 
 class LeanAuditor:
-    """Runs zero-trust Lean 4 static, build (`--wfail`), and axiom audits."""
+    """Runs zero-trust Lean 4 static, build (`--wfail`), and axiom audits with resource guardrails."""
 
-    def __init__(self, project_root: Path) -> None:
+    def __init__(self, project_root: Path, lean_threads: int = 6) -> None:
         self.project_root = Path(project_root)
+        env_threads = os.environ.get("G_ACG_LEAN_THREADS")
+        self.lean_threads = max(1, int(env_threads)) if env_threads else max(1, int(lean_threads))
 
     def scan_forbidden_constructs(self, lean_files: list[Path]) -> list[dict[str, Any]]:
-        """Static audit rejecting sorry / admit / axiom / native_decide / unsafe."""
+        """Static audit rejecting sorry / admit / axiom / native_decide / unsafe / runaway maxHeartbeats."""
         pattern = re.compile(r"\b(" + "|".join(FORBIDDEN_TOKENS) + r")\b")
+        hb_pattern = re.compile(r"\bset_option\s+maxHeartbeats\s+(\d+)\b")
         hits: list[dict[str, Any]] = []
         for path in lean_files:
             if not path.exists():
@@ -102,6 +138,17 @@ class LeanAuditor:
                             "snippet": code_part.strip()[:120],
                         }
                     )
+                for hm in hb_pattern.finditer(code_part):
+                    val = int(hm.group(1))
+                    if val == 0 or val > MAX_ALLOWED_HEARTBEATS:
+                        hits.append(
+                            {
+                                "file": str(path),
+                                "line": lineno,
+                                "token": f"set_option maxHeartbeats {val}",
+                                "snippet": code_part.strip()[:120],
+                            }
+                        )
         return hits
 
     @staticmethod
@@ -155,21 +202,30 @@ class LeanAuditor:
         lake_target: str,
         lean_files: list[Path],
         theorems_to_check: list[str] | None = None,
-        timeout_sec: int = 300,
+        timeout_sec: int = 360,
     ) -> LeanAuditReport:
-        """Build target with `--wfail`, scan forbidden tokens, and audit `#print axioms`."""
+        """Build target with `--fail-fast --wfail`, scan forbidden tokens, and audit `#print axioms`."""
         forbidden = self.scan_forbidden_constructs(lean_files)
-        proc = subprocess.run(
-            ["lake", "--wfail", "build", lake_target],
+        env = dict(os.environ)
+        env["LEAN_NUM_THREADS"] = str(self.lean_threads)
+        rc, out, err, timed_out = _run_with_pgroup_timeout(
+            ["lake", "--fail-fast", "--wfail", "build", lake_target],
             cwd=str(self.project_root),
-            capture_output=True,
-            text=True,
-            timeout=timeout_sec,
-            check=False,
+            timeout_sec=timeout_sec,
+            env=env,
         )
-        combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
-        build_ok = proc.returncode == 0
+        combined = out + "\n" + err
+        build_ok = (rc == 0) and (not timed_out)
         diagnostics = self.parse_lean_errors(combined) if not build_ok else []
+        if timed_out:
+            diagnostics.append(
+                FailureDiagnostic(
+                    file_path=lake_target,
+                    line=None,
+                    kind="timeout",
+                    message=f"lake build timed out after {timeout_sec}s (process group terminated)",
+                )
+            )
         for hit in forbidden:
             diagnostics.append(
                 FailureDiagnostic(
@@ -186,17 +242,24 @@ class LeanAuditor:
             snippet = f"import {lake_target}\n" + "\n".join(
                 f"#print axioms {thm}" for thm in theorems_to_check
             )
-            ax_proc = subprocess.run(
+            ax_rc, ax_stdout, ax_stderr, ax_timed_out = _run_with_pgroup_timeout(
                 ["lake", "env", "lean", "--stdin"],
                 cwd=str(self.project_root),
-                input=snippet,
-                capture_output=True,
-                text=True,
-                timeout=120,
-                check=False,
+                timeout_sec=120,
+                input_text=snippet,
+                env=env,
             )
-            ax_out = (ax_proc.stdout or "") + "\n" + (ax_proc.stderr or "")
-            axioms_ok = ax_proc.returncode == 0
+            ax_out = ax_stdout + "\n" + ax_stderr
+            axioms_ok = (ax_rc == 0) and (not ax_timed_out)
+            if ax_timed_out:
+                diagnostics.append(
+                    FailureDiagnostic(
+                        file_path=lake_target,
+                        line=None,
+                        kind="timeout",
+                        message="Axiom check timed out after 120s (process group terminated)",
+                    )
+                )
             if not axioms_ok:
                 diagnostics.extend(self.parse_lean_errors(ax_out))
             ax_re = re.compile(r"'([^']+)' depends on axioms: \[([^\]]*)\]")
