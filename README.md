@@ -57,16 +57,23 @@ g-acg-lean4/
 │   │   ├── model_router.py      #   Deterministic static two-tier router (`flash` vs strong) + cost ledger
 │   │   ├── grounding.py         #   Local Mathlib declaration lookup & literature corpus grounding
 │   │   └── experiment_report.py #   Markdown ablation & run comparison report generator
-│   ├── adapters/                # Cross-domain thin adapters
-│   │   ├── weak_bruhat_type_d.py #  Type I (Algebraic Combinatorics): Coxeter Type D_n weak intervals
-│   │   ├── peg_solitaire_tree.py #  Type I (Pure Graph Theory): Peg Solitaire solvable trees
-│   │   └── near_skolem.py        #  Type II (Combinatorial Designs): 3-hook Near-Skolem sequences
+│   ├── adapters/                # 4 cross-domain, cross-archetype thin adapters (Type I/II/III)
+│   │   ├── weak_bruhat_type_d.py    # B1 · Type I (Algebraic Combinatorics): Coxeter Type D_n weak intervals
+│   │   ├── peg_solitaire_tree.py    # B2 · Type I (Pure Graph Theory): Peg Solitaire solvable trees
+│   │   ├── near_skolem.py           # B3 · Type II (Combinatorial Designs): 3-hook Near-Skolem sequences
+│   │   └── tree_independence_poly.py # B4 · Type III (Extremal Gap): AMSE Tree Independence Polynomials
 │   ├── orchestrator/            # Agentic execution frontends
 │   │   ├── prompts.py           #   Strict JSON schemas + Prove-or-Disprove prompts
 │   │   ├── workflow_runner.py   #   Path A: Native Antigravity `run_workflow` end-to-end orchestrator
 │   │   └── sdk_runner.py        #   Path B: Standalone `google-antigravity` Python SDK runner
 │   └── configs/
-│       └── ablations.json       # 4 core ablations + static-tier cost baseline
+│       └── ablations.json       # 4 core ablations + `all_strong_model` + `rp_acg_v1` baseline
+├── baselines/                   # 4 fair RQ2 paper baselines (matched model/budget/LeanAuditor)
+│   ├── README.md
+│   ├── naive_llm.py             #   Baseline 1: Naive Frontier LLM
+│   ├── syntax_self_play.py      #   Baseline 2: Syntax Self-Play (CPL / SGS-style)
+│   ├── pure_hunter.py           #   Baseline 3: Pure Evolutionary Margin Hunter
+│   └── rp_acg_v1.py             #   Baseline 4: RP-ACG 1.0 Predecessor preset wrapper
 ├── examples/
 │   ├── lean/
 │   │   ├── PegSolitaire/
@@ -113,12 +120,14 @@ Zero external Python dependencies (pure Python 3.10+ standard library):
 # 1. Run full test suite (including `test_core_purity` & Round-2 dynamic peeling check)
 python3 tests/test_smoke.py
 
-# 2. Deterministic CLI dry-runs across 3 distinct domains & archetypes
+# 2. Deterministic CLI dry-runs across all 4 benchmarks & archetypes (Type I/II/III)
 python3 -m g_acg.cli --adapter weak_bruhat_type_d --train-scales 3 --holdout-scale 4 --hunter-scales 5 --hunter-budget 60
 python3 -m g_acg.cli --adapter peg_solitaire_tree --train-scales 4,5,6,7 --holdout-scale 8 --hunter-scales 9 --hunter-budget 80
 python3 -m g_acg.cli --adapter near_skolem --train-scales 2,3,4,5 --holdout-scale 6 --hunter-scales 7 --hunter-budget 40
+python3 -m g_acg.cli --adapter tree_independence_poly --train-scales 5,6 --holdout-scale 7 --hunter-scales 14,20 --hunter-budget 80
 
-# 3. Render Markdown experiment comparison table
+# 3. Run Baseline 3 (Pure Hunter) or render Markdown experiment comparison table
+python3 baselines/pure_hunter.py --adapter tree_independence_poly --scales 14,20 --budget 80
 python3 -c "from pathlib import Path; from g_acg.guardrails import collect_run_metrics, render_markdown_table; print(render_markdown_table(collect_run_metrics(Path('examples/runs'))))"
 ```
 

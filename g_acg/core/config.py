@@ -18,6 +18,7 @@ class AblationConfig:
     enable_peeling: bool = True
     # 2. Cross-Scale Holdout & Stage 3.5 Empirical Falsification
     enable_holdout: bool = True
+    enable_stage35_verifier: bool = True
     enable_cegar: bool = True
     enable_attribution_probe: bool = True
     # 3. Continuous Margin & Diversity Search

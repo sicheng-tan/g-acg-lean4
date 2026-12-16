@@ -57,3 +57,23 @@ jobs:
           --hunter-budget 20
           --runs-dir /tmp/g_acg_ci_runs
           --run-id ci_near_skolem
+
+      - name: CLI smoke check (Type III - Tree Independence Polynomials)
+        run: >
+          python3 -m g_acg.cli
+          --adapter tree_independence_poly
+          --train-scales 5,6
+          --holdout-scale 7
+          --hunter-scales 12
+          --hunter-budget 20
+          --runs-dir /tmp/g_acg_ci_runs
+          --run-id ci_tree_indep
+
+      - name: Baseline 3 (Pure Hunter) smoke check
+        run: >
+          python3 baselines/pure_hunter.py
+          --adapter tree_independence_poly
+          --scales 12
+          --budget 20
+          --runs-dir /tmp/g_acg_ci_runs
+          --run-id ci_pure_hunter

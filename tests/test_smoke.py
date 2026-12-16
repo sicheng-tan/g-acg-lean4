@@ -18,6 +18,11 @@ from g_acg.adapters.near_skolem import (
     solve_near_skolem_backtrack,
 )
 from g_acg.adapters.peg_solitaire_tree import PegSolitaireTreeAdapter, enumerate_unlabeled_trees
+from g_acg.adapters.tree_independence_poly import (
+    TreeIndependencePolyAdapter,
+    normalized_lc_ratio,
+    tree_independence_poly,
+)
 from g_acg.adapters.weak_bruhat_type_d import (
     WeakBruhatTypeDAdapter,
     coxeter_length_d,
@@ -279,10 +284,50 @@ def test_guardrails_router_grounding_lean_and_report() -> None:
     diags = LeanAuditor.parse_lean_errors(sample_err)
     assert len(diags) == 2 and diags[0].kind == "warning" and diags[1].kind == "unsolved_goals"
 
-    # 5. workflow_runner.py top-level await syntax check
-    wf_src = (REPO_ROOT / "g_acg" / "orchestrator" / "workflow_runner.py").read_text(encoding="utf-8")
-    compile(wf_src, "workflow_runner.py", "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+    # 5. workflow_runner.py + baseline workflow scripts top-level await syntax check
+    for rel in (
+        "g_acg/orchestrator/workflow_runner.py",
+        "baselines/naive_llm.py",
+        "baselines/syntax_self_play.py",
+    ):
+        src = (REPO_ROOT / rel).read_text(encoding="utf-8")
+        compile(src, rel, "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+
+    # 6. Safe subscript deletion allowed; non-subscript deletion blocked
+    assert validate_safe_python("def check(ev):\n    d = {'a': 1}\n    del d['a']\n    return len(d) == 0") == []
+    assert len(validate_safe_python("def check(ev):\n    x = 1\n    del x\n    return True")) > 0
+
+    # 7. rp_acg_v1 preset check
+    cfg_v1 = load_ablation_preset("rp_acg_v1")
+    assert cfg_v1.enable_peeling and cfg_v1.enable_holdout and not cfg_v1.enable_stage35_verifier
     print(f"[PASS] test_guardrails_router_grounding_lean_and_report (mathlib_hits={len(mhits)}, runs={len(rows)})")
+
+
+def test_type_iii_tree_independence_poly_and_baselines() -> None:
+    # Exact DP ground truth on P_4, P_5, K_{1,4}
+    assert tree_independence_poly(4, ((0, 1), (1, 2), (2, 3))) == [1, 4, 3]
+    assert tree_independence_poly(5, ((0, 1), (1, 2), (2, 3), (3, 4))) == [1, 5, 6, 1]
+    assert tree_independence_poly(5, ((0, 1), (0, 2), (0, 3), (0, 4))) == [1, 5, 6, 4, 1]
+    assert normalized_lc_ratio([1, 5, 6, 1]) > 0.0
+    assert normalized_lc_ratio([1, 10, 20, 41, 1]) < 0.0
+
+    ad = TreeIndependencePolyAdapter(target_mode="log_concave")
+    ev_p5 = ad.eval((5, ((0, 1), (1, 2), (2, 3), (3, 4))))
+    assert ev_p5.target_holds and ev_p5.covered_by_known == "path_claw_free_heilmann_lieb"
+    ev_k14 = ad.eval((5, ((0, 1), (0, 2), (0, 3), (0, 4))))
+    assert ev_k14.target_holds and ev_k14.covered_by_known == "star_binomial"
+
+    tmp = Path(tempfile.mkdtemp(prefix="g_acg_type3_"))
+    try:
+        tb = LivingTheoryBase(tmp / "t3", ad.name, ad.problem_type.value)
+        eng = DeterministicStageEngine(ad, tb, load_ablation_preset("full"))
+        recon = eng.run_reconnaissance_and_peeling(train_scales=(5, 6), holdout_scale=7)
+        assert recon["scale_summaries"][6]["canonical_count"] == 6
+        hunt = eng.run_margin_hunting(scales=(12,), budget_per_slice=25, slices=["full", "broom_star"])
+        assert len(hunt["hunts"]) == 2
+        print("[PASS] test_type_iii_tree_independence_poly_and_baselines")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":
@@ -293,4 +338,5 @@ if __name__ == "__main__":
     test_p0_stage35_dynamic_peeling_and_antileakage()
     test_p1_near_skolem_program_evolver_and_replay()
     test_guardrails_router_grounding_lean_and_report()
-    print("ALL G-ACG v1.0 (CORE + PLUGINS + GUARDRAILS) TESTS PASSED!")
+    test_type_iii_tree_independence_poly_and_baselines()
+    print("ALL G-ACG v1.0-frozen (CORE + PLUGINS + GUARDRAILS + 4 ADAPTERS + BASELINES) TESTS PASSED!")

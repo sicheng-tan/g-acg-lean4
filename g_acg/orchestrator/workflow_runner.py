@@ -536,14 +536,18 @@ if num_rounds >= start_round:
         log(f"Inducer proposed {len(conjectures)} conjecture(s).")
 
         # P0 Upgrade: Stage 3.5 Deterministic Executable Verifier Sandbox
-        phase(f"Round {r} — Stage 3.5: Deterministic Conjecture Verifier Sandbox")
-        stage35_results = engine.run_conjecture_verification(
-            conjectures=conjectures,
-            train_evals=recon["train_evals"],
-            holdout_evals=recon["holdout_evals"],
-        )
-        passed_35 = sum(1 for x in stage35_results if x.get("passed_empirical_gate"))
-        log(f"Stage 3.5 Sandbox: {passed_35}/{len(conjectures)} passed empirical gate on D_train & D_hold.")
+        if cfg.enable_stage35_verifier:
+            phase(f"Round {r} — Stage 3.5: Deterministic Conjecture Verifier Sandbox")
+            stage35_results = engine.run_conjecture_verification(
+                conjectures=conjectures,
+                train_evals=recon["train_evals"],
+                holdout_evals=recon["holdout_evals"],
+            )
+            passed_35 = sum(1 for x in stage35_results if x.get("passed_empirical_gate"))
+            log(f"Stage 3.5 Sandbox: {passed_35}/{len(conjectures)} passed empirical gate on D_train & D_hold.")
+        else:
+            stage35_results = []
+            log("Stage 3.5 Sandbox: disabled by ablation preset.")
 
         # P2 Upgrade: Local Corpus Literature Grounding Lookup for Guide
         corpus_hits: list[dict[str, Any]] = []

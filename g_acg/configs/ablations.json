@@ -2,6 +2,7 @@
   "full": {
     "enable_peeling": true,
     "enable_holdout": true,
+    "enable_stage35_verifier": true,
     "enable_cegar": true,
     "enable_attribution_probe": true,
     "enable_margin_hunter": true,
@@ -17,6 +18,7 @@
   },
   "no_falsification": {
     "enable_holdout": false,
+    "enable_stage35_verifier": false,
     "enable_cegar": false,
     "enable_attribution_probe": false
   },
@@ -32,6 +34,20 @@
     "enable_prove_or_disprove_split": false
   },
   "all_strong_model": {
+    "enable_static_tier_routing": false
+  },
+  "rp_acg_v1": {
+    "enable_peeling": true,
+    "enable_holdout": true,
+    "enable_stage35_verifier": false,
+    "enable_cegar": true,
+    "enable_attribution_probe": false,
+    "enable_margin_hunter": false,
+    "enable_map_elites": false,
+    "enable_failure_feedback": true,
+    "enable_prove_or_disprove_split": false,
+    "enable_guide_filter": false,
+    "enable_novelty_grounding": false,
     "enable_static_tier_routing": false
   }
 }

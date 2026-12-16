@@ -36,7 +36,13 @@ def main() -> None:
     parser.add_argument("--runs-dir", default=None, help="Output directory for run artifacts")
     args = parser.parse_args()
 
-    kwargs = {"target_mode": args.target_mode} if args.adapter == "weak_bruhat_type_d" else {}
+    kwargs = (
+        {"target_mode": args.target_mode}
+        if args.adapter in ("weak_bruhat_type_d", "tree_independence_poly")
+        else {}
+    )
+    if args.adapter == "tree_independence_poly" and args.target_mode == "rank_symmetric":
+        kwargs = {"target_mode": "log_concave"}
     adapter = get_adapter(args.adapter, **kwargs)
     cfg = load_ablation_preset(args.ablation)
     train_scales = (

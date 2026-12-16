@@ -68,7 +68,6 @@ FORBIDDEN_AST_NODES = (
     ast.ImportFrom,
     ast.Global,
     ast.Nonlocal,
-    ast.Delete,
     ast.With,
     ast.AsyncWith,
     ast.Raise,
@@ -101,6 +100,11 @@ def validate_safe_python(code: str) -> list[str]:
     for node in ast.walk(tree):
         if isinstance(node, FORBIDDEN_AST_NODES):
             errors.append(f"Disallowed AST node: {type(node).__name__}")
+        elif isinstance(node, ast.Delete):
+            # Allow local container subscript deletion (e.g. `del d[k]` in DFS backtracking),
+            # while blocking attribute/global deletion.
+            if not all(isinstance(t, ast.Subscript) for t in node.targets):
+                errors.append("Disallowed AST node: Delete (non-subscript target)")
         elif isinstance(node, ast.Name) and node.id in FORBIDDEN_NAMES:
             errors.append(f"Disallowed identifier: {node.id}")
         elif isinstance(node, ast.Attribute) and node.attr.startswith("__"):
