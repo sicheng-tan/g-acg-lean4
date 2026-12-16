@@ -1,0 +1,145 @@
+{
+  "mode": "full_loop",
+  "run_id": "pilot1_peg_tree_2r",
+  "run_dir": "/home/tsc/mathlib4/Frontier/g-acg-lean4/runs/pilot1_peg_tree_2r",
+  "adapter": "peg_solitaire_tree",
+  "ablation": "full",
+  "rounds": 2,
+  "formalization_results": [
+    {
+      "certified": true,
+      "target_module": "Frontier.PegSolitaire.SpiderCharacterization",
+      "target_file": "/home/tsc/mathlib4/Frontier/PegSolitaire/SpiderCharacterization.lean",
+      "last_exec": {
+        "abstain_reason": "",
+        "blocking_subgoal": "",
+        "exported_theorems": [
+          "Frontier.PegSolitaire.spider21_isSolvable_iff",
+          "Frontier.PegSolitaire.spider321_isSolvable_iff",
+          "Frontier.PegSolitaire.bipartite_leaf_card_add_endpoints_and_nonleaf_src_le",
+          "Frontier.PegSolitaire.validSeq_purge_two_leg2",
+          "Frontier.PegSolitaire.validSeq_purge_two_leg2_two_leg1"
+        ],
+        "file_path": "/home/tsc/mathlib4/Frontier/PegSolitaire/SpiderCharacterization.lean",
+        "notes": "Fixed line 1055 in `spider21_zero_solvable` by changing `∀ k : ℕ, 3 ≤ k → SolvesFromSet (spider21Graph k 0) (spider21ZeroInit k (by omega))` to the dependent quantifier `∀ (k : ℕ) (hk : 3 ≤ k), SolvesFromSet (spider21Graph k 0) (spider21ZeroInit k (by omega))` so that `hk : 3 ≤ k` is in scope for `(by omega)` to discharge `1 ≤ k`.",
+        "status": "implemented",
+        "target_module": "Frontier.PegSolitaire.SpiderCharacterization"
+      },
+      "last_audit": {
+        "target": "Frontier.PegSolitaire.SpiderCharacterization",
+        "build_ok": true,
+        "fully_certified": true,
+        "forbidden_hits": [],
+        "axioms_ok": true,
+        "nonstandard_axioms": {},
+        "diagnostics": [],
+        "raw_output_tail": "✔ [1229/1229] Built Frontier.PegSolitaire.SpiderCharacterization (6.8s)\nBuild completed successfully (1229 jobs).\n\n"
+      }
+    },
+    {
+      "certified": true,
+      "target_module": "Frontier.PegSolitaire.DoublyPointedExtension",
+      "target_file": "/home/tsc/mathlib4/Frontier/PegSolitaire/DoublyPointedExtension.lean",
+      "last_exec": {
+        "abstain_reason": "",
+        "blocking_subgoal": "",
+        "exported_theorems": [
+          "Frontier.PegSolitaire.solvesFromTo_completeGraph_fin2",
+          "Frontier.PegSolitaire.SolvesFromTo.iso",
+          "Frontier.PegSolitaire.ValidSeq.compl_reverse",
+          "Frontier.PegSolitaire.SolvesFromTo.symm",
+          "Frontier.PegSolitaire.SolvesFromTo.symm_iff",
+          "Frontier.PegSolitaire.SolvesFromTo.attachLeaf",
+          "Frontier.PegSolitaire.SolvesFromTo.attachP2_of_adj_u",
+          "Frontier.PegSolitaire.SolvesFromTo.attachP2_of_adj_h",
+          "Frontier.PegSolitaire.SolvesFromTo.attachP2",
+          "Frontier.PegSolitaire.doublyPointedDerivable_solvesFromTo",
+          "Frontier.PegSolitaire.doublyPointedDerivable_isSolvable"
+        ],
+        "file_path": "/home/tsc/mathlib4/Frontier/PegSolitaire/DoublyPointedExtension.lean",
+        "notes": "Removed unused simp arguments `RelEmbedding.coe_toEmbedding` and `RelIso.coe_toRelEmbedding` in `SolvesFromTo.iso` (line 91), and qualified `Frontier.PegSolitaire.attachLeaf` inside the proof body of `SolvesFromTo.attachLeaf` (lines 227 and 254) so it is not shadowed by the theorem name.",
+        "status": "implemented",
+        "target_module": "Frontier.PegSolitaire.DoublyPointedExtension"
+      },
+      "last_audit": {
+        "target": "Frontier.PegSolitaire.DoublyPointedExtension",
+        "build_ok": true,
+        "fully_certified": true,
+        "forbidden_hits": [],
+        "axioms_ok": true,
+        "nonstandard_axioms": {},
+        "diagnostics": [],
+        "raw_output_tail": "✔ [1230/1230] Built Frontier.PegSolitaire.DoublyPointedExtension (1.7s)\nBuild completed successfully (1230 jobs).\n\n"
+      }
+    }
+  ],
+  "model_router": {
+    "use_tiered_routing": true,
+    "total_weighted_cost": 35.0,
+    "all_inherit_equivalent_cost": 44.0,
+    "cost_savings_ratio": 0.2045,
+    "calls": {
+      "formalizer_concept": {
+        "inherit": 5
+      },
+      "adversary_obstruction": {
+        "inherit": 1
+      },
+      "formalizer_syntax_fix": {
+        "flash": 2
+      },
+      "router_scout": {
+        "inherit": 1
+      },
+      "guide_filter": {
+        "flash": 1
+      },
+      "inducer_refiner": {
+        "inherit": 1
+      }
+    }
+  },
+  "metrics": {
+    "domain_name": "peg_solitaire_tree",
+    "problem_type": "type_I_characterization",
+    "rounds_completed": 2,
+    "gap_trajectory": [
+      0.833333,
+      0.333333
+    ],
+    "stagnant": false,
+    "mirage_rejection_precision": 0.2,
+    "orthogonal_metrics": {
+      "holdout_cegar_kill_rate": 0.2353,
+      "verifier_guide_reject_rate": 0.0,
+      "lean_first_pass_rate": 0.0,
+      "lean_audit_pass_rate": 0.3333
+    },
+    "weighted_model_cost": 35.0,
+    "active_verified_filter_count": 2,
+    "verified_by_tier": {
+      "Tier A": 2
+    },
+    "counters": {
+      "cegar_candidates_mined": 17,
+      "cegar_killed_by_holdout": 4,
+      "llm_conjectures_proposed": 3,
+      "llm_killed_by_verifier": 0,
+      "llm_killed_by_guide": 0,
+      "llm_refuted_by_hunter": 0,
+      "candidates_evaluated": 20,
+      "conjectures_proposed": 3,
+      "conjectures_killed_by_holdout": 4,
+      "conjectures_killed_by_guide": 0,
+      "conjectures_refuted_by_hunter": 0,
+      "counterexamples_found": 40,
+      "lean_attempts_total": 6,
+      "lean_first_pass_successes": 0,
+      "lean_audits_passed": 2,
+      "lean_audits_failed": 4,
+      "abstentions": 0
+    },
+    "verified_count": 2,
+    "nogo_count": 7
+  }
+}

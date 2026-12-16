@@ -1,0 +1,180 @@
+{
+  "domain_name": "near_skolem",
+  "problem_type": "type_II_existence_spectrum",
+  "round_index": 1,
+  "next_id": 4,
+  "kill_fast_rules": {},
+  "counters": {
+    "cegar_candidates_mined": 6,
+    "cegar_killed_by_holdout": 1,
+    "llm_conjectures_proposed": 0,
+    "llm_killed_by_verifier": 0,
+    "llm_killed_by_guide": 0,
+    "llm_refuted_by_hunter": 0,
+    "candidates_evaluated": 6,
+    "conjectures_proposed": 0,
+    "conjectures_killed_by_holdout": 1,
+    "conjectures_killed_by_guide": 0,
+    "conjectures_refuted_by_hunter": 0,
+    "counterexamples_found": 17,
+    "lean_attempts_total": 0,
+    "lean_first_pass_successes": 0,
+    "lean_audits_passed": 0,
+    "lean_audits_failed": 0,
+    "abstentions": 0
+  },
+  "weighted_model_cost": 0.0,
+  "active_verified_filters": [],
+  "gap_history": [
+    {
+      "round": 1,
+      "normalized_gap": 1.0,
+      "details": {
+        "largest_train_scale": 5,
+        "holdout_scale": 6,
+        "train_residual_count": 1,
+        "holdout_residual_count": 0,
+        "active_sufficient_filters": 0
+      },
+      "timestamp": "2026-12-15T13:07:34.823051+00:00"
+    }
+  ],
+  "failure_feedback_queue": [],
+  "verified": [],
+  "observed": [
+    {
+      "entry_id": "OBS-0001",
+      "statement": "Scale reconnaissance on [2, 3, 4, 5] (holdout 6): largest train n=5 has 1/1 positives, residual=1 (coverage=0.0%).",
+      "status": "observed",
+      "kind": "threshold",
+      "tier": "Unclassified",
+      "round_created": 1,
+      "evidence": {
+        "scale_summaries": {
+          "2": {
+            "scale": 2,
+            "canonical_count": 1,
+            "target_positive_count": 0,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 0,
+              "covered_by_thm31": 0
+            }
+          },
+          "3": {
+            "scale": 3,
+            "canonical_count": 1,
+            "target_positive_count": 0,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 0,
+              "covered_by_thm31": 0
+            }
+          },
+          "4": {
+            "scale": 4,
+            "canonical_count": 1,
+            "target_positive_count": 1,
+            "residual_count": 1,
+            "coverage_rate": 0.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 1,
+              "covered_by_thm31": 0
+            }
+          },
+          "5": {
+            "scale": 5,
+            "canonical_count": 1,
+            "target_positive_count": 1,
+            "residual_count": 1,
+            "coverage_rate": 0.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 1,
+              "covered_by_thm31": 0
+            }
+          },
+          "6": {
+            "scale": 6,
+            "canonical_count": 1,
+            "target_positive_count": 1,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {
+              "silvesan_shalaby_thm31_mod4_eq_2": 1
+            },
+            "secondary_counts": {
+              "valid_sequence": 1,
+              "covered_by_thm31": 1
+            }
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T13:07:34.823083+00:00"
+    }
+  ],
+  "hypothesized": [],
+  "nogo_bank": [
+    {
+      "entry_id": "NOGO-0002",
+      "statement": "Small-n mirage killed by holdout: m_mod_4 <= 1",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "NearSkolem(m=6, [10,11,1,1,9,0,3,7,8,3,10,0,11,9,7...])"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T13:07:34.823473+00:00"
+    },
+    {
+      "entry_id": "NOGO-0003",
+      "statement": "MarginHunter refuted target/margin at n=7 (slice='full'): witness NearSkolem(m=7, [12,0,13,4,6,9,0,4,10,8,6,11,12,0,9...]) with margin=-3.0",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier C",
+      "round_created": 1,
+      "evidence": {
+        "obj_id": "NearSkolem(m=7, [12,0,13,4,6,9,0,4,10,8,6,11,12,0,9...])",
+        "scale": 7,
+        "target_holds": false,
+        "secondary_predicates": {
+          "valid_sequence": false,
+          "covered_by_thm31": false
+        },
+        "poly": null,
+        "score": -3.0,
+        "margin": -3.0,
+        "features": {
+          "m": 7,
+          "m_mod_4": 3,
+          "m_mod_8": 7,
+          "m_ge_4": true,
+          "length": 27,
+          "num_diffs": 12,
+          "pos_sum_divisible": true
+        },
+        "descriptor": [
+          7,
+          3,
+          3
+        ],
+        "covered_by_known": null
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T13:07:34.824914+00:00"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "domain_name": "peg_solitaire_tree",
+  "problem_type": "type_I_characterization",
+  "rounds_completed": 2,
+  "gap_trajectory": [
+    0.833333,
+    0.333333
+  ],
+  "stagnant": false,
+  "mirage_rejection_precision": 0.2,
+  "orthogonal_metrics": {
+    "holdout_cegar_kill_rate": 0.2353,
+    "verifier_guide_reject_rate": 0.0,
+    "lean_first_pass_rate": 0.0,
+    "lean_audit_pass_rate": 0.3333
+  },
+  "weighted_model_cost": 35.0,
+  "active_verified_filter_count": 2,
+  "verified_by_tier": {
+    "Tier A": 2
+  },
+  "counters": {
+    "cegar_candidates_mined": 17,
+    "cegar_killed_by_holdout": 4,
+    "llm_conjectures_proposed": 3,
+    "llm_killed_by_verifier": 0,
+    "llm_killed_by_guide": 0,
+    "llm_refuted_by_hunter": 0,
+    "candidates_evaluated": 20,
+    "conjectures_proposed": 3,
+    "conjectures_killed_by_holdout": 4,
+    "conjectures_killed_by_guide": 0,
+    "conjectures_refuted_by_hunter": 0,
+    "counterexamples_found": 40,
+    "lean_attempts_total": 6,
+    "lean_first_pass_successes": 0,
+    "lean_audits_passed": 2,
+    "lean_audits_failed": 4,
+    "abstentions": 0
+  },
+  "verified_count": 2,
+  "nogo_count": 7
+}

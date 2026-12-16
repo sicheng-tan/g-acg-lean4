@@ -1,0 +1,431 @@
+{
+  "domain_name": "weak_bruhat_type_d",
+  "problem_type": "type_I_characterization",
+  "round_index": 1,
+  "next_id": 7,
+  "kill_fast_rules": {
+    "kill_fast_test": "Two-stage falsification gate before any conjecture advances: (1) Exact enumeration over all canonical D_3 (13) and D_4 (79) elements—reject immediately if a sufficient filter has >0 false positives (or a necessary condition has >0 false negatives), or if it covers 0 of the 22 non-involution residuals in D_4. (2) Immediate full-holdout verification across all 654 canonical D_5 elements (272 positives, 156 non-involution residuals), with priority regression checks against known D_5 mirage-killers {(2,-5,4,-1,3), (3,4,-2,-5,1), (-1,-4,3,-2,-5), (-1,-5,3,-4,-2), (-1,4,3,2,-5), (3,4,2,5,1)} plus targeted D_6 boundary/parabolic samples—reject immediately on any single D_5/D_6 violation or scale-fragile numerical cutoff.",
+    "upgrade_trigger": "Promote a candidate characterization or sufficient family to proof synthesis and Lean formalization when it achieves 0 false positives across all canonical D_3, D_4, and holdout D_5 elements (746 total), strictly reduces the non-involution residual count at both D_4 (<22) and D_5 (<156) with stable/non-collapsing relative coverage from D_4 to D_5, and is expressed via a uniform n-independent Coxeter/poset mechanism (parabolic product, inversion-set symmetry, or explicit rank-reversing bijection on [e, w]_R). Escalate to full exact-characterization proof mode if combined verified filters reach 100% coverage on D_3..D_5 and pass D_6 spot-check verification.",
+    "downgrade_trigger": "Prune any individual conjecture immediately on >=1 holdout violation in D_5 (654 canonical classes) or D_6 stress tests, on zero non-involution residual coverage in D_5, or if it depends on scale-specific numeric cutoffs (as in NOGO-0002..0004). Downgrade campaign scope from global if-and-only-if characterization of 26_D(a) to stratified sufficient-family discovery—or isolate the stricter nested targets 26_D(b) (Poincare divisibility: 48 in D_4, 217 in D_5) and 26_D(c) (cyclotomic product: 52 in D_4, 243 in D_5) first—if 2 consecutive rounds fail to lift D_5 residual coverage above the involution baseline (42.65%, 116/272) or if the 26_D(a)\\26_D(c) gap (2 classes in D_4, 29 in D_5) proves driven by an unrelated mechanism."
+  },
+  "counters": {
+    "cegar_candidates_mined": 4,
+    "cegar_killed_by_holdout": 3,
+    "llm_conjectures_proposed": 3,
+    "llm_killed_by_verifier": 0,
+    "llm_killed_by_guide": 2,
+    "llm_refuted_by_hunter": 0,
+    "candidates_evaluated": 7,
+    "conjectures_proposed": 1,
+    "conjectures_killed_by_holdout": 3,
+    "conjectures_killed_by_guide": 2,
+    "conjectures_refuted_by_hunter": 0,
+    "counterexamples_found": 0,
+    "lean_attempts_total": 4,
+    "lean_first_pass_successes": 0,
+    "lean_audits_passed": 1,
+    "lean_audits_failed": 3,
+    "abstentions": 0
+  },
+  "weighted_model_cost": 30.0,
+  "active_verified_filters": [
+    {
+      "entry_id": "VER-0006",
+      "kind": "necessary",
+      "name": "Frontier.WeakBruhat.TypeD.DescentGraphSymmetry",
+      "python_predicate": "def check(ev):\n    md = ev.get('metadata') if isinstance(ev, dict) else None\n    raw = None\n    if isinstance(md, dict):\n        for k in ('w', 'perm', 'signed_perm', 'element', 'tuple', 'obj', 'obj_id'):\n            if k in md and md[k] is not None:\n                raw = md[k]\n                break\n    if raw is None and isinstance(ev, dict):\n        raw = ev.get('obj_id')\n    if raw is None:\n        feats = ev.get('features') or {}\n        if 'des_w' in feats and 'des_inv' in feats:\n            return feats['des_w'] == feats['des_inv']\n        return True\n    if isinstance(raw, (list, tuple)):\n        w = tuple(int(x) for x in raw)\n    elif isinstance(raw, str):\n        s = raw.strip()\n        if len(s) >= 2 and s[0] in '([' and s[-1] in ')]':\n            s = s[1:-1]\n        parts = [p.strip() for p in s.split(',') if p.strip()]\n        if not parts:\n            return True\n        w = tuple(int(p) for p in parts)\n    else:\n        return True\n    n = len(w)\n    if n <= 1:\n        return True\n    def inv_d(x):\n        res = [0] * n\n        for i, val in enumerate(x):\n            if val > 0:\n                res[val - 1] = i + 1\n            else:\n                res[-val - 1] = -(i + 1)\n        return tuple(res)\n    def mul_r(x, s):\n        y = list(x)\n        if s == 0:\n            y[0], y[1] = -y[1], -y[0]\n        else:\n            y[s - 1], y[s] = y[s], y[s - 1]\n        return tuple(y)\n    def rdes(x):\n        d = set()\n        if x[0] + x[1] < 0:\n            d.add(0)\n        for i in range(1, n):\n            if x[i - 1] > x[i]:\n                d.add(i)\n        return d\n    adj = {i: set() for i in range(n)}\n    if n >= 3:\n        adj[0].add(2)\n        adj[2].add(0)\n        adj[1].add(2)\n        adj[2].add(1)\n        for i in range(2, n - 1):\n            adj[i].add(i + 1)\n            adj[i + 1].add(i)\n    def c2_left(x):\n        xinv = inv_d(x)\n        dl = rdes(xinv)\n        k = len(dl)\n        cnt = k * (k - 1) // 2\n        for s in dl:\n            for t in adj[s]:\n                if t in dl and s < t:\n                    cnt += 1\n        for s in dl:\n            dl_sw = rdes(mul_r(xinv, s))\n            for t in adj[s]:\n                if t not in dl and t in dl_sw:\n                    cnt += 1\n        return k, cnt\n    winv = inv_d(w)\n    k1, c2_l = c2_left(w)\n    k2, c2_r = c2_left(winv)\n    return (k1 == k2) and (c2_l == c2_r)",
+      "round_registered": 1
+    }
+  ],
+  "gap_history": [
+    {
+      "round": 1,
+      "normalized_gap": 0.407407,
+      "details": {
+        "largest_train_scale": 4,
+        "holdout_scale": 5,
+        "train_residual_count": 22,
+        "holdout_residual_count": 156,
+        "active_sufficient_filters": 0
+      },
+      "timestamp": "2026-12-16T07:00:45.279376+00:00"
+    }
+  ],
+  "failure_feedback_queue": [
+    {
+      "round": 1,
+      "timestamp": "2026-12-16T07:46:14.481291+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 1,
+      "target_module": "Frontier.WeakBruhat.TypeD.DescentGraphSymmetry",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/WeakBruhat/TypeD/DescentGraphSymmetry.lean",
+          "line": 61,
+          "kind": "warning",
+          "message": "[warning] Unused tactic linter: `change Multiplicative.ofAdd _ = Multiplicative.ofAdd _ * Multiplicative.ofAdd _` does nothing.",
+          "stuck_goal": "Note: This linter can be disabled with `set_option linter.unusedTactic false`",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/WeakBruhat/TypeD/DescentGraphSymmetry.lean",
+          "line": 176,
+          "kind": "unsolved_goals",
+          "message": "[error] unsolved goals",
+          "stuck_goal": "n : ℕ\nw : ↥(PermD n)\nhlen : (diffInvSetB ↑w).card + (sumInvSetB ↑w).card = 0\nhdiff0 : (diffInvSetB ↑w).card = 0\nhsum0 : sumInvSetB ↑w = ∅\nhshort_le : (shortInvSetB ↑w).card ≤ 1\nhwinv : ∑ i, boolToZMod2 ((↑w)⁻¹.isNeg i) = 0\ni : Fin n\n⊢ (↑w).isNeg ((Equiv.symm (↑w).absPerm) i) = true ↔ i ∈ {i | (↑w).isNeg ((Equiv.symm (↑w).absPerm) i) = true}",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/WeakBruhat/TypeD/DescentGraphSymmetry.lean",
+          "line": 214,
+          "kind": "warning",
+          "message": "[warning] This simp argument is unused:",
+          "stuck_goal": "  mem_diffInvSetB_mk\nHint: Omit it from the simp argument list.\n  [apply] simp [Sdiff, Ssum, mem_rootInvSetD, mem_sumInvSetB_mk]\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/WeakBruhat/TypeD/DescentGraphSymmetry.lean",
+          "line": 214,
+          "kind": "warning",
+          "message": "[warning] This simp argument is unused:",
+          "stuck_goal": "  mem_sumInvSetB_mk\nHint: Omit it from the simp argument list.\n  [apply] simp [Sdiff, Ssum, mem_rootInvSetD, mem_diffInvSetB_mk]\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/WeakBruhat/TypeD/DescentGraphSymmetry.lean",
+          "line": 248,
+          "kind": "warning",
+          "message": "[warning] Variable name `hk` is not explicitly referenced.",
+          "stuck_goal": "Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _hk\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "timestamp": "2026-12-16T08:02:23.061373+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 2,
+      "target_module": "Frontier.WeakBruhat.TypeD.DescentGraphSymmetry",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/WeakBruhat/TypeD/DescentGraphSymmetry.lean",
+          "line": 377,
+          "kind": "other",
+          "message": "[error] omega could not prove the goal:",
+          "stuck_goal": "a possible counterexample may satisfy the constraints\n  c ≥ 1\n  b ≥ 0\n  b - c ≥ 0\n  a ≥ 0\n  a - b ≥ 2\n  a - c ≥ 0\nwhere\n a := ↑n\n b := ↑(↑k - 1)\n c := if ↑m = ↑k then ↑↑⟨↑k - 1, ⋯⟩ + 1 else ↑↑m + 1",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/WeakBruhat/TypeD/DescentGraphSymmetry.lean",
+          "line": 444,
+          "kind": "other",
+          "message": "[error] Type mismatch: After simplification, term",
+          "stuck_goal": "  inv_simpleD_mul hn z0 w\n has type\n  @Eq (PermB n) (↑(simpleD hn z0))⁻¹ ↑(simpleD hn z0)\nbut is expected to have type\n  @Eq (PermB n) (↑(s0D hn))⁻¹ ↑(s0D hn)",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/WeakBruhat/TypeD/DescentGraphSymmetry.lean",
+          "line": 649,
+          "kind": "other",
+          "message": "[error] Unknown identifier `k`",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/WeakBruhat/TypeD/DescentGraphSymmetry.lean",
+          "line": 649,
+          "kind": "other",
+          "message": "[error] Unknown identifier `k`",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/WeakBruhat/TypeD/DescentGraphSymmetry.lean",
+          "line": 728,
+          "kind": "other",
+          "message": "[error] omega could not prove the goal:",
+          "stuck_goal": "a possible counterexample may satisfy the constraints\n  d ≥ 0\n  c ≥ 1\n  c - d ≥ 2\n  b ≥ 1\n  a ≥ 2\n  a ≥ 1\n  a - b ≥ 1\nwhere\n a := ↑n\n b := ↑↑⟨1, ⋯⟩\n c := ↑(lengthD w)",
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "timestamp": "2026-12-16T08:07:26.862232+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 3,
+      "target_module": "Frontier.WeakBruhat.TypeD.DescentGraphSymmetry",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/WeakBruhat/TypeD/DescentGraphSymmetry.lean",
+          "line": 378,
+          "kind": "warning",
+          "message": "[warning] This simp argument is unused:",
+          "stuck_goal": "  h1\nHint: Omit it from the simp argument list.\n  [apply] simp [h2]\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/WeakBruhat/TypeD/DescentGraphSymmetry.lean",
+          "line": 651,
+          "kind": "type_mismatch",
+          "message": "[error] Application type mismatch: The argument",
+          "stuck_goal": "  hne\nhas type\n  (false, i, j) ≠ α\nbut is expected to have type\n  ¬?m.1215 = ?m.1215\nin the application\n  absurd (Prod.ext rfl (Prod.ext ?m.1223 ?m.1224)) hne\nSome required targets logged failures:\n- Frontier.WeakBruhat.TypeD.DescentGraphSymmetry",
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    }
+  ],
+  "verified": [
+    {
+      "entry_id": "VER-0006",
+      "statement": "(Exact Rank-1 and Rank-2 Descent-Graph Symmetry) If the right weak Bruhat interval [e, w]_R in W(D_n) is rank-symmetric (26_D(a)), then |D_L(w)| = |D_R(w)| and c_2(w) = c_2(w^{-1}), where c_2(w) = C(|D_L(w)|, 2) + |E_{Gamma_{D_n}}(D_L(w))| + |{(s, t) : s in D_L(w), t not in D_L(w), s ~ t in Gamma_{D_n}, t in D_L(s w)}| is the exact number of length-2 elements in [e, w]_R.",
+      "status": "verified",
+      "kind": "necessary",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "conjecture_id": "CONJ-0003",
+        "attempts": 4,
+        "lean_audit": {
+          "target": "Frontier.WeakBruhat.TypeD.DescentGraphSymmetry",
+          "build_ok": true,
+          "fully_certified": true,
+          "forbidden_hits": [],
+          "axioms_ok": true,
+          "nonstandard_axioms": {},
+          "diagnostics": [],
+          "raw_output_tail": "✔ [2919/2919] Built Frontier.WeakBruhat.TypeD.DescentGraphSymmetry (10s)\nBuild completed successfully (2919 jobs).\n\n"
+        },
+        "notes": "Fixed all audit diagnostics in Frontier/WeakBruhat/TypeD/DescentGraphSymmetry.lean: removed unused simp argument h1 in entry_sAdjD (line 378), replaced unconstrained absurd (Prod.ext rfl (Prod.ext hi hj)) hne with exfalso; exact hne (Prod.ext rfl (Prod.ext hi hj)) in card_erase_rootInvSetD_sAdjD (lines 651-652) so Prod.ext receives the expected equality type (false, i, j) = α from hne, and prefixed unused pattern binders _hi2 and _hj1 in card_erase_rootInvSetD_sAdjD (lines 597-598) to avoid unused-variable warnings under --wfail."
+      },
+      "lean_module": "Frontier.WeakBruhat.TypeD.DescentGraphSymmetry",
+      "lean_theorems": [
+        "WeakBruhat.lengthD_inv",
+        "WeakBruhat.lengthD_eq_zero_iff",
+        "WeakBruhat.lengthD_simpleD_mul_cases",
+        "WeakBruhat.lengthD_simpleD_mul_add_one_iff",
+        "WeakBruhat.lengthD_mul_simpleD_add_one_iff",
+        "WeakBruhat.exists_leftDescentD_of_ne_one",
+        "WeakBruhat.lengthD_mul_le",
+        "WeakBruhat.card_intervalRankD_inv",
+        "WeakBruhat.card_intervalRankD_eq_inv_of_isRankSymmetricD",
+        "WeakBruhat.lengthD_eq_one_iff",
+        "WeakBruhat.weakLED_simpleD_iff",
+        "WeakBruhat.card_intervalRankD_one",
+        "WeakBruhat.card_intervalRankD_inv_one",
+        "WeakBruhat.lengthD_simpleD_mul_simpleD",
+        "WeakBruhat.lengthD_eq_two_iff",
+        "WeakBruhat.weakLED_simpleD_mul_simpleD_iff",
+        "WeakBruhat.simpleD_mul_comm_of_not_adjD",
+        "WeakBruhat.leftDescentsD_simpleD_mul_simpleD",
+        "WeakBruhat.mem_leftDescentsD_simpleD_mul_iff_of_not_adjD",
+        "WeakBruhat.mem_leftDescentsD_simpleD_mul_of_adjD",
+        "WeakBruhat.card_intervalRankD_two",
+        "WeakBruhat.descentGraph_rankOne_rankTwo_symmetry_of_isRankSymmetricD"
+      ],
+      "created_at": "2026-12-16T08:09:57.195043+00:00"
+    }
+  ],
+  "observed": [
+    {
+      "entry_id": "OBS-0001",
+      "statement": "Scale reconnaissance on [3, 4] (holdout 5): largest train n=4 has 54/79 positives, residual=22 (coverage=59.3%).",
+      "status": "observed",
+      "kind": "threshold",
+      "tier": "Unclassified",
+      "round_created": 1,
+      "evidence": {
+        "scale_summaries": {
+          "3": {
+            "scale": 3,
+            "canonical_count": 13,
+            "target_positive_count": 12,
+            "residual_count": 4,
+            "coverage_rate": 0.6667,
+            "covered_breakdown": {
+              "involution": 8
+            },
+            "secondary_counts": {
+              "26D_a_rank_symmetric": 12,
+              "26D_b_divides_poincare": 12,
+              "26D_c_cyclotomic": 12,
+              "unimodal": 13,
+              "log_concave": 11,
+              "is_involution": 8
+            }
+          },
+          "4": {
+            "scale": 4,
+            "canonical_count": 79,
+            "target_positive_count": 54,
+            "residual_count": 22,
+            "coverage_rate": 0.5926,
+            "covered_breakdown": {
+              "involution": 32
+            },
+            "secondary_counts": {
+              "26D_a_rank_symmetric": 54,
+              "26D_b_divides_poincare": 48,
+              "26D_c_cyclotomic": 52,
+              "unimodal": 79,
+              "log_concave": 47,
+              "is_involution": 32
+            }
+          },
+          "5": {
+            "scale": 5,
+            "canonical_count": 654,
+            "target_positive_count": 272,
+            "residual_count": 156,
+            "coverage_rate": 0.4265,
+            "covered_breakdown": {
+              "involution": 116
+            },
+            "secondary_counts": {
+              "26D_a_rank_symmetric": 272,
+              "26D_b_divides_poincare": 217,
+              "26D_c_cyclotomic": 243,
+              "unimodal": 654,
+              "log_concave": 349,
+              "is_involution": 116
+            }
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-16T07:00:45.279438+00:00"
+    }
+  ],
+  "hypothesized": [
+    {
+      "entry_id": "HYP-0005",
+      "statement": "(Exact Rank-1 and Rank-2 Descent-Graph Symmetry) If the right weak Bruhat interval [e, w]_R in W(D_n) is rank-symmetric (26_D(a)), then |D_L(w)| = |D_R(w)| and c_2(w) = c_2(w^{-1}), where c_2(w) = C(|D_L(w)|, 2) + |E_{Gamma_{D_n}}(D_L(w))| + |{(s, t) : s in D_L(w), t not in D_L(w), s ~ t in Gamma_{D_n}, t in D_L(s w)}| is the exact number of length-2 elements in [e, w]_R.",
+      "status": "hypothesized",
+      "kind": "necessary",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "formal_sketch": "Because x |-> w^{-1} x is a rank-reversing bijection [e, w]_R -> [e, w^{-1}]_R, rank symmetry of [e, w]_R implies [q^k] P_w(q) = [q^k] P_{w^{-1}}(q) for every k >= 0. At k = 1, [q^1] P_w(q) = |D_L(w)| and [q^1] P_{w^{-1}}(q) = |D_R(w)|. At k = 2 in any simply-laced Coxeter group (including Type D_n, where m(s, t) in {2, 3} for all distinct s, t in S), every length-2 element x = s t <=_R w falls into three disjoint cases: (1) unordered commuting pairs {s, t} subseteq D_L(w) with s not~ t, contributing 1 element s t = t s each (since N(st) = {s, t} subseteq N(w)); (2) unordered adjacent pairs {s, t} subseteq D_L(w) with s ~ t, where s t s = w_0({s, t}) <=_R w contributes 2 distinct elements s t and t s each; and (3) ordered adjacent pairs (s, t) with s in D_L(w), t not in D_L(w), s ~ t, and t in D_L(s w), contributing 1 element s t each (since s t <=_R w iff s in D_L(w) and t <=_R s w). Summing gives the exact O(n^2) formula c_2(w) = C(|D_L(w)|, 2) + |E_Gamma(D_L(w))| + |{(s, t) : s in D_L(w), t not in D_L(w), s ~ t, t in D_L(s w)}| = [q^2] P_w(q), and dually c_2(w^{-1}) = [q^{l(w)-2}] P_w(q). Hence |D_L(w)| = |D_R(w)| and c_2(w) = c_2(w^{-1}) are strictly necessary for 26_D(a).",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.9,
+          "conjecture_id": "CONJ-0003",
+          "literature_note": "Local corpus grounding returned 0 hits. The rank-1 equality |D_L(w)| = |D_R(w)| and abstract duality [q^k]P_w(q) = [q^{l(w)-k}]P_w(q) follow from [e,w]_R ~ [e,w^{-1}]_R^{op}, but the explicit O(n^2) simply-laced Coxeter-graph and 2-step adjacent descent formula for c_2(w) = [q^2]P_w(q) provides a non-trivial general obstruction beyond classical descent-count equality.",
+          "rationale": "ACCEPTED: Stage 3.5 deterministic sandbox verification passed (`executable=true`, `passed_empirical_gate=true`, `verdict=\"sound_necessary\"`). Achieves 0 FN on both train (n=3,4: TP=66, TN=26, FP=0, negative_pruning_rate=1.0) and holdout (n=5: TP=272, TN=342, FP=40, negative_pruning_rate=0.8953, residual_coverage_gain=1.0). The mathematical derivation of c_2(w) via commuting pairs, Coxeter-graph descent edges (including s_0 ~ s_2), and 2-step adjacent descents is sound, clean, and non-tautological.",
+          "relevance_score": 0.85,
+          "tier": "Tier B",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-0003",
+          "kind": "necessary",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_necessary",
+          "train": {
+            "total": 92,
+            "tp": 66,
+            "fp": 0,
+            "tn": 26,
+            "fn": 0,
+            "residual_covered": 26,
+            "residual_total": 26,
+            "residual_coverage_gain": 1.0,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 654,
+            "tp": 272,
+            "fp": 40,
+            "tn": 342,
+            "fn": 0,
+            "residual_covered": 156,
+            "residual_total": 156,
+            "residual_coverage_gain": 1.0,
+            "negative_pruning_rate": 0.8953,
+            "false_positives": [
+              "(1,2,-3,5,-4)",
+              "(1,-2,3,5,-4)",
+              "(-1,2,3,5,-4)",
+              "(-1,-2,-3,5,-4)",
+              "(-1,3,2,5,-4)"
+            ],
+            "false_negatives": [],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-16T07:11:17.277931+00:00"
+    }
+  ],
+  "nogo_bank": [
+    {
+      "entry_id": "NOGO-0002",
+      "statement": "Small-n mirage killed by holdout: P(-1) >= 0",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "(2,-5,4,-1,3)",
+          "(3,4,-2,-5,1)"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-16T07:00:45.287391+00:00"
+    },
+    {
+      "entry_id": "NOGO-0003",
+      "statement": "Small-n mirage killed by holdout: phi2_quot_neg1 >= -3",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "(-1,-4,3,-2,-5)",
+          "(-1,-5,3,-4,-2)"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-16T07:00:45.287427+00:00"
+    },
+    {
+      "entry_id": "NOGO-0004",
+      "statement": "Small-n mirage killed by holdout: adj_val_des <= phi2_mult",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "(-1,4,3,2,-5)",
+          "(2,-5,4,-1,3)",
+          "(3,4,2,5,1)"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-16T07:00:45.287440+00:00"
+    }
+  ]
+}

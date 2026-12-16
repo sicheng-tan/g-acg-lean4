@@ -68,9 +68,20 @@ g-acg-lean4/
 │   └── configs/
 │       └── ablations.json       # 4 core ablations + static-tier cost baseline
 ├── examples/
-│   ├── lean/PegSolitaire/
-│   │   └── BipartiteLeafBound.lean  # First end-to-end autonomous zero-sorry Lean 4.35 theorem (412 lines)
-│   └── runs/live_pathA_peg_tree_001/ # Saved metrics, theory ledger & audit report
+│   ├── lean/
+│   │   ├── PegSolitaire/
+│   │   │   ├── BipartiteLeafBound.lean       # Autonomous zero-sorry theorem (412 lines)
+│   │   │   ├── SpiderCharacterization.lean   # Pilot 1 R1 Tier-A iff theorem (2,055 lines)
+│   │   │   └── DoublyPointedExtension.lean   # Pilot 1 R2 Tier-A extension calculus (500 lines)
+│   │   └── WeakBruhat/TypeD/
+│   │       └── DescentGraphSymmetry.lean     # Pilot 2 R1 Type D_n engine & theorem (2,166 lines)
+│   └── runs/
+│       ├── REPORT.md                         # Consolidated Markdown report across all archived runs
+│       ├── pilot1_peg_tree_2r/               # Complete 2-round closed-loop trace (Δ: 0.83 -> 0.33 -> 0.00)
+│       ├── pilot2_type_d_r1b/                # Complete Coxeter Type D_n certified run trace
+│       ├── pilot2_type_d_r1/                 # Initial Pilot 2 run (Tier-A CONJ-D-001 + sandbox diagnostic)
+│       ├── live_pathA_peg_tree_001/          # First v0.1 end-to-end certified run trace
+│       └── demo_cli_*/                       # Deterministic Stages 1-4 kernel baselines (3 domains)
 ├── tests/
 │   └── test_smoke.py            # Unit tests including `test_core_purity` domain-leak guard
 └── docs/
@@ -81,15 +92,16 @@ g-acg-lean4/
 
 ---
 
-## Verified End-to-End Case Study (Zero Polynomials)
+## Verified End-to-End Autonomous Case Studies (5,133 Lines of Zero-`sorry` Lean 4.35)
 
-On the pure graph-theory open problem **Peg Solitaire on Trees** (`peg_solitaire_tree`), a single autonomous run ([`examples/runs/live_pathA_peg_tree_001/`](examples/runs/live_pathA_peg_tree_001/summary.json)) demonstrated the full loop without human proof intervention:
-- **Holdout Gate** killed 4 small-$n$ mirages on unseen $n = 8$ trees.
-- **MAP-Elites Margin Hunter** surfaced 40 unsolvable witnesses across 10–11 structural niches at $n = 9$.
-- **Attribution + LLM Concept Synthesis** invented the bipartite leaf excess invariant and conjectured a **general theorem valid for all finite bipartite graphs** ($n \ge 4$):
-  $$|L_B| + \mathbf{1}[h \in A] + \mathbf{1}[f \in A] \le |A|$$
-  (any solvable bipartite graph with initial hole $h$ and final peg $f$ satisfies this bound via a parity/potential invariant over alternating jump steps).
-- **Stage 5B/5C Zero-Trust Lean 4 Certification** produced [`examples/lean/PegSolitaire/BipartiteLeafBound.lean`](examples/lean/PegSolitaire/BipartiteLeafBound.lean) (412 lines), verified with `lake --wfail build`, zero `sorry`/`admit`/`native_decide`, and `#print axioms` restricted strictly to `[propext, Classical.choice, Quot.sound]`.
+Across two completely distinct mathematical domains—**pure graph theory (zero polynomials)** and **algebraic combinatorics (Coxeter Type $D_n$)**—G-ACG v1.0 has autonomously discovered, empirically verified, and formally certified **4 Lean 4.35 modules (5,133 lines total)** with zero `sorry`, zero `admit`, zero `native_decide`, zero warnings (`lake --wfail build`), and `#print axioms` strictly limited to `[propext, Classical.choice, Quot.sound]`. See [`examples/runs/REPORT.md`](examples/runs/REPORT.md) for the complete experiment table and full `trace.jsonl` archives.
+
+| Domain | Run | Certified Lean 4.35 Module | Tier | Lines | Empirical Impact |
+| :--- | :--- | :--- | :-: | ---: | :--- |
+| **Peg Solitaire Trees** (Graph Theory) | [`live_pathA_peg_tree_001`](examples/runs/live_pathA_peg_tree_001/summary.json) | [`BipartiteLeafBound.lean`](examples/lean/PegSolitaire/BipartiteLeafBound.lean) | Tier B | 412 | Universal bipartite obstruction $\|L_B\| + \mathbf{1}[h\in A] + \mathbf{1}[f\in A] \le \|A\|$ |
+| **Peg Solitaire Trees** (2-Round Closed Loop) | [`pilot1_peg_tree_2r`](examples/runs/pilot1_peg_tree_2r/summary.json) (R1) | [`SpiderCharacterization.lean`](examples/lean/PegSolitaire/SpiderCharacterization.lean) | **Tier A** | 2,055 | Exact iff characterization of $S(2^a, 1^b)$ & $S(3, 2^a, 1^b)$; hot-loading dropped $\Delta_1 = 0.833 \to \Delta_2 = 0.333$ |
+| **Peg Solitaire Trees** (2-Round Closed Loop) | [`pilot1_peg_tree_2r`](examples/runs/pilot1_peg_tree_2r/summary.json) (R2) | [`DoublyPointedExtension.lean`](examples/lean/PegSolitaire/DoublyPointedExtension.lean) | **Tier A** | 500 | Builds directly atop R1 module; doubly-pointed graph calculus drove $\Delta_2 = 0.333 \to \Delta_3 = 0.000$ (**100% coverage on unseen $n=8$ holdout!**) |
+| **Coxeter Type $D_n$** (Algebraic Combinatorics) | [`pilot2_type_d_r1b`](examples/runs/pilot2_type_d_r1b/summary.json) (R1) | [`DescentGraphSymmetry.lean`](examples/lean/WeakBruhat/TypeD/DescentGraphSymmetry.lean) | Tier B | 2,166 | From-scratch `PermD n` Coxeter engine + exact rank-1/rank-2 descent-graph symmetry (89.5% $D_5$ negative pruning, 0 FN; 22 exported theorems) |
 
 ---
 

@@ -1,0 +1,340 @@
+{
+  "domain_name": "peg_solitaire_tree",
+  "problem_type": "type_I_characterization",
+  "round_index": 1,
+  "next_id": 9,
+  "kill_fast_rules": {},
+  "counters": {
+    "conjectures_proposed": 0,
+    "conjectures_killed_by_holdout": 4,
+    "conjectures_killed_by_guide": 0,
+    "conjectures_refuted_by_hunter": 0,
+    "counterexamples_found": 40,
+    "lean_audits_passed": 0,
+    "lean_audits_failed": 0,
+    "abstentions": 0
+  },
+  "gap_history": [
+    {
+      "round": 1,
+      "normalized_gap": 0.833333,
+      "details": {
+        "largest_train_scale": 7,
+        "holdout_scale": 8,
+        "train_residual_count": 5,
+        "holdout_residual_count": 9
+      },
+      "timestamp": "2026-12-15T08:39:39.736417+00:00"
+    }
+  ],
+  "failure_feedback_queue": [],
+  "verified": [],
+  "observed": [
+    {
+      "entry_id": "OBS-0001",
+      "statement": "Scale reconnaissance on [4, 5, 6, 7] (holdout 8): largest train n=7 has 6/11 positives, residual=5 (coverage=16.7%).",
+      "status": "observed",
+      "kind": "threshold",
+      "tier": "Unclassified",
+      "round_created": 1,
+      "evidence": {
+        "scale_summaries": {
+          "4": {
+            "scale": 4,
+            "canonical_count": 2,
+            "target_positive_count": 1,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {
+              "beeler_hoilman_path": 1
+            },
+            "secondary_counts": {
+              "solvable": 1,
+              "freely_solvable": 0,
+              "distance_2_solvable_bound": 2
+            }
+          },
+          "5": {
+            "scale": 5,
+            "canonical_count": 3,
+            "target_positive_count": 1,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {
+              "double_star_balanced": 1
+            },
+            "secondary_counts": {
+              "solvable": 1,
+              "freely_solvable": 0,
+              "distance_2_solvable_bound": 2
+            }
+          },
+          "6": {
+            "scale": 6,
+            "canonical_count": 6,
+            "target_positive_count": 3,
+            "residual_count": 1,
+            "coverage_rate": 0.6667,
+            "covered_breakdown": {
+              "beeler_hoilman_path": 1,
+              "double_star_balanced": 1
+            },
+            "secondary_counts": {
+              "solvable": 3,
+              "freely_solvable": 2,
+              "distance_2_solvable_bound": 5
+            }
+          },
+          "7": {
+            "scale": 7,
+            "canonical_count": 11,
+            "target_positive_count": 6,
+            "residual_count": 5,
+            "coverage_rate": 0.1667,
+            "covered_breakdown": {
+              "double_star_balanced": 1
+            },
+            "secondary_counts": {
+              "solvable": 6,
+              "freely_solvable": 0,
+              "distance_2_solvable_bound": 7
+            }
+          },
+          "8": {
+            "scale": 8,
+            "canonical_count": 23,
+            "target_positive_count": 11,
+            "residual_count": 9,
+            "coverage_rate": 0.1818,
+            "covered_breakdown": {
+              "beeler_hoilman_path": 1,
+              "double_star_balanced": 1
+            },
+            "secondary_counts": {
+              "solvable": 11,
+              "freely_solvable": 4,
+              "distance_2_solvable_bound": 19
+            }
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T08:39:39.736470+00:00"
+    }
+  ],
+  "hypothesized": [],
+  "nogo_bank": [
+    {
+      "entry_id": "NOGO-0002",
+      "statement": "Small-n mirage killed by holdout: leaves <= 5",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "T8:((()()())()()())"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T08:39:39.737528+00:00"
+    },
+    {
+      "entry_id": "NOGO-0003",
+      "statement": "Small-n mirage killed by holdout: diameter <= 5",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "T8:((((())))((())))",
+          "T8:(((())())((())))"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T08:39:39.737545+00:00"
+    },
+    {
+      "entry_id": "NOGO-0004",
+      "statement": "Small-n mirage killed by holdout: deg2_count <= 4",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "T8:((((())))((())))"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T08:39:39.737552+00:00"
+    },
+    {
+      "entry_id": "NOGO-0005",
+      "statement": "Small-n mirage killed by holdout: n_minus_leaves <= 4",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "T8:((((())))((())))",
+          "T8:(((())(()))(()))",
+          "T8:(((())())((())))"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T08:39:39.737562+00:00"
+    },
+    {
+      "entry_id": "NOGO-0006",
+      "statement": "MarginHunter refuted target/margin at n=9 (slice='full'): witness T9:((()()()())(()())) with margin=-4.0",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier C",
+      "round_created": 1,
+      "evidence": {
+        "obj_id": "T9:((()()()())(()()))",
+        "scale": 9,
+        "target_holds": false,
+        "secondary_predicates": {
+          "solvable": false,
+          "freely_solvable": false,
+          "distance_2_solvable_bound": false
+        },
+        "poly": null,
+        "score": 5.0,
+        "margin": -4.0,
+        "features": {
+          "n": 9,
+          "leaves": 6,
+          "max_deg": 5,
+          "diameter": 4,
+          "deg2_count": 1,
+          "branch_points": 2,
+          "support_count": 2,
+          "max_leaf_cluster": 4,
+          "is_path": false,
+          "is_star": false,
+          "is_spider": false,
+          "is_caterpillar": true,
+          "is_double_star": false,
+          "n_minus_leaves": 3,
+          "leaf_excess": -1
+        },
+        "descriptor": [
+          9,
+          2,
+          4,
+          "cat"
+        ],
+        "covered_by_known": null
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T08:39:39.780038+00:00"
+    },
+    {
+      "entry_id": "NOGO-0007",
+      "statement": "MarginHunter refuted target/margin at n=9 (slice='spider'): witness T9:(((()()()()))(())) with margin=-1.0",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier C",
+      "round_created": 1,
+      "evidence": {
+        "obj_id": "T9:(((()()()()))(()))",
+        "scale": 9,
+        "target_holds": false,
+        "secondary_predicates": {
+          "solvable": false,
+          "freely_solvable": false,
+          "distance_2_solvable_bound": true
+        },
+        "poly": null,
+        "score": 2.0,
+        "margin": -1.0,
+        "features": {
+          "n": 9,
+          "leaves": 5,
+          "max_deg": 5,
+          "diameter": 5,
+          "deg2_count": 3,
+          "branch_points": 1,
+          "support_count": 2,
+          "max_leaf_cluster": 4,
+          "is_path": false,
+          "is_star": false,
+          "is_spider": true,
+          "is_caterpillar": true,
+          "is_double_star": false,
+          "n_minus_leaves": 4,
+          "leaf_excess": -1
+        },
+        "descriptor": [
+          9,
+          1,
+          5,
+          "cat"
+        ],
+        "covered_by_known": null
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T08:39:39.820313+00:00"
+    },
+    {
+      "entry_id": "NOGO-0008",
+      "statement": "MarginHunter refuted target/margin at n=9 (slice='caterpillar'): witness T9:(((()()))((()))()) with margin=-2.0",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier C",
+      "round_created": 1,
+      "evidence": {
+        "obj_id": "T9:(((()()))((()))())",
+        "scale": 9,
+        "target_holds": false,
+        "secondary_predicates": {
+          "solvable": false,
+          "freely_solvable": false,
+          "distance_2_solvable_bound": false
+        },
+        "poly": null,
+        "score": 3.0,
+        "margin": -2.0,
+        "features": {
+          "n": 9,
+          "leaves": 4,
+          "max_deg": 3,
+          "diameter": 6,
+          "deg2_count": 3,
+          "branch_points": 2,
+          "support_count": 3,
+          "max_leaf_cluster": 2,
+          "is_path": false,
+          "is_star": false,
+          "is_spider": false,
+          "is_caterpillar": true,
+          "is_double_star": false,
+          "n_minus_leaves": 5,
+          "leaf_excess": -5
+        },
+        "descriptor": [
+          9,
+          2,
+          5,
+          "cat"
+        ],
+        "covered_by_known": null
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T08:39:39.860985+00:00"
+    }
+  ]
+}

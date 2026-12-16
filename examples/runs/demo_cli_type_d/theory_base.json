@@ -1,0 +1,158 @@
+{
+  "domain_name": "weak_bruhat_type_d",
+  "problem_type": "type_I_characterization",
+  "round_index": 1,
+  "next_id": 5,
+  "kill_fast_rules": {},
+  "counters": {
+    "conjectures_proposed": 0,
+    "conjectures_killed_by_holdout": 3,
+    "conjectures_killed_by_guide": 0,
+    "conjectures_refuted_by_hunter": 0,
+    "counterexamples_found": 0,
+    "lean_audits_passed": 0,
+    "lean_audits_failed": 0,
+    "abstentions": 0
+  },
+  "gap_history": [
+    {
+      "round": 1,
+      "normalized_gap": 0.407407,
+      "details": {
+        "largest_train_scale": 4,
+        "holdout_scale": 5,
+        "train_residual_count": 22,
+        "holdout_residual_count": 156
+      },
+      "timestamp": "2026-12-15T08:39:38.259154+00:00"
+    }
+  ],
+  "failure_feedback_queue": [],
+  "verified": [],
+  "observed": [
+    {
+      "entry_id": "OBS-0001",
+      "statement": "Scale reconnaissance on [3, 4] (holdout 5): largest train n=4 has 54/79 positives, residual=22 (coverage=59.3%).",
+      "status": "observed",
+      "kind": "threshold",
+      "tier": "Unclassified",
+      "round_created": 1,
+      "evidence": {
+        "scale_summaries": {
+          "3": {
+            "scale": 3,
+            "canonical_count": 13,
+            "target_positive_count": 12,
+            "residual_count": 4,
+            "coverage_rate": 0.6667,
+            "covered_breakdown": {
+              "involution": 8
+            },
+            "secondary_counts": {
+              "26D_a_rank_symmetric": 12,
+              "26D_b_divides_poincare": 12,
+              "26D_c_cyclotomic": 12,
+              "unimodal": 13,
+              "log_concave": 11,
+              "is_involution": 8
+            }
+          },
+          "4": {
+            "scale": 4,
+            "canonical_count": 79,
+            "target_positive_count": 54,
+            "residual_count": 22,
+            "coverage_rate": 0.5926,
+            "covered_breakdown": {
+              "involution": 32
+            },
+            "secondary_counts": {
+              "26D_a_rank_symmetric": 54,
+              "26D_b_divides_poincare": 48,
+              "26D_c_cyclotomic": 52,
+              "unimodal": 79,
+              "log_concave": 47,
+              "is_involution": 32
+            }
+          },
+          "5": {
+            "scale": 5,
+            "canonical_count": 654,
+            "target_positive_count": 272,
+            "residual_count": 156,
+            "coverage_rate": 0.4265,
+            "covered_breakdown": {
+              "involution": 116
+            },
+            "secondary_counts": {
+              "26D_a_rank_symmetric": 272,
+              "26D_b_divides_poincare": 217,
+              "26D_c_cyclotomic": 243,
+              "unimodal": 654,
+              "log_concave": 349,
+              "is_involution": 116
+            }
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T08:39:38.259210+00:00"
+    }
+  ],
+  "hypothesized": [],
+  "nogo_bank": [
+    {
+      "entry_id": "NOGO-0002",
+      "statement": "Small-n mirage killed by holdout: P(-1) >= 0",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "(2,-5,4,-1,3)",
+          "(3,4,-2,-5,1)"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T08:39:38.263218+00:00"
+    },
+    {
+      "entry_id": "NOGO-0003",
+      "statement": "Small-n mirage killed by holdout: phi2_quot_neg1 >= -3",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "(-1,-4,3,-2,-5)",
+          "(-1,-5,3,-4,-2)"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T08:39:38.263237+00:00"
+    },
+    {
+      "entry_id": "NOGO-0004",
+      "statement": "Small-n mirage killed by holdout: adj_val_des <= phi2_mult",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "(-1,4,3,2,-5)",
+          "(2,-5,4,-1,3)",
+          "(3,4,2,5,1)"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-15T08:39:38.263244+00:00"
+    }
+  ]
+}

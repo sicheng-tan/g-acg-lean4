@@ -10,6 +10,7 @@ Supports two seamless modes via `Args`:
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import sys
@@ -68,6 +69,27 @@ def module_to_lean_path(target_module: str) -> Path:
     if not parts or parts[0] != "Frontier":
         parts = ["Frontier", "Generated"] + parts
     return LEAN_PROJECT_ROOT.joinpath(*parts[:-1], parts[-1] + ".lean")
+
+
+async def call_agent_with_retry(
+    *,
+    max_retries: int = 3,
+    base_delay_sec: float = 5.0,
+    **kwargs: Any,
+) -> Any:
+    """Invoke `agent(...)` with automatic retry on transient network/TLS timeouts."""
+    transient_markers = ("tls handshake timeout", "timeout", "connection reset", "eof", "503", "502", "unavailable")
+    for attempt in range(1, max_retries + 1):
+        try:
+            return await agent(**kwargs)
+        except Exception as exc:
+            msg = str(exc).lower()
+            if attempt < max_retries and any(m in msg for m in transient_markers):
+                wait_s = base_delay_sec * attempt
+                log(f"[retry] Transient agent error on attempt {attempt}/{max_retries} ({exc}); retrying in {wait_s:.0f}s...")
+                await asyncio.sleep(wait_s)
+                continue
+            raise
 
 
 def load_saved_plan_from_run(run_dir: Path) -> tuple[str, str, dict[str, Any], dict[str, Any]]:
@@ -178,7 +200,7 @@ async def run_stage_5bc_formalization(
                 stuck_diags = [
                     d for d in last_audit.get("diagnostics", []) if d.get("kind") == "unsolved_goals"
                 ][:4]
-                disprover_advice = await agent(
+                disprover_advice = await call_agent_with_retry(
                     prompt=build_subgoal_disprover_prompt(
                         target_module=target_module,
                         stuck_diagnostics=stuck_diags,
@@ -204,7 +226,7 @@ async def run_stage_5bc_formalization(
             )
             card_role = f"{round_label} Lean Repair A{attempt} ({tier})"
 
-        exec_out = await agent(
+        exec_out = await call_agent_with_retry(
             prompt=prompt,
             schema=FORMALIZER_EXEC_SCHEMA,
             role=card_role,
@@ -334,13 +356,31 @@ if formalize_from_run_id:
         domain_name=adapter.name,
         problem_type=adapter.problem_type.value,
     )
+    # Hydrate Round-1 gap if crashed before first tb.save()
+    if not tb.gap_history and (run_dir / "trace.jsonl").exists():
+        for line in (run_dir / "trace.jsonl").read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            rec = json.loads(line)
+            if rec.get("event") == "reconnaissance_complete":
+                ss = rec.get("payload", {}).get("scale_summaries", {})
+                if ss:
+                    scales_int = sorted(int(k) for k in ss.keys())
+                    tr_s = ss[str(scales_int[-2] if len(scales_int) >= 2 else scales_int[-1])]
+                    pos_c = max(1, tr_s.get("target_positive_count", 1))
+                    tb.record_gap(
+                        round_idx=1,
+                        normalized_gap=tr_s.get("residual_count", 0) / pos_c,
+                        details={"hydrated_from_trace": True, "train_residual_count": tr_s.get("residual_count", 0)},
+                    )
+                break
     router = StaticTierRouter(use_tiered_routing=cfg.enable_static_tier_routing)
     log(
         f"[G-ACG Path A] Resuming run_id={run_id} for Stage 5B/5C formalization "
         f"of {selected_target.get('id')} -> {saved_plan.get('target_module')}"
     )
     formalization_result = await run_stage_5bc_formalization(
-        round_label=f"R{tb.round_index}",
+        round_label=f"R{max(1, tb.round_index)}",
         adapter=adapter,
         tb=tb,
         cfg=cfg,
@@ -352,27 +392,41 @@ if formalize_from_run_id:
         max_lean_retries=max_lean_retries,
         lean_timeout_sec=lean_timeout_sec,
     )
-    summary_payload = {
-        "mode": "resume_stage_5bc",
-        "run_id": run_id,
-        "run_dir": str(run_dir),
-        "adapter": adapter_name,
-        "ablation": ablation_name,
-        "formalization_result": formalization_result,
-        "model_router": router.summary(),
-        "metrics": json.loads(tb.metrics_path.read_text(encoding="utf-8")),
-    }
-    (run_dir / "summary.json").write_text(
-        json.dumps(summary_payload, indent=2, ensure_ascii=False), encoding="utf-8"
-    )
-    log(f"[G-ACG Path A] Stage 5B/5C finished! certified={formalization_result['certified']}")
-    print(json.dumps(summary_payload, indent=2, ensure_ascii=False))
-
+    formalization_results: list[dict[str, Any]] = [formalization_result]
+    continue_rounds = int(wf_args.get("continue_rounds", 0))
+    if continue_rounds <= 0:
+        summary_payload = {
+            "mode": "resume_stage_5bc",
+            "run_id": run_id,
+            "run_dir": str(run_dir),
+            "adapter": adapter_name,
+            "ablation": ablation_name,
+            "formalization_result": formalization_result,
+            "model_router": router.summary(),
+            "metrics": json.loads(tb.metrics_path.read_text(encoding="utf-8")),
+        }
+        (run_dir / "summary.json").write_text(
+            json.dumps(summary_payload, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
+        log(f"[G-ACG Path A] Stage 5B/5C finished! certified={formalization_result['certified']}")
+        print(json.dumps(summary_payload, indent=2, ensure_ascii=False))
+        num_rounds = 0
+        start_round = 1
+    else:
+        engine = DeterministicStageEngine(adapter=adapter, theory_base=tb, config=cfg)
+        train_scales = tuple(wf_args.get("train_scales", adapter.default_train_scales))
+        holdout_scale = int(wf_args.get("holdout_scale", adapter.default_holdout_scale))
+        hunter_scales = tuple(wf_args.get("hunter_scales", adapter.default_hunter_scales))
+        hunter_budget = int(wf_args.get("hunter_budget", 80))
+        max_per_scale = int(wf_args.get("max_per_scale", 2500))
+        start_round = max(2, tb.round_index + 1)
+        num_rounds = start_round + continue_rounds - 1
 else:
     adapter_name = str(wf_args.get("adapter", "weak_bruhat_type_d"))
     adapter_kwargs = dict(wf_args.get("adapter_kwargs", {}))
     ablation_name = str(wf_args.get("ablation", "full"))
     num_rounds = int(wf_args.get("rounds", 1))
+    start_round = 1
     hunter_budget = int(wf_args.get("hunter_budget", 120))
     max_per_scale = int(wf_args.get("max_per_scale", 4000))
     run_id = str(wf_args.get("run_id", f"{adapter_name}_{ablation_name}_{int(time.time())}"))
@@ -395,9 +449,10 @@ else:
     log(f"[G-ACG Path A v1.0] Starting run_id={run_id} | adapter={adapter_name} | ablation={ablation_name}")
     tb.log_trace("run_started", {"run_id": run_id, "adapter": adapter_name, "config": cfg.to_dict()})
 
-    formalization_results: list[dict[str, Any]] = []
+    formalization_results = []
 
-    for r in range(1, num_rounds + 1):
+if num_rounds >= start_round:
+    for r in range(start_round, num_rounds + 1):
         phase(f"Round {r} — Stage 1-2: Reconnaissance & Dynamic Peeling")
         recon = engine.run_reconnaissance_and_peeling(
             train_scales=train_scales,
@@ -432,7 +487,7 @@ else:
 
         phase(f"Round {r} — Cognitive Node 1: Router & Representation Scout")
         router_tier = router.select_model("router_scout")
-        router_plan = await agent(
+        router_plan = await call_agent_with_retry(
             prompt=build_router_prompt(
                 domain_context=adapter.domain_context_for_llm(),
                 tb_snapshot=tb.compact_snapshot_for_llm(),
@@ -453,7 +508,7 @@ else:
 
         phase(f"Round {r} — Cognitive Node 2: Inducer & Refiner (Gemini 4 Neon)")
         inducer_tier = router.select_model("inducer_refiner")
-        inducer_out = await agent(
+        inducer_out = await call_agent_with_retry(
             prompt=build_inducer_prompt(
                 domain_context=adapter.domain_context_for_llm(),
                 tb_snapshot=tb.compact_snapshot_for_llm(),
@@ -505,7 +560,7 @@ else:
         if cfg.enable_guide_filter and conjectures:
             phase(f"Round {r} — Cognitive Node 3: Guide Filter & Novelty Grounding")
             guide_tier = router.select_model("guide_filter")
-            guide_out = await agent(
+            guide_out = await call_agent_with_retry(
                 prompt=build_guide_prompt(
                     domain_context=adapter.domain_context_for_llm(),
                     inducer_output=inducer_out,
@@ -567,7 +622,7 @@ else:
         if selected_target is not None:
             phase(f"Round {r} — Stage 5A: Dual-Track Formalizer Blueprint")
             form_tier = router.select_model("formalizer_concept")
-            form_plan = await agent(
+            form_plan = await call_agent_with_retry(
                 prompt=build_formalizer_plan_prompt(
                     domain_context=adapter.domain_context_for_llm(),
                     selected_conjecture=selected_target,
@@ -598,6 +653,7 @@ else:
                     f"with {len(form_plan.get('prove_or_disprove_subgoals', []))} split subgoals."
                 )
                 tb.weighted_model_cost += router.record("formalizer_concept", form_tier)
+                tb.save()
                 if execute_lean:
                     f_res = await run_stage_5bc_formalization(
                         round_label=f"R{r}",
