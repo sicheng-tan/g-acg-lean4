@@ -1,0 +1,746 @@
+{
+  "domain_name": "tree_independence_poly",
+  "problem_type": "type_III_extremal_gap",
+  "round_index": 2,
+  "next_id": 10,
+  "kill_fast_rules": {
+    "kill_fast_test": "Two-stage pre-formalization kill gate (must run in <5s before any Lean 4 attempt): (A) Extremal & Residual Gate — evaluate any candidate sufficient condition P(T) => IsLogConcave(I(T)) not only on n in {5,6,7,8} (where 100% of trees are LC), requiring strict residual reduction on both n=7 (currently 9/11 residual) and holdout n=8 (currently 21/23 residual), but also against an adversarial tree suite up to n >= 26 (including Kadrawi-Levit-Yosef-Mizrachi 26-vertex non-LC trees, star-of-stars, and asymmetric high-degree trees) to reject false sufficient conditions immediately; (B) Inductive-Invariant & Dependency Torture Suite (encoding Round 1 CONJ-003 lessons) — numerically test every intermediate algebraic/inductive claim in the proof sketch (real-rootedness, PF_2 closure under A+xB, LR-order A_u <=_LR I_u or B <=_LR A, shifted ratio sandwiches, path-bridging LR, surplus invariants) against stars K_{1,d} (d=3..8, which kills real-rootedness at K_{1,3} and A_u/I_u LR-comparability at K_{1,5}), double stars S(a,b) (a,b <= 10), asymmetric double spiders (m in {0,1,2}, legs [7,7,7] vs [2,2,2]), and synthetic PF_2 polynomial pairs (A=1+x+x^2+x^3, B=1; F=1+10x+x^2, G=1+x+x^2). Immediately kill any candidate whose sketch fails any torture check, subsumes an open conjecture (e.g. arbitrary branch_points <= 2), or depends on Schur-positivity / chromatic symmetric functions absent from Mathlib v4.35.",
+    "upgrade_trigger": "Upgrade a candidate sufficient class to full zero-sorry Lean 4 formalization and promote it to verified_theorems when ALL of the following hold: (1) 100% pass rate on scales n in [5,8] and zero counterexamples on the adversarial extremal suite up to n <= 30; (2) strict, non-trivial residual reduction covering an infinite tree family (not finite kernel-replay), covering >= 1-2 new residual trees on n=7 (driving normalized_gap strictly below 0.818182) and >= 2 new residual trees on holdout n=8; (3) complete separation of structural SimpleGraph decomposition from the polynomial log-concavity inequality, where every intermediate algebraic lemma survives the Kill-Fast synthetic polynomial and asymmetric-tree torture suite with zero counterexamples and uses only Mathlib-native primitives (SimpleGraph, Polynomial, binomial algebra, linear-factor / real-rootedness / Mobius-transform identities, or PF_2 product closure).",
+    "downgrade_trigger": "Downgrade a candidate conjecture (prune to nogo_bank, narrow to a stricter subclass, or pivot strategy) if ANY of the following occurs: (1) any counterexample to the target predicate appears on trees up to n <= 30, or any single counterexample falsifies a core inductive/algebraic invariant in the proof sketch on the Kill-Fast torture suite (K_{1,d}, asymmetric spiders, synthetic PF_2 pairs); (2) formalization requires an open problem (e.g. unrestricted branch_points <= 2) or heavy machinery absent from Mathlib v4.35 (chromatic symmetric functions, Schur-positivity, or deep analytic root-locus theory), or triggers a formalizer abstention; (3) the predicate is finite-only / overfit to n <= 8 without a universal infinite-family proof; or (4) Round 2 ends with verified_theorems still empty and normalized_gap unchanged at 0.818182, in which case flip stagnant_trigger_representation_shift to true, downgrade broad multi-branch tree classes, and allocate part of the budget to formally characterizing extremal non-LC constructions (n >= 26)."
+  },
+  "counters": {
+    "cegar_candidates_mined": 0,
+    "cegar_killed_by_holdout": 0,
+    "llm_conjectures_proposed": 6,
+    "llm_killed_by_verifier": 0,
+    "llm_killed_by_guide": 0,
+    "llm_refuted_by_hunter": 0,
+    "candidates_evaluated": 6,
+    "conjectures_proposed": 6,
+    "conjectures_killed_by_holdout": 0,
+    "conjectures_killed_by_guide": 0,
+    "conjectures_refuted_by_hunter": 0,
+    "counterexamples_found": 0,
+    "lean_attempts_total": 2,
+    "lean_first_pass_successes": 0,
+    "lean_audits_passed": 1,
+    "lean_audits_failed": 1,
+    "abstentions": 1
+  },
+  "weighted_model_cost": 31.0,
+  "active_verified_filters": [
+    {
+      "entry_id": "VER-0009",
+      "kind": "sufficient",
+      "name": "Frontier.Runs.Run_phase1_b4_tree_indep_2r.DiameterLeThree",
+      "python_predicate": "def check(ev):\n    f = ev['features']\n    return f['diameter'] <= 3",
+      "round_registered": 2
+    }
+  ],
+  "gap_history": [
+    {
+      "round": 1,
+      "normalized_gap": 0.818182,
+      "details": {
+        "largest_train_scale": 7,
+        "holdout_scale": 8,
+        "train_residual_count": 9,
+        "holdout_residual_count": 21,
+        "active_sufficient_filters": 0
+      },
+      "timestamp": "2026-12-17T08:31:11.629623+00:00"
+    },
+    {
+      "round": 2,
+      "normalized_gap": 0.818182,
+      "details": {
+        "largest_train_scale": 7,
+        "holdout_scale": 8,
+        "train_residual_count": 9,
+        "holdout_residual_count": 21,
+        "active_sufficient_filters": 0
+      },
+      "timestamp": "2026-12-17T09:04:27.199426+00:00"
+    }
+  ],
+  "failure_feedback_queue": [
+    {
+      "round": 1,
+      "timestamp": "2026-12-17T09:04:27.009888+00:00",
+      "source": "formalizer_abstain",
+      "target": "CONJ-003",
+      "reason": "Premature for zero-sorry Lean 4 formalization: CONJ-003 (unconditional log-concavity of all trees with branch_points(T) <= 2, i.e., arbitrary spiders and double spiders with arbitrary leg lengths and bridge length m >= 0) is an unsettled open research problem that strictly generalizes the spider theorem (branch_points <= 1), which itself was only resolved in 2025 by Li-Li-Yang-Zhang (arXiv:2501.04245, Selecta Math. 2026) via chromatic symmetric functions and Schur-positivity machinery absent from Mathlib v4.35. Moreover, every elementary algebraic/inductive invariant proposed in CONJ-003's formal_sketch fails explicit counterexamples: (1) real-rootedness fails already for the star K_{1,5} since I(K_{1,5}; x) = (1+x)^5 + x has strictly positive derivative 5(1+x)^4 + 1 > 0 and thus non-real roots; (2) neither A_u <=_LR I_u nor I_u <=_LR A_u holds for K_{1,5} (I_0 A_1 = 5 < 6 = I_1 A_0 and A_1 I_2 = 50 < 60 = A_2 I_1), refuting ratio-interlacing/LR-sandwich arguments on (I_u, A_u); (3) PF_2(A) /\\ PF_2(B) /\\ (B <=_LR A) does not imply PF_2(A + x B) (counterexample A = 1 + x + x^2 + x^3, B = 1, failing at k=2: 1^2 < 2*1); (4) the 1-step shifted ratio sandwich (F_k G_k >= F_{k-1} G_{k+1} and F_k G_k >= F_{k+1} G_{k-1}) does not imply PF_2(F + x G) (counterexample F = 1 + 10x + x^2, G = 1 + x + x^2, failing at k=2: 2^2 < 11*1); (5) in the path-bridging form I(T) = H_m A_v + x H_{m-1} B_v, the LR inequality H_{m-1} B_v <=_LR H_m A_v fails (counterexample m = 0, u with three length-7 legs, v with three length-2 legs); (6) the sharpened surplus invariant D_k(A,B) = (A_k^2 - A_{k-1} A_{k+1}) + (A_k B_{k-1} - A_{k+1} B_{k-2}) >= 0 is not inductively preserved by leg attachment (A,B) -> (A*(1+x), B) even under PF_2, B <=_LR A, A >= B, A_1 >= 1 (counterexample A = [1, 2.132, 4.416, 8.061, 9.131], B = [1, 1.323, 1.292, 0.847, 0.541]). Neither concept_proof (no valid elementary invariant or Mathlib Schur-positivity engine exists) nor kernel_replay (universally quantified over arbitrary n) is viable. Recommended next steps: decompose into tractable infinite families with verified elementary proofs—such as paths/claw-free trees (real-rootedness/ratio-interlacing), stars and double stars (explicit binomial inequalities), caterpillars with restricted/uniform pendant profiles, or bounded-leg spiders (e.g., legs <= 2 / well-covered spiders)—while building the reusable SimpleGraph independence-polynomial and PF_2/LR-order engine first.",
+      "subgoals": [
+        "DISPROVE (refuted): For every spider (A_u, B_u) with I_u = A_u + X B_u, either A_u <=_LR I_u or I_u <=_LR A_u holds. Counterexample: star K_{1,5} gives A_u = (1+X)^5 and I_u = (1+X)^5 + X, where I_0 A_1 = 5 < 6 = I_1 A_0 and A_1 I_2 = 50 < 60 = A_2 I_1.",
+        "DISPROVE (refuted): PF_2(A) /\\ PF_2(B) /\\ (B <=_LR A) implies PF_2(A + X B); and in the path-bridging decomposition I(T) = H_m A_v + X H_{m-1} B_v of a double spider, H_{m-1} B_v <=_LR H_m A_v holds. Counterexamples: A = 1 + X + X^2 + X^3, B = 1 fails LC at k=2 (1^2 < 2*1); double spider with m=0, legs_u = [7,7,7], legs_v = [2,2,2] violates H_{-1} B_v <=_LR H_0 A_v.",
+        "PROVE (tractable structural subgoal): Every finite tree T with at most 2 vertices of degree >= 3 satisfies I(T; X) = A_u A_v P_m + X (B_u A_v + A_u B_v) P_{m-1} + X^2 B_u B_v P_{m-2} for path independence polynomials P_n and spider leg products (A_u, B_u), (A_v, B_v).",
+        "OPEN / CORE OBSTRUCTION: Prove that for all leg-length multisets L_u, L_v and bridge lengths m >= 0, A_u A_v P_m + X (B_u A_v + A_u B_v) P_{m-1} + X^2 B_u B_v P_{m-2} is log-concave (even the base case branch_points <= 1 currently requires Li-Li-Yang-Zhang 2025 Schur-positivity of chromatic symmetric functions, and branch_points <= 2 is open)."
+      ]
+    },
+    {
+      "round": 2,
+      "timestamp": "2026-12-17T09:38:53.168697+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 1,
+      "target_module": "Frontier.Runs.Run_phase1_b4_tree_indep_2r.DiameterLeThree",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b4_tree_indep_2r/DiameterLeThree.lean",
+          "line": 166,
+          "kind": "other",
+          "message": "[error] Tactic `rewrite` failed: Did not find an occurrence of the pattern",
+          "stuck_goal": "  Disjoint ?m.215 ?m.216\nin the target expression\n  Function.onFun Disjoint (fun k ↦ Finset.powersetCard k Finset.univ) i j\nV : Type u_1\ninst✝ : Fintype V\nhfilt : {s | ⊥.IsIndepSet ↑s} = Finset.univ.powerset\nhbij : Finset.univ.powerset = (Finset.range (Fintype.card V + 1)).biUnion fun k ↦ Finset.powersetCard k Finset.univ\ni : ℕ\na✝¹ : i ∈ ↑(Finset.range (Fintype.card V + 1))\nj : ℕ\na✝ : j ∈ ↑(Finset.range (Fintype.card V + 1))\nhij : i ≠ j",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b4_tree_indep_2r/DiameterLeThree.lean",
+          "line": 361,
+          "kind": "other",
+          "message": "[error] Tactic `rcases` failed: `left✝ : x = v → False` is not an inductive datatype",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b4_tree_indep_2r/DiameterLeThree.lean",
+          "line": 364,
+          "kind": "other",
+          "message": "[error] Invalid `⟨...⟩` notation: The expected type `x = v → False` is not an inductive type",
+          "stuck_goal": "Note: This notation can only be used when the expected type is an inductive type with a single constructor",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b4_tree_indep_2r/DiameterLeThree.lean",
+          "line": 364,
+          "kind": "type_mismatch",
+          "message": "[error] Application type mismatch: The argument",
+          "stuck_goal": "  hxt\nhas type\n  ⟨x, hx⟩ ∈ t\nof sort `Prop` but is expected to have type\n  { x // x ∈ (insert v (G.neighborSet v))ᶜ }\nof sort `Type u_1` in the application\n  Exists.intro hxt",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b4_tree_indep_2r/DiameterLeThree.lean",
+          "line": 359,
+          "kind": "warning",
+          "message": "[warning] This simp argument is unused:",
+          "stuck_goal": "  not_false_eq_true\nHint: Omit it from the simp argument list.\n  [apply] simp only [Finset.mem_subtype, Finset.mem_erase, Finset.mem_insert, Finset.mem_map,\n    Function.Embedding.coeFn_mk, hxv, true_and, false_or]\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    }
+  ],
+  "verified": [
+    {
+      "entry_id": "VER-0009",
+      "statement": "Every finite tree T with diameter(T) <= 3 (i.e., paths P_{<=4}, stars K_{1,m}, and double stars S(a, b) for all a, b >= 0) has a log-concave independence polynomial I(T; x).",
+      "status": "verified",
+      "kind": "sufficient",
+      "tier": "Tier D",
+      "round_created": 2,
+      "evidence": {
+        "conjecture_id": "CONJ-004",
+        "attempts": 2,
+        "lean_audit": {
+          "target": "Frontier.Runs.Run_phase1_b4_tree_indep_2r.DiameterLeThree",
+          "build_ok": true,
+          "fully_certified": true,
+          "forbidden_hits": [],
+          "axioms_ok": true,
+          "nonstandard_axioms": {},
+          "diagnostics": [],
+          "raw_output_tail": "✔ [1427/1427] Built Frontier.Runs.Run_phase1_b4_tree_indep_2r.DiameterLeThree (3.9s)\nBuild completed successfully (1427 jobs).\n\n"
+        },
+        "notes": "Fixed all 7 Lean 4.35 / Mathlib v4.35 diagnostics and warnings in DiameterLeThree.lean: unfolded Function.onFun before Finset.disjoint_left in indepPoly_bot, replaced fragile simp/rcases in indepPoly_eq_delete_add_X_mul_delete_closedNhd with direct constructor elimination, replaced nonlinear omega step in isLogConcave_mul_one_add_C_mul_X with Nat.le_add_right, removed unused coeff_C_mul_X simp argument in isLogConcave_add_C_mul_X_iff, rewrote noInternalZeros_add_C_mul_X with explicit coeff_X_of_ne_one, replaced eliminated y' binder references with y in exists_dominating_edge_of_isTree_diam_le_three, and changed haveI to have for Prop-valued Nontrivial V."
+      },
+      "lean_module": "Frontier.Runs.Run_phase1_b4_tree_indep_2r.DiameterLeThree",
+      "lean_theorems": [
+        "isLogConcave_indepPoly_of_isTree_diam_le_three",
+        "isLogConcave_doubleStarPoly",
+        "SimpleGraph.exists_dominating_edge_of_isTree_diam_le_three",
+        "SimpleGraph.indepPoly_of_isTree_dominating_edge",
+        "SimpleGraph.indepPoly_bot",
+        "SimpleGraph.indepPoly_sum",
+        "SimpleGraph.indepPoly_congr",
+        "SimpleGraph.indepPoly_eq_delete_add_X_mul_delete_closedNhd",
+        "Polynomial.isLogConcave_mul_one_add_C_mul_X",
+        "Polynomial.noInternalZeros_mul_one_add_C_mul_X",
+        "Polynomial.isLogConcave_add_C_mul_X_iff",
+        "Polynomial.noInternalZeros_add_C_mul_X"
+      ],
+      "created_at": "2026-12-17T09:42:29.309332+00:00"
+    }
+  ],
+  "observed": [
+    {
+      "entry_id": "OBS-0001",
+      "statement": "Scale reconnaissance on [5, 6, 7] (holdout 8): largest train n=7 has 11/11 positives, residual=9 (coverage=18.2%).",
+      "status": "observed",
+      "kind": "threshold",
+      "tier": "Unclassified",
+      "round_created": 1,
+      "evidence": {
+        "scale_summaries": {
+          "5": {
+            "scale": 5,
+            "canonical_count": 3,
+            "target_positive_count": 3,
+            "residual_count": 1,
+            "coverage_rate": 0.6667,
+            "covered_breakdown": {
+              "path_claw_free_heilmann_lieb": 1,
+              "star_binomial": 1
+            },
+            "secondary_counts": {
+              "log_concave": 3,
+              "unimodal": 3,
+              "palindromic": 0
+            }
+          },
+          "6": {
+            "scale": 6,
+            "canonical_count": 6,
+            "target_positive_count": 6,
+            "residual_count": 4,
+            "coverage_rate": 0.3333,
+            "covered_breakdown": {
+              "path_claw_free_heilmann_lieb": 1,
+              "star_binomial": 1
+            },
+            "secondary_counts": {
+              "log_concave": 6,
+              "unimodal": 6,
+              "palindromic": 1
+            }
+          },
+          "7": {
+            "scale": 7,
+            "canonical_count": 11,
+            "target_positive_count": 11,
+            "residual_count": 9,
+            "coverage_rate": 0.1818,
+            "covered_breakdown": {
+              "path_claw_free_heilmann_lieb": 1,
+              "star_binomial": 1
+            },
+            "secondary_counts": {
+              "log_concave": 11,
+              "unimodal": 11,
+              "palindromic": 0
+            }
+          },
+          "8": {
+            "scale": 8,
+            "canonical_count": 23,
+            "target_positive_count": 23,
+            "residual_count": 21,
+            "coverage_rate": 0.087,
+            "covered_breakdown": {
+              "path_claw_free_heilmann_lieb": 1,
+              "star_binomial": 1
+            },
+            "secondary_counts": {
+              "log_concave": 23,
+              "unimodal": 23,
+              "palindromic": 1
+            }
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T08:31:11.629665+00:00"
+    },
+    {
+      "entry_id": "OBS-0005",
+      "statement": "Scale reconnaissance on [5, 6, 7] (holdout 8): largest train n=7 has 11/11 positives, residual=9 (coverage=18.2%).",
+      "status": "observed",
+      "kind": "threshold",
+      "tier": "Unclassified",
+      "round_created": 2,
+      "evidence": {
+        "scale_summaries": {
+          "5": {
+            "scale": 5,
+            "canonical_count": 3,
+            "target_positive_count": 3,
+            "residual_count": 1,
+            "coverage_rate": 0.6667,
+            "covered_breakdown": {
+              "path_claw_free_heilmann_lieb": 1,
+              "star_binomial": 1
+            },
+            "secondary_counts": {
+              "log_concave": 3,
+              "unimodal": 3,
+              "palindromic": 0
+            }
+          },
+          "6": {
+            "scale": 6,
+            "canonical_count": 6,
+            "target_positive_count": 6,
+            "residual_count": 4,
+            "coverage_rate": 0.3333,
+            "covered_breakdown": {
+              "path_claw_free_heilmann_lieb": 1,
+              "star_binomial": 1
+            },
+            "secondary_counts": {
+              "log_concave": 6,
+              "unimodal": 6,
+              "palindromic": 1
+            }
+          },
+          "7": {
+            "scale": 7,
+            "canonical_count": 11,
+            "target_positive_count": 11,
+            "residual_count": 9,
+            "coverage_rate": 0.1818,
+            "covered_breakdown": {
+              "path_claw_free_heilmann_lieb": 1,
+              "star_binomial": 1
+            },
+            "secondary_counts": {
+              "log_concave": 11,
+              "unimodal": 11,
+              "palindromic": 0
+            }
+          },
+          "8": {
+            "scale": 8,
+            "canonical_count": 23,
+            "target_positive_count": 23,
+            "residual_count": 21,
+            "coverage_rate": 0.087,
+            "covered_breakdown": {
+              "path_claw_free_heilmann_lieb": 1,
+              "star_binomial": 1
+            },
+            "secondary_counts": {
+              "log_concave": 23,
+              "unimodal": 23,
+              "palindromic": 1
+            }
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T09:04:27.200513+00:00"
+    }
+  ],
+  "hypothesized": [
+    {
+      "entry_id": "HYP-0002",
+      "statement": "Every caterpillar tree T — characterized exactly among all trees on n >= 1 vertices by n <= 2 or diameter(T) + leaves(T) = n + 1 — has a log-concave independence polynomial I(T; x).",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 1,
+      "evidence": {
+        "formal_sketch": "Exact leaf-shell peeling characterization: for any tree T with n >= 3, deleting all L(T) leaves yields the core tree T' = T - Leaves(T) on m = n - L(T) vertices with diam(T') = diam(T) - 2 (since every longest path in T starts and ends at leaves). A tree on m vertices is a path iff its diameter equals m - 1, so T is a caterpillar iff diam(T) - 2 = (n - L(T)) - 1, i.e., diam(T) + L(T) = n + 1. For the algebraic Lean 4 proof along spine v_0,...,v_{L-1} with leaf counts a_0,...,a_{L-1}, the DP recurrence is A_i = (1+x)^{a_i} I_{i-1}, B_i = A_{i-1}, I_i = A_i + x B_i. Critical refinement discovered during algebraic verification: naive B_i <=_LR A_i FAILS when a_i = 0 (e.g., leaves=[3,0] gives A_1=(1+x)^3+x, B_1=(1+x)^3 with A_{1,2} B_{1,1} = 9 < 12 = A_{1,1} B_{1,2}). Instead, the universal invariants I_{i-1} <=_LR I_i, B_i <=_LR I_i, B_i <=_LR x*A_i, and A_i <=_LR x*I_i hold across all steps. For Lean 4 warmup, prove the 6-line Path-Extension Sandwich Lemma: if P, Q in N[x] are log-concave with no internal zeros and satisfy P <=_LR Q <=_LR x*P, then R = Q + x*P is log-concave and satisfies Q <=_LR R <=_LR x*Q (each of the three conclusions reduces to elementary Nat/Int inequalities on coefficients). Applying this to the star base I(S_k) <=_LR I(S_{k+1}) <=_LR x*I(S_k) proves all brooms in ~40 lines of elementary Finset/Polynomial algebra, then extends via double stars (diam<=3) and leaf-increment steps I(T) <=_LR I(T+leaf) <=_LR x*I(T) to general caterpillars.",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.9,
+          "conjecture_id": "CONJ-001",
+          "literature_note": "Local corpus hits: none ([]). In known literature, log-concavity and unimodality are established for regular, periodic, and large-pendant caterpillars (Wang-Zhu 2011; Galvin-Hilyard 2018), and unimodality is proven for classes of non-regular caterpillars (Bahls-Ethridge-Szabo 2018). Unconditional log-concavity for all arbitrary non-regular caterpillars (and its Lean 4 formalization) is not a settled classical baseline and falls in the domain's open frontier.",
+          "rationale": "Passes Stage 3.5 empirical gate cleanly (passed_empirical_gate=true, train TP=19/20, FP=0, FN=1 [Tree7:((())(())(()))], residual coverage 13/14=0.9286; holdout TP=20/23, FP=0, FN=3, residual coverage 18/21=0.8571), matching expected_gap_impact exactly. The characterization diameter(T)+leaves(T)=n+1 for n>=3 is mathematically exact via leaf-shell peeling and non-trivial (trivial_risk=false). Stress tests of 2000 random/bursty caterpillars found no log-concavity counterexamples. Caveat for formalization: in formal_sketch, the claimed universal auxiliary invariant I_{i-1} <=_LR I_i actually fails on leaves=[5,5,5,2,0,5,0,0,0,1,0,0] at k=26 (diff=-125), so the Prover should not rely on that specific intermediate inequality without repair (though the caterpillar conjecture itself remains empirically sound).",
+          "relevance_score": 0.93,
+          "tier": "Tier A",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-001",
+          "kind": "sufficient",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_sufficient",
+          "train": {
+            "total": 20,
+            "tp": 19,
+            "fp": 0,
+            "tn": 0,
+            "fn": 1,
+            "residual_covered": 13,
+            "residual_total": 14,
+            "residual_coverage_gain": 0.9286,
+            "negative_pruning_rate": 0.0,
+            "false_positives": [],
+            "false_negatives": [
+              "Tree7:((())(())(()))"
+            ],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 23,
+            "tp": 20,
+            "fp": 0,
+            "tn": 0,
+            "fn": 3,
+            "residual_covered": 18,
+            "residual_total": 21,
+            "residual_coverage_gain": 0.8571,
+            "negative_pruning_rate": 0.0,
+            "false_positives": [],
+            "false_negatives": [
+              "Tree8:(((())(()))(()))",
+              "Tree8:((()())(())(()))",
+              "Tree8:((())(())(())())"
+            ],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T08:52:39.256083+00:00"
+    },
+    {
+      "entry_id": "HYP-0003",
+      "statement": "Every spider tree T — defined as a tree with at most one branch point (at most one vertex of degree >= 3, i.e., branch_points(T) <= 1) — has a log-concave independence polynomial I(T; x).",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Tier D",
+      "round_created": 1,
+      "evidence": {
+        "formal_sketch": "Root a spider T (branch_points <= 1) at its unique vertex v of degree >= 3 (or any vertex if T is a path), yielding d legs of lengths l_1,...,l_d >= 1. Then I(T; x) = A(x) + x*B(x) where A(x) = prod_{j=1}^d I(P_{l_j}; x) and B(x) = prod_{j=1}^d I(P_{l_j - 1}; x). By our 6-line Path-Extension Sandwich Lemma applied from P_0 = 1, P_1 = 1 + x, every path independence polynomial is log-concave (indeed real-rooted) and satisfies the exact ratio-dominance sandwich I(P_{l-1}) <=_LR I(P_l) <=_LR x * I(P_{l-1}) for all l >= 1. By PF_2 convolution closure of <=_LR, both A and B are log-concave (ultra-log-concave / real-rooted) and B <=_LR A holds globally. For Lean 4 formalization: first formalize the broom subcase (branch_points <= 1 and num_supports <= 2) via direct 6-line sandwich induction from the hub star S_k, then establish general spider log-concavity via leg-wise decomposition / symmetric function Schur-positivity (following Li-Li-Yang-Zhang 2025).",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.95,
+          "conjecture_id": "CONJ-002",
+          "literature_note": "Local corpus hits: none ([]). In known literature, unconditional log-concavity of all spider trees (branch_points <= 1) was proven via chromatic symmetric functions by Li, Li, Yang, and Zhang (2025, arXiv:2501.04245; Selecta Mathematica 2026), building on earlier special cases such as well-covered spiders (Levit-Mandrescu). Assigned Tier D: already proven in published/preprint literature (DO NOT claim as novel), though not yet formalized in the Lean 4 baseline.",
+          "rationale": "Passes Stage 3.5 empirical gate cleanly (passed_empirical_gate=true, train TP=16/20, FP=0, FN=4, residual coverage 10/14=0.7143; holdout TP=12/23, FP=0, FN=11, residual coverage 10/21=0.4762), matching expected_gap_impact. The statement branch_points(T) <= 1 is clean, non-tautological (trivial_risk=false), covers the unique train n=7 non-caterpillar S(2,2,2), and its Path-Extension Sandwich I(P_{l-1}) <=_LR I(P_l) <=_LR x*I(P_{l-1}) verifies cleanly (checked l=1..15). Accepted as a valid Lean 4 formalization milestone and sub-lemma for CONJ-003, while graded Tier D for novelty because the mathematical theorem is already established in Li-Li-Yang-Zhang (2025).",
+          "relevance_score": 0.78,
+          "tier": "Tier D",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-002",
+          "kind": "sufficient",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_sufficient",
+          "train": {
+            "total": 20,
+            "tp": 16,
+            "fp": 0,
+            "tn": 0,
+            "fn": 4,
+            "residual_covered": 10,
+            "residual_total": 14,
+            "residual_coverage_gain": 0.7143,
+            "negative_pruning_rate": 0.0,
+            "false_positives": [],
+            "false_negatives": [
+              "Tree6:((()())()())",
+              "Tree7:((()()())()())",
+              "Tree7:((()())(()()))",
+              "Tree7:((()())(())())"
+            ],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 23,
+            "tp": 12,
+            "fp": 0,
+            "tn": 0,
+            "fn": 11,
+            "residual_covered": 10,
+            "residual_total": 21,
+            "residual_coverage_gain": 0.4762,
+            "negative_pruning_rate": 0.0,
+            "false_positives": [],
+            "false_negatives": [
+              "Tree8:(((()())())(()))",
+              "Tree8:(((()()))(()()))",
+              "Tree8:(((()()))(())())",
+              "Tree8:(((())())(())())",
+              "Tree8:((()()()())()())"
+            ],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T08:52:39.256132+00:00"
+    },
+    {
+      "entry_id": "HYP-0004",
+      "statement": "Every finite tree T with at most two branch points (at most two vertices of degree >= 3, i.e., branch_points(T) <= 2, equivalently paths, spiders, and double spiders) has a log-concave independence polynomial I(T; x).",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 1,
+      "evidence": {
+        "formal_sketch": "Any tree with branch_points(T) <= 2 is either a spider (CONJ-002) or a double spider: two branch vertices u, v with leg-tuples L_u, L_v joined by a path of m >= 0 internal degree-2 vertices. Letting (A_u, B_u) and (A_v, B_v) be the spider DP pairs at u and v (each real-rooted / PF_2 with B_u <=_LR A_u and B_v <=_LR A_v), the independence polynomial decomposes cleanly as: for m=0, A_u A_v + x(B_u A_v + A_u B_v); for m=1, I_u I_v + x A_u A_v; and for m >= 2, A_u A_v P_m + x(B_u A_v + A_u B_v) P_{m-1} + x^2 B_u B_v P_{m-2}. Mechanistically, this avoids the Kadrawi-Levit n=26 tail obstruction: in s=(4,4,3), three spider branches with degree gap 1 meet at a 4th branch point r, producing c_{alpha-1}^2 - c_{alpha-2} c_alpha ~ (X+Y+Z)^2 - XYZ < 0 (specifically 51^2 - 2979 = -378 at n=26). With branch_points <= 2, at most two spider branches meet at any separator, and the elementary inequality (X+Y)^2 > XY forbids this 3-way tail blow-up. Lean 4 strategy: reduce via path-bridging DP along the u-v path using the sandwich properties of P_m and spider pairs (I_u, A_u).",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.94,
+          "conjecture_id": "CONJ-003",
+          "literature_note": "Local corpus hits: none ([]). While spiders (branch_points <= 1) are settled by Li-Li-Yang-Zhang (2025), unconditional log-concavity for all trees with branch_points <= 2 (arbitrary double spiders with bridge length m >= 0) is not a settled classical literature baseline and defines a genuinely new structural threshold strictly below known non-log-concave constructions at branch_points = 4 (Kadrawi-Levit 2023 n=26 s=(4,4,3); height-3 regular trees n=28) and branch_points >= 16393 (diameter-4 T_m).",
+          "rationale": "Passes Stage 3.5 empirical gate with near-complete coverage (passed_empirical_gate=true, train TP=20/20, FP=0, FN=0, residual coverage 14/14=1.0; holdout TP=22/23, FP=0, FN=1 [Tree8:((()())(()())())], residual coverage 20/21=0.9524), matching expected_gap_impact. Statement branch_points(T) <= 2 is concise, clean, and non-tautological (trivial_risk=false), strictly generalizes CONJ-002, and complements CONJ-001 (union covers 100% of n<=8 trees). Additional stress tests over 500 random double spiders and extreme symmetric/asymmetric configurations up to degree 100 found zero log-concavity failures. Highest combined novelty (Tier A) and gap closure.",
+          "relevance_score": 0.98,
+          "tier": "Tier A",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-003",
+          "kind": "sufficient",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_sufficient",
+          "train": {
+            "total": 20,
+            "tp": 20,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "residual_covered": 14,
+            "residual_total": 14,
+            "residual_coverage_gain": 1.0,
+            "negative_pruning_rate": 0.0,
+            "false_positives": [],
+            "false_negatives": [],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 23,
+            "tp": 22,
+            "fp": 0,
+            "tn": 0,
+            "fn": 1,
+            "residual_covered": 20,
+            "residual_total": 21,
+            "residual_coverage_gain": 0.9524,
+            "negative_pruning_rate": 0.0,
+            "false_positives": [],
+            "false_negatives": [
+              "Tree8:((()())(()())())"
+            ],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T08:52:39.256144+00:00"
+    },
+    {
+      "entry_id": "HYP-0006",
+      "statement": "Every finite tree T with diameter(T) <= 3 (i.e., paths P_{<=4}, stars K_{1,m}, and double stars S(a, b) for all a, b >= 0) has a log-concave independence polynomial I(T; x).",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Tier D",
+      "round_created": 2,
+      "evidence": {
+        "formal_sketch": "1. Structural SimpleGraph decomposition: Prove that any finite tree T with diameter(T) <= 3 is either K_1 or isomorphic to a double star S(a, b) (two adjacent centers u, v with a and b pendant leaves respectively, a, b >= 0; a=0 covers stars and P_2, P_3). Applying the vertex-deletion recurrence I(G) = I(G - v) + X * I(G - N[v]) to u and v yields I(S(a, b); X) = (1+X)^(a+b) + X*(1+X)^a + X*(1+X)^b.\n2. Shared reusable LC primitives (Mathlib.Algebra.Polynomial, pure Nat/Int arithmetic, zero Schur-positivity or real-rootedness):\n   - (L1) LC_mul_one_add_cX: If F in Nat[X] is log-concave with no internal zeros (F_k > 0 for 0 <= k <= deg F) and c >= 0, then (1 + c*X)*F is log-concave with no internal zeros. Proof: (F_k + c*F_{k-1})^2 - (F_{k-1} + c*F_{k-2})*(F_{k+1} + c*F_k) = (F_k^2 - F_{k-1}*F_{k+1}) + c^2*(F_{k-1}^2 - F_{k-2}*F_k) + c*(F_k*F_{k-1} - F_{k-2}*F_{k+1}) >= 0, where F_k*F_{k-1} >= F_{k-2}*F_{k+1} follows immediately from LC of F at k and k-1 with no internal zeros.\n   - (L2) LC_add_cX_iff: If P in Nat[X] is log-concave and c >= 0, then P + c*X is log-concave iff P_2^2 >= (P_1 + c)*P_3 (since only coefficient k=1 increases, k=1 gets strictly stronger, k>=3 is unchanged, and only k=2 can tighten).\n3. Elementary factorization proof of I(S(a,b); X): WLOG assume a <= b and set d = b - a >= 0. Factor:\n   I(S(a, b); X) = (1+X)^a * [ (1+X)^d * ((1+X)^a + X) + X ].\n   - Step A: (1+X)^a + X is LC with no internal zeros by (L2) applied to (1+X)^a: 12*(C(a,2)^2 - (a+1)*C(a,3)) = a*(a-1)*(a^2 - a + 4) >= 0.\n   - Step B: P(X) = (1+X)^d * ((1+X)^a + X) is LC with no internal zeros by applying (L1) d times. Its low coefficients are P_1 = b + 1, P_2 = C(b, 2) + d, P_3 = C(b, 3) + C(d, 2).\n   - Step C: Q(X) = P(X) + X is LC with no internal zeros by (L2), reducing to the exact polynomial identity:\n     12*(P_2^2 - (P_1 + 1)*P_3) = b*(b-1)*(b^2 - 3*b + 8) + 6*d*(b*(b-d) + b*(b-1) + 2) >= 0\n     for all 0 <= d <= b (one-line nlinarith in Lean 4 since 4*(b^2 - 3*b + 8) = (2*b - 3)^2 + 23 > 0 and b - d >= 0).\n   - Step D: Applying (L1) a times to Q(X) yields LC(I(S(a, b); X)).",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.95,
+          "conjecture_id": "CONJ-004",
+          "literature_note": "Tier D (known classical literature baseline; do not claim as novel): Trees of diameter <= 3 are double stars S(a, b) (plus K_1, stars, and P_<=4), whose independence polynomial log-concavity is classical (e.g., Wingard 1995; Levit-Mandrescu 2005 survey; Zhu 2007). Not novel mathematically, but an essential formalization building block in Lean 4.",
+          "rationale": "Passes Stage 3.5 empirical verification (passed_empirical_gate=true; train TP=8, FP=0, residual 5/14 = 35.71%; holdout TP=4, FP=0, residual 3/21 = 14.29%). Cleanliness is very high (single predicate diameter <= 3, exact structural bijection with K_1 and S(a,b), trivial_risk=false). The algebraic proof of I(S(a,b); X) = (1+X)^{a+b} + X(1+X)^a + X(1+X)^b via factoring (1+X)^a and verifying the exact identity 12*(P_2^2 - (P_1+1)*P_3) = b*(b-1)*(b^2-3*b+8) + 6*d*(b*(b-d)+b*(b-1)+2) >= 0 is completely sound and elementary. Directly establishes the shared SimpleGraph independence-polynomial recurrence and LC_mul_one_add_cX / LC_add_cX_iff lemmas needed by CONJ-005 and CONJ-006.",
+          "relevance_score": 0.88,
+          "tier": "Tier D",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-004",
+          "kind": "sufficient",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_sufficient",
+          "train": {
+            "total": 20,
+            "tp": 8,
+            "fp": 0,
+            "tn": 0,
+            "fn": 12,
+            "residual_covered": 5,
+            "residual_total": 14,
+            "residual_coverage_gain": 0.3571,
+            "negative_pruning_rate": 0.0,
+            "false_positives": [],
+            "false_negatives": [
+              "Tree5:((())(()))",
+              "Tree6:(((()))(()))",
+              "Tree6:((()())(()))",
+              "Tree6:((())(())())",
+              "Tree7:(((()()))(()))"
+            ],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 23,
+            "tp": 4,
+            "fp": 0,
+            "tn": 0,
+            "fn": 19,
+            "residual_covered": 3,
+            "residual_total": 21,
+            "residual_coverage_gain": 0.1429,
+            "negative_pruning_rate": 0.0,
+            "false_positives": [],
+            "false_negatives": [
+              "Tree8:((((())))((())))",
+              "Tree8:(((()()()))(()))",
+              "Tree8:(((()())())(()))",
+              "Tree8:(((()()))((())))",
+              "Tree8:(((()()))(()()))"
+            ],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T09:18:38.504445+00:00"
+    },
+    {
+      "entry_id": "HYP-0007",
+      "statement": "Every finite tree T with branch_points(T) <= 1 and num_supports(T) <= 2 (equivalently, every path P_n, star K_{1,s}, or broom B(p, s)) has a log-concave independence polynomial I(T; x).",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Tier D",
+      "round_created": 2,
+      "evidence": {
+        "formal_sketch": "1. Structural SimpleGraph bijection: Prove that a finite tree T satisfies branch_points(T) <= 1 and num_supports(T) <= 2 iff T is a path P_n, a star K_{1,s}, or a broom B(p, s) (a path P_p of p >= 1 vertices with s >= 0 pendant leaves attached to one endpoint). Proof: if branch_points = 0, T is a path; if branch_points = 1 with unique center v of degree d = k + b >= 3 (k legs of length >= 2, b legs of length 1), then num_supports = k + 1_{b>=1}, so num_supports <= 2 forces k <= 1 (since b = 0 implies k = d >= 3).\n2. Handle-deletion recurrence: Deleting the tip leaf of the handle P_p gives B_p(X) = B_{p-1}(X) + X * B_{p-2}(X) for all p >= 2, with B_0(X) = (1+X)^s, B_1(X) = (1+X)^s + X = I(K_{1,s}), and B_2(X) = (1+X)^(s+1) + X = I(K_{1,s+1}). Note: induction starts at p = 2, bypassing the refuted p = 1 LR-pair (B_1, B_0).\n3. Self-Closing Fibonacci-Step LC Lemma (FibStepLC — universally valid, 15 lines of pure Nat arithmetic):\n   Define invariant Inv(F, G) for F, G in Nat[X]:\n   - (P0) Strict positive support on [0, deg] with deg G <= deg F <= deg G + 1;\n   - (P1) LC(F): F_k^2 >= F_{k-1}*F_{k+1} for all k >= 1;\n   - (P2) LC(G): G_k^2 >= G_{k-1}*G_{k+1} for all k >= 1;\n   - (P3) G <=_LR F: F_k*G_{k-1} >= F_{k-1}*G_k for all k >= 1;\n   - (P4) F <=_LR X*G: F_{k-1}*G_{k-1} >= F_k*G_{k-2} for all k >= 2.\n   Claim: Inv(F, G) implies Inv(F + X*G, F).\n   Proof: Let F' = F + X*G (so F'_k = F_k + G_{k-1}).\n   - First deduce F_k*G_{k-1} >= F_{k+1}*G_{k-2} for all k >= 1: trivial if k = 1 (G_{-1}=0); if k >= 2 and F_{k-1} = 0, then F_{k+1} = 0 by (P0); if F_{k-1} > 0, multiply by F_{k-1}: F_{k-1}*F_k*G_{k-1} >= F_k^2*G_{k-2} >= F_{k-1}*F_{k+1}*G_{k-2} by (P4) and (P1), then cancel F_{k-1} > 0.\n   - (P1) for F': (F'_k)^2 - F'_{k-1}*F'_{k+1} = (F_k^2 - F_{k-1}*F_{k+1}) + (G_{k-1}^2 - G_{k-2}*G_k) + (F_k*G_{k-1} - F_{k-1}*G_k) + (F_k*G_{k-1} - F_{k+1}*G_{k-2}) >= 0.\n   - (P3) for (F', F): F'_k*F_{k-1} - F'_{k-1}*F_k = F_{k-1}*G_{k-1} - F_k*G_{k-2} >= 0 by (P4).\n   - (P4) for (F', F): F'_{k-1}*F_{k-1} - F'_k*F_{k-2} = (F_{k-1}^2 - F_k*F_{k-2}) + (F_{k-1}*G_{k-2} - F_{k-2}*G_{k-1}) >= 0 by (P1) and (P3).\n   - (P0) follows immediately since deg F' = max(deg F, deg G + 1) = deg G + 1 in {deg F, deg F + 1}.\n4. Base case Inv(B_2, B_1) for all s >= 0:\n   - (P0)-(P2) hold by LC_add_cX_iff (from CONJ-004).\n   - (P3): k=1 gives (s+2)*1 - 1*(s+1) = 1 >= 0; k=2 gives C(s+1,2)*(s+1) - (s+2)*C(s,2) = s*(s+3)/2 >= 0; for k >= 3, Pascal's identity C(s+1,j) = C(s,j) + C(s,j-1) reduces C(s+1,k)*C(s,k-1) - C(s+1,k-1)*C(s,k) directly to C(s,k-1)^2 - C(s,k-2)*C(s,k) >= 0.\n   - (P4): k=2 gives (s+2)*(s+1) - C(s+1,2) = (s+1)*(s+4)/2 >= 0; k=3 gives C(s+1,2)*C(s,2) - C(s+1,3)*(s+1) = (s+1)*s*(s-1)*(s-2)/12 >= 0 (for all s in Nat); for k >= 4, Pascal's identity reduces C(s+1,k-1)*C(s,k-1) - C(s+1,k)*C(s,k-2) directly to C(s,k-1)^2 - C(s,k)*C(s,k-2) >= 0.\n   By induction on p >= 2 via FibStepLC, I(B(p, s); X) is log-concave for all p >= 1, s >= 0 (and s=0 also reproves all paths P_p).",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.9,
+          "conjecture_id": "CONJ-005",
+          "literature_note": "Tier D (known classical literature baseline; do not claim as novel): Brooms B(p, s) are both a classical caterpillar/broom family (e.g., Wingard 1995; Zhu 2007; Wang-Zhu 2011) and a strict subclass of spiders (branch_points <= 1), which were proved log-concave in general by Li-Li-Yang-Zhang (2025, arXiv:2501.04245). Not novel as a theorem, though the elementary self-closing FibStepLC invariant starting at p=2 is well-suited for Lean 4.",
+          "rationale": "Passes Stage 3.5 empirical verification (passed_empirical_gate=true; train TP=12, FP=0, residual 6/14 = 42.86%; holdout TP=6, FP=0, residual 4/21 = 19.05%, highest holdout coverage among the three). Cleanliness is high (branch_points <= 1 and num_supports <= 2 cleanly characterizes paths, stars, and brooms B(p,s), trivial_risk=false). All five clauses (P0)-(P4) of FibStepLC and its base case (B_2, B_1) for all s >= 0 are mathematically verified, explicitly bypassing the Round 1 CONJ-003 counterexample at p=1 (B_1, B_0). Depends on LC_add_cX_iff from CONJ-004.",
+          "relevance_score": 0.92,
+          "tier": "Tier D",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-005",
+          "kind": "sufficient",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_sufficient",
+          "train": {
+            "total": 20,
+            "tp": 12,
+            "fp": 0,
+            "tn": 0,
+            "fn": 8,
+            "residual_covered": 6,
+            "residual_total": 14,
+            "residual_coverage_gain": 0.4286,
+            "negative_pruning_rate": 0.0,
+            "false_positives": [],
+            "false_negatives": [
+              "Tree6:((()())()())",
+              "Tree6:((())(())())",
+              "Tree7:(((())())(()))",
+              "Tree7:((()()())()())",
+              "Tree7:((()())(()()))"
+            ],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 23,
+            "tp": 6,
+            "fp": 0,
+            "tn": 0,
+            "fn": 17,
+            "residual_covered": 4,
+            "residual_total": 21,
+            "residual_coverage_gain": 0.1905,
+            "negative_pruning_rate": 0.0,
+            "false_positives": [],
+            "false_negatives": [
+              "Tree8:(((()())())(()))",
+              "Tree8:(((()()))(()()))",
+              "Tree8:(((()()))(())())",
+              "Tree8:(((())(()))(()))",
+              "Tree8:(((())()())(()))"
+            ],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T09:18:38.504989+00:00"
+    },
+    {
+      "entry_id": "HYP-0008",
+      "statement": "Every finite tree T that is a path, star, or bounded-leg spider S(2^a, 1^b) (all spider legs of length <= 2, characterized by is_path or is_star or (branch_points == 1 and (diameter <= 3 or (diameter == 4 and num_supports >= 3)))) has a log-concave independence polynomial I(T; x).",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Tier D",
+      "round_created": 2,
+      "evidence": {
+        "formal_sketch": "1. Structural SimpleGraph bijection: Prove that a finite tree T satisfies (is_path or is_star or (branch_points = 1 and (diameter <= 3 or (diameter = 4 and num_supports >= 3)))) iff T is a path, star, or bounded-leg spider S(2^a, 1^b) (a unique branch center v of degree a + b >= 3 with a legs of length 2 and b legs of length 1). Proof: for a spider with legs l_1 >= ... >= l_d >= 1 (d >= 3), diameter = l_1 + l_2 <= 4 forces either all l_i <= 2 (giving diameter <= 3 when a <= 1, and diameter = 4 with num_supports = a + 1_{b>=1} >= 3 when a >= 2 since a + b >= 3) or l_1 = 3, l_2 = ... = l_d = 1 (which has num_supports = 2 and is excluded).\n2. Vertex deletion at center v yields I(S(2^a, 1^b); X) = (1 + 2*X)^a * (1 + X)^b + X * (1 + X)^a (since each length-2 leg leaves P_2 with I(P_2) = 1 + 2*X when v is excluded and P_1 with I(P_1) = 1 + X when v is included).\n3. Elementary two-case proof (reusing LC_mul_one_add_cX and LC_add_cX_iff from CONJ-004, pure binomial/Nat algebra):\n   - Case 1 (b >= a, set c = b - a >= 0): Factor out (1+X)^a:\n     I(S(2^a, 1^b); X) = (1+X)^a * [ P(X) + X ], where P(X) = (1 + 2*X)^a * (1 + X)^c.\n     P(X) is LC with no internal zeros by repeated LC_mul_one_add_cX. By LC_add_cX_iff, P(X) + X is LC iff P_2^2 >= (P_1 + 1)*P_3, where P_1 = 2*a + c, P_2 = 4*C(a,2) + 2*a*c + C(c,2), P_3 = 8*C(a,3) + 4*C(a,2)*c + 2*a*C(c,2) + C(c,3). This holds for all a, c in Nat via the exact sum-of-nonnegative-terms identity:\n     12*(P_2^2 - (P_1 + 1)*P_3) = 16*a*(a-1)*(a^2 + 2) + c*(c-1)*(c^2 - c + 4) + 4*a*c*(2*(2*a-1)^2 + (c-1)^2 + c*(c-1) + 2*a + 6*a*c + 2) >= 0.\n     Applying LC_mul_one_add_cX a times concludes Case 1.\n   - Case 2 (b < a, set 1 <= d = a - b <= a): Factor out (1+X)^b:\n     I(S(2^a, 1^b); X) = (1+X)^b * [ (1 + 2*X)^a + X*(1 + X)^d ].\n     Let U_k = 2^k * C(a, k) and V_k = C(d, k-1) (with V_0 = 0). Decompose the LC difference for U + V at k >= 1:\n     (U_k + V_k)^2 - (U_{k-1} + V_{k-1})*(U_{k+1} + V_{k+1}) = (U_k^2 - U_{k-1}*U_{k+1} - U_{k+1}*V_{k-1}) + (U_k*V_k - U_{k-1}*V_{k+1}) + U_k*V_k + (V_k^2 - V_{k-1}*V_{k+1}).\n     All four summands are >= 0 for all 1 <= d <= a, k >= 1:\n     (i) V_k^2 >= V_{k-1}*V_{k+1} (binomial LC) and U_k*V_k >= 0.\n     (ii) U_k*V_k >= U_{k-1}*V_{k+1}: trivial if k > d (V_{k+1} = 0); for 1 <= k <= d <= a, reduces via k*C(a,k) = (a-k+1)*C(a,k-1) to 2*(a - k + 1) >= d - k + 1, i.e., 2*a - d - k + 1 >= 1 > 0.\n     (iii) U_k^2 - U_{k-1}*U_{k+1} >= U_{k+1}*V_{k-1}: trivial if k = 1 (V_0 = 0) or k >= a (U_{k+1} = 0); for 2 <= k < a, using (k+1)*(a-k+1)*(U_k^2 - U_{k-1}*U_{k+1}) = (a+1)*U_k^2, (k+1)*U_{k+1} = 2*(a-k)*U_k, V_{k-1} = C(d, k-2) <= C(a, k-2), and (a-k+2)*(a-k+1)*C(a, k-2) = k*(k-1)*C(a, k), the inequality reduces directly to (a+1)*(a-k+2)*2^k >= 2*(a-k)*k*(k-1), which holds since a+1 > k, a-k+2 > a-k, and 2^k >= 2*(k-1) for all k >= 2.\n     Applying LC_mul_one_add_cX b times concludes Case 2.",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.84,
+          "conjecture_id": "CONJ-006",
+          "literature_note": "Tier D (known classical literature baseline; do not claim as novel): Bounded-leg spiders S(2^a, 1^b) (all legs of length <= 2) are a strict subclass of spiders (branch_points <= 1), proved log-concave by Li-Li-Yang-Zhang (2025, arXiv:2501.04245), and encompass well-covered spiders S(2^a) studied earlier (e.g., Levit-Mandrescu 2006; Zhu 2007). Not novel mathematically, but yields a clean elementary Lean 4 proof avoiding chromatic symmetric functions.",
+          "rationale": "Passes Stage 3.5 empirical verification (passed_empirical_gate=true; train TP=12, FP=0, residual 6/14 = 42.86%; holdout TP=5, FP=0, residual 3/21 = 14.29%). The predicate is slightly composite due to expressing max_leg_length <= 2 via existing features (is_path or is_star or (branch_points == 1 and (diameter <= 3 or (diameter == 4 and num_supports >= 3)))), giving cleanliness_score=0.84 (well above the 0.6 threshold, trivial_risk=false). Mathematically sound: the Case 1 polynomial identity and Case 2 binomial domination inequalities U_k*V_k >= U_{k-1}*V_{k+1} and U_k^2 - U_{k-1}*U_{k+1} >= U_{k+1}*V_{k-1} are verified and reuse CONJ-004's LC_mul_one_add_cX and LC_add_cX_iff primitives while covering non-caterpillar spiders like S(2,2,2).",
+          "relevance_score": 0.9,
+          "tier": "Tier D",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-006",
+          "kind": "sufficient",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_sufficient",
+          "train": {
+            "total": 20,
+            "tp": 12,
+            "fp": 0,
+            "tn": 0,
+            "fn": 8,
+            "residual_covered": 6,
+            "residual_total": 14,
+            "residual_coverage_gain": 0.4286,
+            "negative_pruning_rate": 0.0,
+            "false_positives": [],
+            "false_negatives": [
+              "Tree6:((()())(()))",
+              "Tree6:((()())()())",
+              "Tree7:(((()()))(()))",
+              "Tree7:(((())())(()))",
+              "Tree7:((()()())(()))"
+            ],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 23,
+            "tp": 5,
+            "fp": 0,
+            "tn": 0,
+            "fn": 18,
+            "residual_covered": 3,
+            "residual_total": 21,
+            "residual_coverage_gain": 0.1429,
+            "negative_pruning_rate": 0.0,
+            "false_positives": [],
+            "false_negatives": [
+              "Tree8:(((()()()))(()))",
+              "Tree8:(((()())())(()))",
+              "Tree8:(((()()))((())))",
+              "Tree8:(((()()))(()()))",
+              "Tree8:(((()()))(())())"
+            ],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T09:18:38.505001+00:00"
+    }
+  ],
+  "nogo_bank": []
+}

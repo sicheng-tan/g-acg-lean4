@@ -76,19 +76,17 @@ g-acg-lean4/
 │   └── rp_acg_v1.py             #   Baseline 4: RP-ACG 1.0 Predecessor preset wrapper
 ├── examples/
 │   ├── lean/
-│   │   ├── PegSolitaire/
-│   │   │   ├── BipartiteLeafBound.lean       # Autonomous zero-sorry theorem (412 lines)
-│   │   │   ├── SpiderCharacterization.lean   # Pilot 1 R1 Tier-A iff theorem (2,055 lines)
-│   │   │   └── DoublyPointedExtension.lean   # Pilot 1 R2 Tier-A extension calculus (500 lines)
-│   │   └── WeakBruhat/TypeD/
-│   │       └── DescentGraphSymmetry.lean     # Pilot 2 R1 Type D_n engine & theorem (2,166 lines)
+│   │   ├── PegSolitaire/                     # B2: 3 certified modules (2,967 lines)
+│   │   ├── WeakBruhat/TypeD/                 # B1: DescentGraphSymmetry.lean (2,166 lines)
+│   │   ├── NearSkolem/                       # B3: ModFourZero.lean + OddSpectrum.lean (1,762 lines)
+│   │   └── TreeIndependencePoly/             # B4: DiameterLeThree.lean (1,153 lines)
 │   └── runs/
-│       ├── REPORT.md                         # Consolidated Markdown report across all archived runs
-│       ├── pilot1_peg_tree_2r/               # Complete 2-round closed-loop trace (Δ: 0.83 -> 0.33 -> 0.00)
-│       ├── pilot2_type_d_r1b/                # Complete Coxeter Type D_n certified run trace
-│       ├── pilot2_type_d_r1/                 # Initial Pilot 2 run (Tier-A CONJ-D-001 + sandbox diagnostic)
-│       ├── live_pathA_peg_tree_001/          # First v0.1 end-to-end certified run trace
-│       └── demo_cli_*/                       # Deterministic Stages 1-4 kernel baselines (3 domains)
+│       ├── REPORT.md                         # Consolidated Phase 1 report across all archived runs
+│       ├── pilot1_peg_tree_2r/               # B2: 2-round closed-loop trace (Δ: 0.83 -> 0.33 -> 0.00)
+│       ├── pilot2_type_d_r1b/                # B1: Coxeter Type D_n certified run trace
+│       ├── phase1_b3_near_skolem_2r/         # B3: Resolves all 3 open residue classes m ≡ 0,1,3 (mod 4)
+│       ├── phase1_b4_tree_indep_2r/          # B4: R1 strategic ABSTAIN (6 counterexamples) + R2 certification
+│       └── ...                               # Earlier pilot traces & deterministic CLI baselines
 ├── tests/
 │   └── test_smoke.py            # Unit tests including `test_core_purity` domain-leak guard
 └── docs/
@@ -99,16 +97,19 @@ g-acg-lean4/
 
 ---
 
-## Verified End-to-End Autonomous Case Studies (5,133 Lines of Zero-`sorry` Lean 4.35)
+## Phase 1 Autonomous Results Across All 4 Benchmarks (7 Modules, 8,048 Lines of Zero-`sorry` Lean 4.35)
 
-Across two completely distinct mathematical domains—**pure graph theory (zero polynomials)** and **algebraic combinatorics (Coxeter Type $D_n$)**—G-ACG v1.0 has autonomously discovered, empirically verified, and formally certified **4 Lean 4.35 modules (5,133 lines total)** with zero `sorry`, zero `admit`, zero `native_decide`, zero warnings (`lake --wfail build`), and `#print axioms` strictly limited to `[propext, Classical.choice, Quot.sound]`. See [`examples/runs/REPORT.md`](examples/runs/REPORT.md) for the complete experiment table and full `trace.jsonl` archives.
+Across **4 distinct mathematical domains and all 3 problem archetypes (Type I / II / III)**, frozen G-ACG (`v1.0-frozen`) has autonomously discovered, empirically verified, and formally certified **7 Lean 4.35 modules (8,048 lines total)** with zero `sorry`, zero `admit`, zero `native_decide`, zero warnings (`lake --fail-fast --wfail build`), and `#print axioms` strictly limited to `[propext, Classical.choice, Quot.sound]`. See [`examples/runs/REPORT.md`](examples/runs/REPORT.md) for full `trace.jsonl` archives.
 
-| Domain | Run | Certified Lean 4.35 Module | Tier | Lines | Empirical Impact |
-| :--- | :--- | :--- | :-: | ---: | :--- |
-| **Peg Solitaire Trees** (Graph Theory) | [`live_pathA_peg_tree_001`](examples/runs/live_pathA_peg_tree_001/summary.json) | [`BipartiteLeafBound.lean`](examples/lean/PegSolitaire/BipartiteLeafBound.lean) | Tier B | 412 | Universal bipartite obstruction $\|L_B\| + \mathbf{1}[h\in A] + \mathbf{1}[f\in A] \le \|A\|$ |
-| **Peg Solitaire Trees** (2-Round Closed Loop) | [`pilot1_peg_tree_2r`](examples/runs/pilot1_peg_tree_2r/summary.json) (R1) | [`SpiderCharacterization.lean`](examples/lean/PegSolitaire/SpiderCharacterization.lean) | **Tier A** | 2,055 | Exact iff characterization of $S(2^a, 1^b)$ & $S(3, 2^a, 1^b)$; hot-loading dropped $\Delta_1 = 0.833 \to \Delta_2 = 0.333$ |
-| **Peg Solitaire Trees** (2-Round Closed Loop) | [`pilot1_peg_tree_2r`](examples/runs/pilot1_peg_tree_2r/summary.json) (R2) | [`DoublyPointedExtension.lean`](examples/lean/PegSolitaire/DoublyPointedExtension.lean) | **Tier A** | 500 | Builds directly atop R1 module; doubly-pointed graph calculus drove $\Delta_2 = 0.333 \to \Delta_3 = 0.000$ (**100% coverage on unseen $n=8$ holdout!**) |
-| **Coxeter Type $D_n$** (Algebraic Combinatorics) | [`pilot2_type_d_r1b`](examples/runs/pilot2_type_d_r1b/summary.json) (R1) | [`DescentGraphSymmetry.lean`](examples/lean/WeakBruhat/TypeD/DescentGraphSymmetry.lean) | Tier B | 2,166 | From-scratch `PermD n` Coxeter engine + exact rank-1/rank-2 descent-graph symmetry (89.5% $D_5$ negative pruning, 0 FN; 22 exported theorems) |
+| Benchmark | Archetype | Run | Certified Lean 4.35 Module | Tier | Lines | Empirical Impact |
+| :--- | :---: | :--- | :--- | :-: | ---: | :--- |
+| **B1 · Coxeter Type $D_n$** | Type I | [`pilot2_type_d_r1b`](examples/runs/pilot2_type_d_r1b/summary.json) | [`DescentGraphSymmetry.lean`](examples/lean/WeakBruhat/TypeD/DescentGraphSymmetry.lean) | Tier B | 2,166 | From-scratch `PermD n` engine + exact rank-1/2 symmetry (89.5% $D_5$ pruning, 0 FN; 22 exported theorems) |
+| **B2 · Peg Solitaire Trees** | Type I | [`live_pathA_peg_tree_001`](examples/runs/live_pathA_peg_tree_001/summary.json) | [`BipartiteLeafBound.lean`](examples/lean/PegSolitaire/BipartiteLeafBound.lean) | Tier B | 412 | Universal bipartite obstruction $\|L_B\| + \mathbf{1}[h\in A] + \mathbf{1}[f\in A] \le \|A\|$ |
+| **B2 · Peg Solitaire Trees** | Type I | [`pilot1_peg_tree_2r`](examples/runs/pilot1_peg_tree_2r/summary.json) (R1) | [`SpiderCharacterization.lean`](examples/lean/PegSolitaire/SpiderCharacterization.lean) | **Tier A** | 2,055 | Exact iff characterization of $S(2^a, 1^b)$ & $S(3, 2^a, 1^b)$; hot-loading dropped $\Delta_1 = 0.833 \to \Delta_2 = 0.333$ |
+| **B2 · Peg Solitaire Trees** | Type I | [`pilot1_peg_tree_2r`](examples/runs/pilot1_peg_tree_2r/summary.json) (R2) | [`DoublyPointedExtension.lean`](examples/lean/PegSolitaire/DoublyPointedExtension.lean) | **Tier A** | 500 | Builds atop R1 module; doubly-pointed calculus drove $\Delta_2 = 0.333 \to \Delta_3 = 0.000$ (**100% holdout $n=8$ coverage**) |
+| **B3 · Near-Skolem (#29)** | Type II | [`phase1_b3_near_skolem_2r`](examples/runs/phase1_b3_near_skolem_2r/summary.json) (R1) | [`ModFourZero.lean`](examples/lean/NearSkolem/ModFourZero.lean) | **Tier A** | 586 | Uniform affine-ladder construction + round-trip engine resolving ALL $m \equiv 0 \pmod 4$ ($m \ge 4$) |
+| **B3 · Near-Skolem (#29)** | Type II | [`phase1_b3_near_skolem_2r`](examples/runs/phase1_b3_near_skolem_2r/summary.json) (R2) | [`OddSpectrum.lean`](examples/lean/NearSkolem/OddSpectrum.lean) | **Tier A** | 1,176 | Reuses R1 engine to resolve ALL odd $m \ge 5$ ($m \equiv 1, 3 \pmod 4$), completing all 3 open residue classes |
+| **B4 · Tree Indep. Poly** | Type III | [`phase1_b4_tree_indep_2r`](examples/runs/phase1_b4_tree_indep_2r/summary.json) (R2) | [`DiameterLeThree.lean`](examples/lean/TreeIndependencePoly/DiameterLeThree.lean) | Tier D | 1,153 | R1 strategic `ABSTAIN` (6 explicit counterexamples to naive invariants) $\to$ R2 certifies `diam ≤ 3` log-concavity (honestly graded `Tier D`) |
 
 ---
 

@@ -1,0 +1,851 @@
+{
+  "domain_name": "near_skolem",
+  "problem_type": "type_II_existence_spectrum",
+  "round_index": 2,
+  "next_id": 13,
+  "kill_fast_rules": {
+    "kill_fast_test": "Reject any purely observational predicate without an explicit pair construction (preventing small-n CEGAR mirages like NOGO-0002/0008). For any candidate piecewise-affine construction covering m ≡ r (mod 4) (r ∈ {1, 3}) or m ≡ r (mod 8), execute an O(m) exact validator across the first 6 scales in the residue class (e.g., m ∈ {5, 9, 13, 17, 21, 25} for r=1; {7, 11, 15, 19, 23, 27} for r=3) plus an asymptotic stress scale (k=50), verifying all four exact invariants: (a) bounds & hook-avoidance: 1 ≤ a_d < b_d ≤ 4m-1 and {a_d, b_d} ∩ {m, 2m, 3m} = ∅; (b) exact difference bijection: {b_d - a_d} = {1, ..., 2m-1} \\ {m} with multiplicity 1; (c) exact position bijection: ⋃ {a_d, b_d} = {1, ..., 4m-1} \\ {m, 2m, 3m} with zero collisions and zero gaps; (d) symbolic non-degeneracy: all ladder index intervals are non-empty, monotonic, and pairwise disjoint as linear functions of k for k ≥ k_0.",
+    "upgrade_trigger": "Upgrade a candidate explicit construction to Tier A Lean 4 formalization when it passes the Kill-Fast test with 0 collisions and 0 gaps across all 6 consecutive base scales plus k=50, covers the target open residue class (m ≡ 1 mod 4 with m ≥ 5 closing residual m=5, or m ≡ 3 mod 4 with m ≥ 7), and decomposes both {1, ..., 2m-1} \\ {m} and the 4 inter-hook intervals I_1..I_4 into ≤10 piecewise-affine ladders plus O(1) sporadic pairs whose difference equations, bounds, and pairwise disjointness reduce directly to Presburger arithmetic (omega-decidable with explicit k ≥ k_0 guards and no Nat subtraction underflow).",
+    "downgrade_trigger": "Discard or downgrade a candidate family immediately if: (1) any scale in the test suite (first 6 scales in the residue class plus k=50) exhibits a hook collision, position overlap, gap, or missing/duplicate difference; (2) the number of sporadic pairs grows with m (non-uniform) or requires >12 ladder branches; (3) Lean formalization fails 2 consecutive attempts due to structural overlap or non-linear index arithmetic (rather than minor simp/guard issues). If uniform mod-4 ladders fail Kill-Fast across 2 candidate cycles for m ≡ 1 or 3 (mod 4), downgrade the single mod-4 ansatz and split into mod-8 sub-classes (m ≡ 1, 5 mod 8 or m ≡ 3, 7 mod 8) with small base cases (e.g., m=5, 7) isolated as explicit concrete witnesses."
+  },
+  "counters": {
+    "cegar_candidates_mined": 12,
+    "cegar_killed_by_holdout": 2,
+    "llm_conjectures_proposed": 6,
+    "llm_killed_by_verifier": 2,
+    "llm_killed_by_guide": 2,
+    "llm_refuted_by_hunter": 0,
+    "candidates_evaluated": 18,
+    "conjectures_proposed": 4,
+    "conjectures_killed_by_holdout": 2,
+    "conjectures_killed_by_guide": 2,
+    "conjectures_refuted_by_hunter": 0,
+    "counterexamples_found": 120,
+    "lean_attempts_total": 6,
+    "lean_first_pass_successes": 0,
+    "lean_audits_passed": 2,
+    "lean_audits_failed": 4,
+    "abstentions": 0
+  },
+  "weighted_model_cost": 45.0,
+  "active_verified_filters": [
+    {
+      "entry_id": "VER-0006",
+      "kind": "sufficient",
+      "name": "Frontier.Runs.Run_phase1_b3_near_skolem_2r.ModFourZero",
+      "python_predicate": "def check(ev):\n    feats = ev.get(\"features\") or {}\n    m = int(feats.get(\"m\", ev.get(\"scale\", 0)))\n    if m < 4 or m % 4 != 0:\n        return False\n    k = m // 4\n    pairs = []\n    for i in range(2 * k - 1):\n        pairs.append((m - 1 - i, m + 1 + i))\n    for i in range(2 * k, 4 * k - 1):\n        pairs.append((m - 1 - i, m + 1 + i))\n    pairs.append((2 * k, 10 * k - 1))\n    pairs.append((6 * k, 14 * k - 3))\n    sh = 2 * m\n    pairs.append((sh + 8 * k - 2, sh + 8 * k - 1))\n    pairs.append((sh + 4 * k - 2, sh + 8 * k - 3))\n    for i in range(1, 2 * k - 1):\n        pairs.append((sh + i, sh + 8 * k - 3 - i))\n    for j in range(k - 1):\n        pairs.append((sh + 4 * k - 4 - 2 * j, sh + 4 * k - 1 + 2 * j))\n    for j in range(k - 1):\n        pairs.append((sh + 4 * k - 3 - 2 * j, sh + 4 * k + 2 + 2 * j))\n    hooks = {m, 2 * m, 3 * m}\n    used = set()\n    diffs = set()\n    for a, b in pairs:\n        if not (1 <= a < b <= 4 * m - 1) or a in hooks or b in hooks:\n            return False\n        if a in used or b in used:\n            return False\n        d = b - a\n        if d == m or not (1 <= d <= 2 * m - 1) or d in diffs:\n            return False\n        used.add(a)\n        used.add(b)\n        diffs.add(d)\n    return len(pairs) == 2 * m - 2",
+      "round_registered": 1
+    },
+    {
+      "entry_id": "VER-0012",
+      "kind": "sufficient",
+      "name": "Frontier.Runs.Run_phase1_b3_near_skolem_2r.OddSpectrum",
+      "python_predicate": "def check(ev):\n    feats = ev.get('features', {})\n    m = feats.get('m', ev.get('scale', 0))\n    if not isinstance(m, int) or m < 5 or m % 2 == 0:\n        return False\n    if m == 5:\n        pairs = [(3, 4), (6, 8), (16, 19), (13, 17), (12, 18), (7, 14), (1, 9), (2, 11)]\n    elif m % 4 == 1:\n        k = (m - 1) // 4\n        pairs = []\n        for d in range(1, 2 * m):\n            if d == m:\n                continue\n            if d % 2 == 0:\n                if d == 4 * k - 2:\n                    a, b = 12 * k + 4, 16 * k + 2\n                else:\n                    a, b = 4 * k + 1 - d // 2, 4 * k + 1 + d // 2\n            elif d == 1:\n                a, b = 10 * k + 3, 10 * k + 4\n            elif d == 3:\n                a, b = 10 * k + 2, 10 * k + 5\n            elif d == 4 * k - 3:\n                a, b = 12 * k + 6, 16 * k + 3\n            elif d == 4 * k - 1:\n                a, b = 12 * k + 2, 16 * k + 1\n            elif d == 8 * k - 1:\n                a, b = 2 * k + 2, 10 * k + 1\n            elif d == 8 * k + 1:\n                a, b = 6 * k, 14 * k + 1\n            elif d <= 4 * k - 5:\n                if d % 4 == 3:\n                    a, b = 12 * k + 1 - (d - 7) // 2, 12 * k + 8 + (d - 7) // 2\n                else:\n                    a, b = 12 * k - (d - 5) // 2, 12 * k + 5 + (d - 5) // 2\n            else:\n                a, b = 8 * k + 3 + (8 * k - 3 - d) // 2, 16 * k - (8 * k - 3 - d) // 2\n            pairs.append((a, b))\n    else:\n        k = (m - 3) // 4\n        pairs = []\n        for d in range(1, 2 * m):\n            if d == m:\n                continue\n            if d % 2 == 0:\n                if d == 4 * k + 4:\n                    a, b = 12 * k + 7, 16 * k + 11\n                else:\n                    a, b = 4 * k + 3 - d // 2, 4 * k + 3 + d // 2\n            elif d == 1:\n                a, b = 16 * k + 9, 16 * k + 10\n            elif d == 8 * k + 5:\n                a, b = 2 * k + 1, 10 * k + 6\n            elif d == 8 * k + 3:\n                a, b = 6 * k + 5, 14 * k + 8\n            elif d <= 4 * k + 1:\n                if d % 4 == 3:\n                    a, b = 12 * k + 5 - (d - 3) // 2, 12 * k + 8 + (d - 3) // 2\n                else:\n                    a, b = 12 * k + 6 - (d - 5) // 2, 12 * k + 11 + (d - 5) // 2\n            else:\n                a, b = 8 * k + 7 + (8 * k + 1 - d) // 2, 16 * k + 8 - (8 * k + 1 - d) // 2\n            pairs.append((a, b))\n    hooks = {m, 2 * m, 3 * m}\n    used = set()\n    diffs = set()\n    for a, b in pairs:\n        if not (1 <= a < b <= 4 * m - 1) or a in hooks or b in hooks:\n            return False\n        if a in used or b in used:\n            return False\n        used.add(a)\n        used.add(b)\n        diffs.add(b - a)\n    return len(pairs) == 2 * m - 2 and len(used) == 4 * m - 4 and len(diffs) == 2 * m - 2 and m not in diffs and max(diffs) == 2 * m - 1 and min(diffs) == 1",
+      "round_registered": 2
+    }
+  ],
+  "gap_history": [
+    {
+      "round": 1,
+      "normalized_gap": 1.0,
+      "details": {
+        "largest_train_scale": 5,
+        "holdout_scale": 6,
+        "train_residual_count": 1,
+        "holdout_residual_count": 0,
+        "active_sufficient_filters": 0
+      },
+      "timestamp": "2026-12-16T13:47:56.195518+00:00"
+    },
+    {
+      "round": 2,
+      "normalized_gap": 1.0,
+      "details": {
+        "largest_train_scale": 5,
+        "holdout_scale": 6,
+        "train_residual_count": 1,
+        "holdout_residual_count": 0,
+        "active_sufficient_filters": 1
+      },
+      "timestamp": "2026-12-17T07:47:23.993859+00:00"
+    }
+  ],
+  "failure_feedback_queue": [
+    {
+      "round": 1,
+      "timestamp": "2026-12-17T07:36:39.002604+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 1,
+      "target_module": "Frontier.Runs.Run_phase1_b3_near_skolem_2r.ModFourZero",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b3_near_skolem_2r/ModFourZero.lean",
+          "line": 217,
+          "kind": "unsolved_goals",
+          "message": "[error] unsolved goals",
+          "stuck_goal": "m : ℕ\nhm : 1 ≤ m\nseq : ℕ → ℕ\nh_hooks : ∀ (p : ℕ), 1 ≤ p → p ≤ 4 * m - 1 → (seq p = 0 ↔ p = m ∨ p = 2 * m ∨ p = 3 * m)\nh_range : ∀ (p : ℕ), 1 ≤ p → p ≤ 4 * m - 1 → seq p ≤ 2 * m - 1 ∧ seq p ≠ m\nh_diffs :\n  ∀ (d : ℕ),\n    1 ≤ d →\n      d ≤ 2 * m - 1 →\n        d ≠ m →\n          ∃ a b,\n            1 ≤ a ∧ a < b ∧ b ≤ 4 * m - 1 ∧ b - a = d ∧ ∀ (p : ℕ), 1 ≤ p → p ≤ 4 * m - 1 → (seq p = d ↔ p = a ∨ p = b)",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b3_near_skolem_2r/ModFourZero.lean",
+          "line": 220,
+          "kind": "unsolved_goals",
+          "message": "[error] unsolved goals",
+          "stuck_goal": "m : ℕ\nhm : 1 ≤ m\nseq : ℕ → ℕ\nh_hooks : ∀ (p : ℕ), 1 ≤ p → p ≤ 4 * m - 1 → (seq p = 0 ↔ p = m ∨ p = 2 * m ∨ p = 3 * m)\nh_range : ∀ (p : ℕ), 1 ≤ p → p ≤ 4 * m - 1 → seq p ≤ 2 * m - 1 ∧ seq p ≠ m\nh_diffs :\n  ∀ (d : ℕ),\n    1 ≤ d →\n      d ≤ 2 * m - 1 →\n        d ≠ m →\n          ∃ a b,\n            1 ≤ a ∧ a < b ∧ b ≤ 4 * m - 1 ∧ b - a = d ∧ ∀ (p : ℕ), 1 ≤ p → p ≤ 4 * m - 1 → (seq p = d ↔ p = a ∨ p = b)",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b3_near_skolem_2r/ModFourZero.lean",
+          "line": 231,
+          "kind": "unsolved_goals",
+          "message": "[error] unsolved goals",
+          "stuck_goal": "m : ℕ\nhm : 1 ≤ m\nseq : ℕ → ℕ\nh_hooks : ∀ (p : ℕ), 1 ≤ p → p ≤ 4 * m - 1 → (seq p = 0 ↔ p = m ∨ p = 2 * m ∨ p = 3 * m)\nh_range : ∀ (p : ℕ), 1 ≤ p → p ≤ 4 * m - 1 → seq p ≤ 2 * m - 1 ∧ seq p ≠ m\nh_diffs :\n  ∀ (d : ℕ),\n    1 ≤ d →\n      d ≤ 2 * m - 1 →\n        d ≠ m →\n          ∃ a b,\n            1 ≤ a ∧ a < b ∧ b ≤ 4 * m - 1 ∧ b - a = d ∧ ∀ (p : ℕ), 1 ≤ p → p ≤ 4 * m - 1 → (seq p = d ↔ p = a ∨ p = b)",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b3_near_skolem_2r/ModFourZero.lean",
+          "line": 234,
+          "kind": "unsolved_goals",
+          "message": "[error] unsolved goals",
+          "stuck_goal": "m : ℕ\nhm : 1 ≤ m\nseq : ℕ → ℕ\nh_hooks : ∀ (p : ℕ), 1 ≤ p → p ≤ 4 * m - 1 → (seq p = 0 ↔ p = m ∨ p = 2 * m ∨ p = 3 * m)\nh_range : ∀ (p : ℕ), 1 ≤ p → p ≤ 4 * m - 1 → seq p ≤ 2 * m - 1 ∧ seq p ≠ m\nh_diffs :\n  ∀ (d : ℕ),\n    1 ≤ d →\n      d ≤ 2 * m - 1 →\n        d ≠ m →\n          ∃ a b,\n            1 ≤ a ∧ a < b ∧ b ≤ 4 * m - 1 ∧ b - a = d ∧ ∀ (p : ℕ), 1 ≤ p → p ≤ 4 * m - 1 → (seq p = d ↔ p = a ∨ p = b)",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b3_near_skolem_2r/ModFourZero.lean",
+          "line": 218,
+          "kind": "warning",
+          "message": "[warning] This simp argument is unused:",
+          "stuck_goal": "  ↓reduceDIte\nHint: Omit it from the simp argument list.\n  [apply] simp only [leftPos, hd]\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "timestamp": "2026-12-17T07:45:28.996603+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 2,
+      "target_module": "Frontier.Runs.Run_phase1_b3_near_skolem_2r.ModFourZero",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b3_near_skolem_2r/ModFourZero.lean",
+          "line": 366,
+          "kind": "other",
+          "message": "[error] omega could not prove the goal:",
+          "stuck_goal": "a possible counterexample may satisfy the constraints\n  a ≥ 1\nwhere\n a := ↑k",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b3_near_skolem_2r/ModFourZero.lean",
+          "line": 369,
+          "kind": "other",
+          "message": "[error] omega could not prove the goal:",
+          "stuck_goal": "a possible counterexample may satisfy the constraints\n  a ≥ 1\nwhere\n a := ↑k\nSome required targets logged failures:\n- Frontier.Runs.Run_phase1_b3_near_skolem_2r.ModFourZero",
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "timestamp": "2026-12-17T08:18:18.285016+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 1,
+      "target_module": "Frontier.Runs.Run_phase1_b3_near_skolem_2r.OddSpectrum",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b3_near_skolem_2r/OddSpectrum.lean",
+          "line": 198,
+          "kind": "other",
+          "message": "[error] `simp` failed: maximum number of steps exceeded",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b3_near_skolem_2r/OddSpectrum.lean",
+          "line": 198,
+          "kind": "other",
+          "message": "[error] `simp` failed: maximum number of steps exceeded",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b3_near_skolem_2r/OddSpectrum.lean",
+          "line": 198,
+          "kind": "other",
+          "message": "[error] omega could not prove the goal:",
+          "stuck_goal": "a possible counterexample may satisfy the constraints\n  b ≥ 1\n  a ≥ 0\n  a - 4*b ≤ -3\nwhere\n a := ↑(if 12 * k + 4 = 4 * k + 1 ∨ 12 * k + 4 = 8 * k + 2 ∨ 12 * k + 4 = 12 * k + 3 then 0\n  else\n    if 12 * k + 4 = 12 * k + 4 ∨ 12 * k + 4 = 16 * k + 2 then 4 * k - 2\n    else\n      if 12 * k + 4 = 10 * k + 3 ∨ 12 * k + 4 = 10 * k + 4 then 1\n      else\n        if 12 * k + 4 = 10 * k + 2 ∨ 12 * k + 4 = 10 * k + 5 then 3",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b3_near_skolem_2r/OddSpectrum.lean",
+          "line": 201,
+          "kind": "other",
+          "message": "[error] `simp` failed: maximum number of steps exceeded",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b3_near_skolem_2r/OddSpectrum.lean",
+          "line": 201,
+          "kind": "other",
+          "message": "[error] `simp` failed: maximum number of steps exceeded",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "timestamp": "2026-12-17T08:27:04.665344+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 2,
+      "target_module": "Frontier.Runs.Run_phase1_b3_near_skolem_2r.OddSpectrum",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b3_near_skolem_2r/OddSpectrum.lean",
+          "line": 199,
+          "kind": "warning",
+          "message": "[warning] Unused tactic linter: `rotate_left` does nothing.",
+          "stuck_goal": "Note: This linter can be disabled with `set_option linter.unusedTactic false`",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b3_near_skolem_2r/OddSpectrum.lean",
+          "line": 204,
+          "kind": "warning",
+          "message": "[warning] Unused tactic linter: `rotate_left` does nothing.",
+          "stuck_goal": "Note: This linter can be disabled with `set_option linter.unusedTactic false`",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b3_near_skolem_2r/OddSpectrum.lean",
+          "line": 209,
+          "kind": "warning",
+          "message": "[warning] Unused tactic linter: `rotate_left` does nothing.",
+          "stuck_goal": "Note: This linter can be disabled with `set_option linter.unusedTactic false`",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b3_near_skolem_2r/OddSpectrum.lean",
+          "line": 214,
+          "kind": "warning",
+          "message": "[warning] Unused tactic linter: `rotate_left` does nothing.",
+          "stuck_goal": "Note: This linter can be disabled with `set_option linter.unusedTactic false`",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b3_near_skolem_2r/OddSpectrum.lean",
+          "line": 219,
+          "kind": "warning",
+          "message": "[warning] Unused tactic linter: `rotate_left` does nothing.",
+          "stuck_goal": "Note: This linter can be disabled with `set_option linter.unusedTactic false`",
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    }
+  ],
+  "verified": [
+    {
+      "entry_id": "VER-0006",
+      "statement": "For every integer m ≡ 0 (mod 4) with m >= 4, there exists an order-(2m-1) m-near Skolem sequence with three hooks at (m, 2m, 3m), given explicitly by a uniform 5-ladder plus 4-sporadic-pair piecewise-affine decomposition (with even differences in I_1 u I_2, two odd bridges 2m-1 and 2m-3, and parity-interleaved odd sub-ladders in I_3 u I_4).",
+      "status": "verified",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 1,
+      "evidence": {
+        "conjecture_id": "CONJ-01",
+        "attempts": 3,
+        "lean_audit": {
+          "target": "Frontier.Runs.Run_phase1_b3_near_skolem_2r.ModFourZero",
+          "build_ok": true,
+          "fully_certified": true,
+          "forbidden_hits": [],
+          "axioms_ok": true,
+          "nonstandard_axioms": {},
+          "diagnostics": [],
+          "raw_output_tail": "✔ [791/791] Built Frontier.Runs.Run_phase1_b3_near_skolem_2r.ModFourZero (35s)\nBuild completed successfully (791 jobs).\n\n"
+        },
+        "notes": "Fixed `leftPos0_one` and `rightPos0_one` in Frontier/Runs/Run_phase1_b3_near_skolem_2r/ModFourZero.lean by replacing `split_ifs <;> omega` (where `omega` failed to discharge the ground contradiction `1 % 2 = 0`) with explicit `split` + `decide` / `rfl` branch proofs."
+      },
+      "lean_module": "Frontier.Runs.Run_phase1_b3_near_skolem_2r.ModFourZero",
+      "lean_theorems": [
+        "Frontier.NearSkolem.IsThreeHookNearSkolem.of_roundtrip",
+        "Frontier.NearSkolem.isPairPartition_of_roundtrip",
+        "Frontier.NearSkolem.IsThreeHookNearSkolem.exists_pairPartition",
+        "Frontier.NearSkolem.isThreeHookNearSkolem_seq0",
+        "Frontier.NearSkolem.isPairPartition_pairSet0",
+        "Frontier.NearSkolem.exists_threeHookNearSkolem_mod_four_zero",
+        "Frontier.NearSkolem.exists_pairPartition_mod_four_zero"
+      ],
+      "created_at": "2026-12-17T07:47:23.961704+00:00"
+    },
+    {
+      "entry_id": "VER-0012",
+      "statement": "For every odd integer m >= 5, there exists an order-(2m - 1) m-near Skolem sequence with three hooks at positions (m, 2m, 3m), constructively certified by an explicit mod-4 piecewise-affine roundtrip decomposition (displacing even difference 2c = 4k - 2 for m = 4k + 1, k >= 2; 2c = 4k + 4 for m = 4k + 3, k >= 1; plus the concrete 8-pair witness for m = 5).",
+      "status": "verified",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 2,
+      "evidence": {
+        "conjecture_id": "CONJ-NS-ODD-ALL",
+        "attempts": 3,
+        "lean_audit": {
+          "target": "Frontier.Runs.Run_phase1_b3_near_skolem_2r.OddSpectrum",
+          "build_ok": true,
+          "fully_certified": true,
+          "forbidden_hits": [],
+          "axioms_ok": true,
+          "nonstandard_axioms": {},
+          "diagnostics": [],
+          "raw_output_tail": "✔ [792/792] Built Frontier.Runs.Run_phase1_b3_near_skolem_2r.OddSpectrum (17s)\nBuild completed successfully (792 jobs).\n\n"
+        },
+        "notes": "Removed all redundant `rotate_left` calls after final `rw [ite_eq_left]` / `rw [ite_eq_right]` steps (where `rw` already closed the equality goal by `rfl`, leaving only the single condition subgoal for `omega`) in the branch characterization lemmas for `seq1`, `leftPos1`, `rightPos1`, `seq3`, `leftPos3`, and `rightPos3`, resolving all `linter.unusedTactic` warnings under `--wfail`."
+      },
+      "lean_module": "Frontier.Runs.Run_phase1_b3_near_skolem_2r.OddSpectrum",
+      "lean_theorems": [
+        "Frontier.NearSkolem.exists_threeHookNearSkolem_odd",
+        "Frontier.NearSkolem.exists_pairPartition_odd",
+        "Frontier.NearSkolem.exists_threeHookNearSkolem_mod_four_one",
+        "Frontier.NearSkolem.exists_threeHookNearSkolem_mod_four_three",
+        "Frontier.NearSkolem.isThreeHookNearSkolem_seq5",
+        "Frontier.NearSkolem.isThreeHookNearSkolem_seq1",
+        "Frontier.NearSkolem.isThreeHookNearSkolem_seq3"
+      ],
+      "created_at": "2026-12-17T08:29:09.273820+00:00"
+    }
+  ],
+  "observed": [
+    {
+      "entry_id": "OBS-0001",
+      "statement": "Scale reconnaissance on [2, 3, 4, 5] (holdout 6): largest train n=5 has 1/1 positives, residual=1 (coverage=0.0%).",
+      "status": "observed",
+      "kind": "threshold",
+      "tier": "Unclassified",
+      "round_created": 1,
+      "evidence": {
+        "scale_summaries": {
+          "2": {
+            "scale": 2,
+            "canonical_count": 1,
+            "target_positive_count": 0,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 0,
+              "covered_by_thm31": 0
+            }
+          },
+          "3": {
+            "scale": 3,
+            "canonical_count": 1,
+            "target_positive_count": 0,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 0,
+              "covered_by_thm31": 0
+            }
+          },
+          "4": {
+            "scale": 4,
+            "canonical_count": 1,
+            "target_positive_count": 1,
+            "residual_count": 1,
+            "coverage_rate": 0.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 1,
+              "covered_by_thm31": 0
+            }
+          },
+          "5": {
+            "scale": 5,
+            "canonical_count": 1,
+            "target_positive_count": 1,
+            "residual_count": 1,
+            "coverage_rate": 0.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 1,
+              "covered_by_thm31": 0
+            }
+          },
+          "6": {
+            "scale": 6,
+            "canonical_count": 1,
+            "target_positive_count": 1,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {
+              "silvesan_shalaby_thm31_mod4_eq_2": 1
+            },
+            "secondary_counts": {
+              "valid_sequence": 1,
+              "covered_by_thm31": 1
+            }
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-16T13:47:56.195540+00:00"
+    },
+    {
+      "entry_id": "OBS-0007",
+      "statement": "Scale reconnaissance on [2, 3, 4, 5] (holdout 6): largest train n=5 has 1/1 positives, residual=1 (coverage=0.0%).",
+      "status": "observed",
+      "kind": "threshold",
+      "tier": "Unclassified",
+      "round_created": 2,
+      "evidence": {
+        "scale_summaries": {
+          "2": {
+            "scale": 2,
+            "canonical_count": 1,
+            "target_positive_count": 0,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 0,
+              "covered_by_thm31": 0
+            }
+          },
+          "3": {
+            "scale": 3,
+            "canonical_count": 1,
+            "target_positive_count": 0,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 0,
+              "covered_by_thm31": 0
+            }
+          },
+          "4": {
+            "scale": 4,
+            "canonical_count": 1,
+            "target_positive_count": 1,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {
+              "verified:VER-0006": 1
+            },
+            "secondary_counts": {
+              "valid_sequence": 1,
+              "covered_by_thm31": 0
+            }
+          },
+          "5": {
+            "scale": 5,
+            "canonical_count": 1,
+            "target_positive_count": 1,
+            "residual_count": 1,
+            "coverage_rate": 0.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 1,
+              "covered_by_thm31": 0
+            }
+          },
+          "6": {
+            "scale": 6,
+            "canonical_count": 1,
+            "target_positive_count": 1,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {
+              "silvesan_shalaby_thm31_mod4_eq_2": 1
+            },
+            "secondary_counts": {
+              "valid_sequence": 1,
+              "covered_by_thm31": 1
+            }
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T07:47:23.993889+00:00"
+    }
+  ],
+  "hypothesized": [
+    {
+      "entry_id": "HYP-0004",
+      "statement": "For every integer m ≡ 0 (mod 4) with m >= 4, there exists an order-(2m-1) m-near Skolem sequence with three hooks at (m, 2m, 3m), given explicitly by a uniform 5-ladder plus 4-sporadic-pair piecewise-affine decomposition (with even differences in I_1 u I_2, two odd bridges 2m-1 and 2m-3, and parity-interleaved odd sub-ladders in I_3 u I_4).",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 1,
+      "evidence": {
+        "formal_sketch": "Write m = 4k (k >= 1). Partition [1, 16k-1] \\ {4k, 8k, 12k} into 2m-2 = 8k-2 disjoint pairs (a, b) covering {1, ..., 8k-1} \\ {4k} as follows:\n1. Half 1 (I_1 u I_2 = [1, 8k-1] \\ {4k}, even differences {2, 4, ..., 8k-2} \\ {4k}):\n   - L1a: (4k - 1 - i, 4k + 1 + i) for 0 <= i < 2k - 1 (left [2k+1, 4k-1], right [4k+1, 6k-1], diffs 2, 4, ..., 4k-2).\n   - L1b: (4k - 1 - i, 4k + 1 + i) for 2k <= i < 4k - 1 (left [1, 2k-1], right [6k+1, 8k-1], diffs 4k+2, ..., 8k-2).\n   Unused in I_1 u I_2: {2k, 6k}.\n2. Bridges (odd differences 2m-1 = 8k-1 and 2m-3 = 8k-3):\n   - (2k, 10k - 1) [diff 8k-1, lands in I_3 at 8k + (2k-1)].\n   - (6k, 14k - 3) [diff 8k-3, lands at 8k + (6k-3); odd, so never equals even hook 12k].\n3. Half 2 (I_3 u I_4, local coordinate x = pos - 8k in [1, 8k-1] \\ {4k}, remaining odd diffs {1, 3, ..., 8k-5}):\n   - L2: (8k + i, 16k - 3 - i) for 1 <= i < 2k - 1 (x-left [1, 2k-2], x-right [6k-1, 8k-4], diffs 4k+1, 4k+3, ..., 8k-5).\n   - L3a: (12k - 4 - 2j, 12k - 1 + 2j) for 0 <= j < k - 1 (x-left even [2k, 4k-4], x-right odd [4k-1, 6k-5] skipping even hook 4k, diffs 3, 7, ..., 4k-5).\n   - L3b: (12k - 3 - 2j, 12k + 2 + 2j) for 0 <= j < k - 1 (x-left odd [2k+1, 4k-3], x-right even [4k+2, 6k-2], diffs 5, 9, ..., 4k-3).\n   - Sporadic d = 4k-1: (12k - 2, 16k - 3) [x = 4k-2, 8k-3].\n   - Sporadic d = 1: (16k - 2, 16k - 1) [x = 8k-2, 8k-1].\nEvery block boundary is a linear function of k, disjointness reduces to interval inequalities and mod-2 parity (L3a vs L3b), and all obligations are directly omega-decidable in Lean 4.",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.93,
+          "conjecture_id": "CONJ-01",
+          "literature_note": "Local corpus grounding returned 0 hits ([]). In Silvesan-Shalaby (DCC 2012, Problem #29), Theorem 3.1 only establishes existence for m == 2 (mod 4), m >= 6; general explicit constructions for m == 0 (mod 4), m >= 4 remain open in the baseline specification.",
+          "rationale": "Passes Stage 3.5 deterministic sandbox verification (passed_empirical_gate=true, verdict=sound_sufficient, train tp=1, fp=0, tn=2, fn=1, residual_coverage_gain=0.5 covering m=4, negative_pruning_rate=1.0, holdout fp=0, runtime_errors=[]). Independent Python execution across m = 4k for 1 <= k < 50 also confirms all pairs are disjoint, avoid hooks {m, 2m, 3m}, and cover exact differences {1..2m-1}\\{m}. Not trivial: python_predicate executes the full constructive witness and verifies all constraints. Completely uniform affine-ladder + 4-sporadic-pair family for all k >= 1 with no mod-8 split or base-case exception.",
+          "relevance_score": 0.96,
+          "tier": "Tier A",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-01",
+          "kind": "sufficient",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_sufficient",
+          "train": {
+            "total": 4,
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "residual_covered": 1,
+            "residual_total": 2,
+            "residual_coverage_gain": 0.5,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [
+              "NearSkolem(m=5, [8,9,1,1,0,2,7,2,8,0,9,6,4,7,0...])"
+            ],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 1,
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 1,
+            "residual_covered": 0,
+            "residual_total": 0,
+            "residual_coverage_gain": 0.0,
+            "negative_pruning_rate": 0.0,
+            "false_positives": [],
+            "false_negatives": [
+              "NearSkolem(m=6, [10,11,1,1,9,0,3,7,8,3,10,0,11,9,7...])"
+            ],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T07:18:24.028457+00:00"
+    },
+    {
+      "entry_id": "HYP-0005",
+      "statement": "For every integer m ≡ 1 (mod 4) with m >= 5, there exists an order-(2m-1) m-near Skolem sequence with three hooks at (m, 2m, 3m), given by an explicit 8-pair witness at m = 5 and a uniform 5-ladder plus 5-sporadic-pair piecewise-affine decomposition for all m = 4k + 1 (k >= 2) (all odd differences in I_3 u I_4, bridges 2m-1 and 2m-2, and parity-decoupled even differences in I_1 u I_2).",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 1,
+      "evidence": {
+        "formal_sketch": "Base case m = 5: explicit 8-pair witness {(3,4), (6,8), (16,19), (13,17), (12,18), (7,14), (1,9), (2,11)} covering {1,2,3,4,6,7,8,9} on [1,19] \\ {5,10,15}.\nGeneral case m = 4k + 1 (k >= 2; hooks 4k+1, 8k+2, 12k+3):\n1. Half 2 (I_3 u I_4 = [8k+3, 16k+3] \\ {12k+3}, covering ALL odd diffs {1, 3, ..., 8k-1} \\ {4k+1}):\n   - L1: (12k + 1 - i, 12k + 4 + i) for 0 <= i < 2k - 1 (left [10k+3, 12k+1], right [12k+4, 14k+2], diffs 3, 5, ..., 4k-1).\n   - L2: (8k + 3 + i, 16k + 4 - i) for 1 <= i < 2k (left [8k+4, 10k+2], right [14k+5, 16k+3], diffs 4k+3, 4k+5, ..., 8k-1).\n   - Sporadic d = 1: (14k + 3, 14k + 4).\n   Unused in I_3 u I_4: {8k+3, 12k+2} = {2m+1, 3m-1}.\n2. Bridges (odd diff 2m-1 = 8k+1 and even diff 2m-2 = 8k):\n   - (2, 8k + 3) [diff 8k+1].\n   - (4k + 2, 12k + 2) [diff 8k].\n3. Half 1 (I_1 u I_2 = [1, 8k+1] \\ {2, 4k+1, 4k+2}, covering remaining even diffs {2, 4, ..., 8k-2}, decoupled cleanly by slot parity):\n   - Even slots {4, 6, ..., 8k} \\ {4k+2} -> L3: (4k - 2i, 4k + 4 + 2i) for 0 <= i < 2k - 1 (diffs 4, 8, ..., 8k-4).\n   - Odd slots {1, 3, ..., 8k+1} \\ {4k+1} (indexed by u in [1, 4k+1] \\ {2k+1} via pos = 2u-1, covering diffs 2, 6, ..., 8k-2):\n     * L4: (2i - 1, 8k + 1 - 2i) for 1 <= i <= k (u in [1, k] and [3k+1, 4k], diffs 4k+2, 4k+6, ..., 8k-2).\n     * Sporadic d = 4k-2: (4k + 3, 8k + 1) [u = 2k+2, 4k+1].\n     * Sporadic d = 2: (2k + 1, 2k + 3) [u = k+1, k+2].\n     * L5: (4k - 1 - 2j, 4k + 5 + 2j) for 0 <= j < k - 2 (u in [k+3, 2k] and [2k+3, 3k], diffs 6, 10, ..., 4k-6).\nEvery sub-block is a contiguous interval of fixed parity with linear endpoints in k, reducing bijection and hook avoidance directly to omega in Lean 4.",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.88,
+          "conjecture_id": "CONJ-02",
+          "literature_note": "Local corpus grounding returned 0 hits ([]). Silvesan-Shalaby (DCC 2012, Problem #29) leaves m == 1 (mod 4), m >= 5 open in the baseline problem statement; this supplies an explicit witness at m=5 plus a uniform affine construction for all m = 4k+1 (k >= 2).",
+          "rationale": "Passes Stage 3.5 deterministic sandbox verification (passed_empirical_gate=true, verdict=sound_sufficient, train tp=1, fp=0, tn=2, fn=1, residual_coverage_gain=0.5 covering m=5, negative_pruning_rate=1.0, holdout fp=0, runtime_errors=[]). Independent Python verification for m = 4k+1 (1 <= k < 50) confirms exact bijection, hook avoidance, and difference coverage. Not trivial: python_predicate explicitly builds and validates the sequence. Clean parity-decoupled affine family with a single m=5 base case.",
+          "relevance_score": 0.95,
+          "tier": "Tier A",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-02",
+          "kind": "sufficient",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_sufficient",
+          "train": {
+            "total": 4,
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "residual_covered": 1,
+            "residual_total": 2,
+            "residual_coverage_gain": 0.5,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [
+              "NearSkolem(m=4, [6,7,3,0,5,3,6,0,7,5,2,0,2,1,1])"
+            ],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 1,
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 1,
+            "residual_covered": 0,
+            "residual_total": 0,
+            "residual_coverage_gain": 0.0,
+            "negative_pruning_rate": 0.0,
+            "false_positives": [],
+            "false_negatives": [
+              "NearSkolem(m=6, [10,11,1,1,9,0,3,7,8,3,10,0,11,9,7...])"
+            ],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T07:18:24.028776+00:00"
+    },
+    {
+      "entry_id": "HYP-0010",
+      "statement": "For every integer m ≡ 1 (mod 4) with m >= 5, there exists an order-(2m - 1) m-near Skolem sequence with three hooks at positions (m, 2m, 3m), given explicitly by the 8-pair witness [8,9,1,1,0,2,7,2,8,0,9,6,4,7,0,3,4,6,3] for m = 5 and a uniform 4-ladder (L1, L2, L3a, L3b) plus 2-bridge (8k-1, 8k+1) plus 5-sporadic-pair (1, 3, 4k-3, 4k-2, 4k-1) piecewise-affine decomposition for all m = 4k + 1 (k >= 2).",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 2,
+      "evidence": {
+        "formal_sketch": "Reuse `Frontier.NearSkolem.IsThreeHookNearSkolem.of_roundtrip` and `isPairPartition_of_roundtrip` from `ModFourZero.lean`. For m = 5 (k = 1), give the concrete 8-pair witness seq_5 = [8,9,1,1,0,2,7,2,8,0,9,6,4,7,0,3,4,6,3] (pairs 1:(3,4), 2:(6,8), 3:(16,19), 4:(13,17), 6:(12,18), 7:(7,14), 8:(1,9), 9:(2,11)), discharged by `decide`/finite case split. For m = 4*k + 1 with hk : 2 <= k, define `leftPos1 k d`, `rightPos1 k d`, `seq1 k p` with zero Nat subtraction underflow:\n- Even ladder L1 (d even, d != 4k-2): (4k+1 - d/2, 4k+1 + d/2) covering I_1 \\ {2k+2} and I_2 \\ {6k}.\n- Two odd bridges: d = 8k-1 -> (2k+2, 10k+1); d = 8k+1 -> (6k, 14k+1).\n- High odd ladder L2 (odd d in [4k+3, 8k-3], count 2k-2, sum 24k+3): (8k+3 + (8k-3-d)/2, 16k - (8k-3-d)/2) covering [8k+3, 10k] and [14k+3, 16k].\n- Five sporadic pairs in I_3 u I_4: d = 1 -> (10k+3, 10k+4); d = 3 -> (10k+2, 10k+5); d = 4k-1 -> (12k+2, 16k+1); d = 4k-2 -> (12k+4, 16k+2); d = 4k-3 -> (12k+6, 16k+3).\n- Parity-interleaved low odd ladders L3a (d ≡ 3 mod 4, 7 <= d <= 4k-5, sum 24k+9): (12k+1 - (d-7)/2, 12k+8 + (d-7)/2) covering odd [10k+7, 12k+1] and even [12k+8, 14k+2]; L3b (d ≡ 1 mod 4, 5 <= d <= 4k-7, sum 24k+5): (12k - (d-5)/2, 12k+5 + (d-5)/2) covering even [10k+6, 12k] and odd [12k+5, 14k-1].\n- Inverse `seq1 k p` is piecewise-linear on 14 disjoint interval/parity branches with all subtraction guards >= 0 for k >= 2, so `seq1_eq_zero_iff`, `seq1_le_and_ne`, `seq1_forward`, and `seq1_backward` close directly via branch lemmas + `omega`.",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.9,
+          "conjecture_id": "CONJ-NS-MOD4-1",
+          "literature_note": "Local corpus hits: none ([]). Known domain literature (Silvesan-Shalaby DCC 2012, Problem #29) covers m ≡ 2 (mod 4), m >= 6, and Living Theory Base VER-0006 covers m ≡ 0 (mod 4), m >= 4; the m ≡ 1 (mod 4), m >= 5 residue class is an open case resolved here by an explicit uniform construction without mod-8 splitting.",
+          "rationale": "Passed Stage 3.5 empirical verification (passed_empirical_gate=true, verdict='sound_sufficient'): on train (m in {2,3,4,5}) achieves tp=1 (covering the sole active residual m=5, residual_coverage_gain=1.0), fp=0, tn=2 (m=2,3), fn=1 (m=4, covered by VER-0006), negative_pruning_rate=1.0; on holdout (m=6) fp=0, fn=1 (expected since m=6 ≡ 2 mod 4). Independent verification confirms exact pair-partition bounds, hook avoidance, and difference bijection for m=5 and m=4k+1 (k >= 2, checked up to m=197) with exact algebraic interval coverage and zero Nat subtraction underflow, reusing the roundtrip engine from ModFourZero.lean.",
+          "relevance_score": 0.95,
+          "tier": "Tier A",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-NS-MOD4-1",
+          "kind": "sufficient",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_sufficient",
+          "train": {
+            "total": 4,
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "residual_covered": 1,
+            "residual_total": 1,
+            "residual_coverage_gain": 1.0,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [
+              "NearSkolem(m=4, [6,7,3,0,5,3,6,0,7,5,2,0,2,1,1])"
+            ],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 1,
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 1,
+            "residual_covered": 0,
+            "residual_total": 0,
+            "residual_coverage_gain": 0.0,
+            "negative_pruning_rate": 0.0,
+            "false_positives": [],
+            "false_negatives": [
+              "NearSkolem(m=6, [10,11,1,1,9,0,3,7,8,3,10,0,11,9,7...])"
+            ],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T08:03:52.339697+00:00"
+    },
+    {
+      "entry_id": "HYP-0011",
+      "statement": "For every odd integer m >= 5, there exists an order-(2m - 1) m-near Skolem sequence with three hooks at positions (m, 2m, 3m), constructively certified by an explicit mod-4 piecewise-affine roundtrip decomposition (displacing even difference 2c = 4k - 2 for m = 4k + 1, k >= 2; 2c = 4k + 4 for m = 4k + 3, k >= 1; plus the concrete 8-pair witness for m = 5).",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 2,
+      "evidence": {
+        "formal_sketch": "Unify `CONJ-NS-MOD4-1` and `CONJ-NS-MOD4-3` into `theorem exists_threeHookNearSkolem_odd (m : Nat) (hm : 5 <= m) (hodd : m % 2 = 1) : Exists seq, IsThreeHookNearSkolem m seq` (and its `IsPairPartition` corollary) by splitting on `m % 4`:\n- Case `m = 5`: concrete 8-pair roundtrip certificate.\n- Case `m = 4*k + 1` (`k >= 2`): invoke `isThreeHookNearSkolem_seq1 k hk` (4 ladders + 2 bridges + 5 sporadic pairs, displaced even diff `4k - 2`).\n- Case `m = 4*k + 3` (`k >= 1`): invoke `isThreeHookNearSkolem_seq3 k hk` (4 ladders + 2 bridges + 2 sporadic pairs, displaced even diff `4k + 4`).\nBoth infinite branches share the exact odd-m parity-balancing principle: removing one even pair `(m - c, m + c)` from the centered even ladder on `I_1 u I_2` yields two same-parity bridge anchors whose two odd bridges land on equal-parity endpoints in `I_3 u I_4`, and placing the displaced even difference `2c` on two opposite-parity endpoints in `I_3 u I_4` restores exact even/odd balance for the `L2 / L3a / L3b` odd ladders.",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.88,
+          "conjecture_id": "CONJ-NS-ODD-ALL",
+          "literature_note": "Local corpus hits: none ([]). Known domain literature (Silvesan-Shalaby DCC 2012, Problem #29) covers m ≡ 2 (mod 4), m >= 6, and VER-0006 covers m ≡ 0 (mod 4), m >= 4; unifying m ≡ 1 (mod 4) (m >= 5) and m ≡ 3 (mod 4) (m >= 7) resolves the entire open odd existence spectrum of Problem #29.",
+          "rationale": "Passed Stage 3.5 empirical verification (passed_empirical_gate=true, verdict='sound_sufficient'): on train (m in {2,3,4,5}) achieves tp=1 (m=5), fp=0, tn=2, fn=1 (m=4), residual_coverage_gain=1.0, negative_pruning_rate=1.0; on holdout (m=6) fp=0, fn=1. Its executable predicate constructs and validates the full pair partition directly (not a trivial filter), and independent checks confirm exact pair-partition validity and algebraic interval coverage across both mod-4 odd branches (m=5, m=4k+1 for k >= 2, and m=4k+3 for k >= 1, tested for all odd 5 <= m <= 199). Note that the m ≡ 3 (mod 4), m >= 7 sub-branch lies above the Stage 3.5 train/holdout scales, so Lean formalization should discharge both mod-4 sub-lemmas explicitly.",
+          "relevance_score": 1,
+          "tier": "Tier A",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-NS-ODD-ALL",
+          "kind": "sufficient",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_sufficient",
+          "train": {
+            "total": 4,
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "residual_covered": 1,
+            "residual_total": 1,
+            "residual_coverage_gain": 1.0,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [
+              "NearSkolem(m=4, [6,7,3,0,5,3,6,0,7,5,2,0,2,1,1])"
+            ],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 1,
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 1,
+            "residual_covered": 0,
+            "residual_total": 0,
+            "residual_coverage_gain": 0.0,
+            "negative_pruning_rate": 0.0,
+            "false_positives": [],
+            "false_negatives": [
+              "NearSkolem(m=6, [10,11,1,1,9,0,3,7,8,3,10,0,11,9,7...])"
+            ],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T08:03:52.339734+00:00"
+    }
+  ],
+  "nogo_bank": [
+    {
+      "entry_id": "NOGO-0002",
+      "statement": "Small-n mirage killed by holdout: m_mod_4 <= 1",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "NearSkolem(m=6, [10,11,1,1,9,0,3,7,8,3,10,0,11,9,7...])"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-16T13:47:56.195749+00:00"
+    },
+    {
+      "entry_id": "NOGO-0003",
+      "statement": "MarginHunter refuted target/margin at n=7 (slice='full'): witness NearSkolem(m=7, [12,0,13,4,6,9,0,4,10,8,6,11,12,0,9...]) with margin=-3.0",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier C",
+      "round_created": 1,
+      "evidence": {
+        "obj_id": "NearSkolem(m=7, [12,0,13,4,6,9,0,4,10,8,6,11,12,0,9...])",
+        "scale": 7,
+        "target_holds": false,
+        "secondary_predicates": {
+          "valid_sequence": false,
+          "covered_by_thm31": false
+        },
+        "poly": null,
+        "score": -3.0,
+        "margin": -3.0,
+        "features": {
+          "m": 7,
+          "m_mod_4": 3,
+          "m_mod_8": 7,
+          "m_ge_4": true,
+          "length": 27,
+          "num_diffs": 12,
+          "pos_sum_divisible": true
+        },
+        "descriptor": [
+          7,
+          3,
+          3
+        ],
+        "covered_by_known": null
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-16T13:47:56.198426+00:00"
+    },
+    {
+      "entry_id": "NOGO-0008",
+      "statement": "Small-n mirage killed by holdout: m_mod_4 <= 1",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 2,
+      "evidence": {
+        "holdout_counterexamples": [
+          "NearSkolem(m=6, [10,11,1,1,9,0,3,7,8,3,10,0,11,9,7...])"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T07:47:23.997162+00:00"
+    },
+    {
+      "entry_id": "NOGO-0009",
+      "statement": "MarginHunter refuted target/margin at n=7 (slice='full'): witness NearSkolem(m=7, [11,6,0,1,1,12,0,6,2,13,2,11,4,0,9...]) with margin=-3.0",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier C",
+      "round_created": 2,
+      "evidence": {
+        "obj_id": "NearSkolem(m=7, [11,6,0,1,1,12,0,6,2,13,2,11,4,0,9...])",
+        "scale": 7,
+        "target_holds": false,
+        "secondary_predicates": {
+          "valid_sequence": false,
+          "covered_by_thm31": false
+        },
+        "poly": null,
+        "score": -3.0,
+        "margin": -3.0,
+        "features": {
+          "m": 7,
+          "m_mod_4": 3,
+          "m_mod_8": 7,
+          "m_ge_4": true,
+          "length": 27,
+          "num_diffs": 12,
+          "pos_sum_divisible": true
+        },
+        "descriptor": [
+          7,
+          3,
+          3
+        ],
+        "covered_by_known": null
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T07:47:24.004308+00:00"
+    }
+  ]
+}
