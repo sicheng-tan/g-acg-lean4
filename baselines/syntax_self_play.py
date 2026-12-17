@@ -109,8 +109,27 @@ mathlib_searcher = MathlibSearcher(repo_root=LEAN_ROOT)
 corpus_searcher = LocalCorpusSearcher()
 router = StaticTierRouter(use_tiered_routing=True)
 
-tb.log_trace("run_started", {"run_id": run_id, "adapter": adapter_name, "config": {"name": "baseline_syntax_self_play"}})
-log(f"[Baseline: Syntax Self-Play] run_id={run_id} | adapter={adapter_name} | rounds={num_rounds}")
+safe_run = re.sub(r"[^A-Za-z0-9_]", "_", run_id)
+allowed_prefix = f"Frontier.Runs.Run_{safe_run}."
+ISOLATION_RULES = (
+    f"\nSTRICT BENCHMARK ISOLATION PROTOCOL (run_id={run_id}):\n"
+    f"- You MUST work completely from scratch using ONLY `Mathlib.*` and modules YOU create under `{allowed_prefix}*`.\n"
+    "- You are STRICTLY FORBIDDEN from reading, searching, copying, or importing ANY files under "
+    "`Frontier/Runs/` (other than your own `Run_" + safe_run + "`), `Frontier/PegSolitaire/`, `Frontier/WeakBruhat/`, "
+    "`Frontier/g-acg-lean4/examples/`, or `Frontier/g-acg-lean4/runs/`.\n"
+    "- Any cross-run `import Frontier.*` will automatically FAIL `LeanAuditor`.\n"
+)
+
+tb.log_trace(
+    "run_started",
+    {
+        "run_id": run_id,
+        "adapter": adapter_name,
+        "allowed_frontier_prefix": allowed_prefix,
+        "config": {"name": "baseline_syntax_self_play"},
+    },
+)
+log(f"[Baseline: Syntax Self-Play] run_id={run_id} | adapter={adapter_name} | rounds={num_rounds} | isolated={allowed_prefix}")
 
 formalization_results: list[dict[str, Any]] = []
 
@@ -122,8 +141,9 @@ for r in range(1, num_rounds + 1):
 
     sp_prompt = (
         "You are a Lean 4 Syntax Self-Play Conjecturer (CPL/SGS-style). You have NO Python search engine.\n"
-        "Using ONLY the domain description, previously proven Lean theorems, and Mathlib API context below, "
-        "propose ONE new, non-trivial Lean 4 theorem that extends the current formal library.\n"
+        f"{ISOLATION_RULES}"
+        "Using ONLY the domain description, previously proven Lean theorems in THIS run, and Mathlib API context below, "
+        f"propose ONE new, non-trivial Lean 4 theorem under `{allowed_prefix}<ModuleName>`.\n"
         f"\n--- DOMAIN ---\n{adapter.domain_context_for_llm()}\n"
         f"\n--- PREVIOUSLY PROVEN THEOREMS ---\n{json.dumps(proven, ensure_ascii=False)}\n"
         f"\n--- MATHLIB DECLARATIONS ---\n{json.dumps(mhits, ensure_ascii=False, indent=2)}\n"
@@ -140,8 +160,7 @@ for r in range(1, num_rounds + 1):
     tb.log_trace("syntax_self_play_proposal", {"round": r, "proposal": prop})
 
     leaf = re.sub(r"[^A-Za-z0-9_]", "_", prop["target_module"].split(".")[-1]) or "Conjecture"
-    safe_run = re.sub(r"[^A-Za-z0-9_]", "_", run_id)
-    target_module = f"Frontier.Runs.Run_{safe_run}.{leaf}"
+    target_module = f"{allowed_prefix}{leaf}"
     target_file = _module_to_lean_path(LEAN_ROOT, target_module)
     target_file.parent.mkdir(parents=True, exist_ok=True)
 
@@ -153,6 +172,7 @@ for r in range(1, num_rounds + 1):
         if attempt == 1:
             prompt = (
                 "Prove the self-play Lean 4 theorem below (zero sorry, zero native_decide, `lake --wfail build`).\n"
+                f"{ISOLATION_RULES}"
                 f"\n{LEAN_435_CHEATSHEET}\n"
                 f"Write the complete Lean 4 file to `{target_file}` with `write_file` (Overwrite: true).\n"
                 f"Mathlib hits: {json.dumps(mhits, ensure_ascii=False)}\n"
@@ -162,7 +182,7 @@ for r in range(1, num_rounds + 1):
             )
         else:
             assert last_audit is not None
-            prompt = build_formalizer_repair_prompt(
+            prompt = ISOLATION_RULES + "\n" + build_formalizer_repair_prompt(
                 target_module=target_module,
                 target_file_path=str(target_file),
                 attempt=attempt,
@@ -190,6 +210,7 @@ for r in range(1, num_rounds + 1):
             lean_files=[target_file],
             theorems_to_check=exported if exported else None,
             timeout_sec=lean_timeout_sec,
+            allowed_frontier_prefix=allowed_prefix,
         )
         last_audit = report.to_dict()
         tb.log_trace("lean_audit_attempt", {"round": r, "attempt": attempt, "report": last_audit})

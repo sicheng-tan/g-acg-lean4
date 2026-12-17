@@ -107,10 +107,17 @@ class LeanAuditor:
         env_threads = os.environ.get("G_ACG_LEAN_THREADS")
         self.lean_threads = max(1, int(env_threads)) if env_threads else max(1, int(lean_threads))
 
-    def scan_forbidden_constructs(self, lean_files: list[Path]) -> list[dict[str, Any]]:
-        """Static audit rejecting sorry / admit / axiom / native_decide / unsafe / runaway maxHeartbeats."""
+    def scan_forbidden_constructs(
+        self,
+        lean_files: list[Path],
+        allowed_frontier_prefix: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Static audit rejecting sorry / admit / axiom / native_decide / unsafe / runaway maxHeartbeats,
+        and (when `allowed_frontier_prefix` is set) rejecting cross-run `import Frontier.*` contamination.
+        """
         pattern = re.compile(r"\b(" + "|".join(FORBIDDEN_TOKENS) + r")\b")
         hb_pattern = re.compile(r"\bset_option\s+maxHeartbeats\s+(\d+)\b")
+        import_re = re.compile(r"^\s*(?:public\s+|private\s+)?import\s+(Frontier\.[A-Za-z0-9_.]+)")
         hits: list[dict[str, Any]] = []
         for path in lean_files:
             if not path.exists():
@@ -149,6 +156,19 @@ class LeanAuditor:
                                 "snippet": code_part.strip()[:120],
                             }
                         )
+                if allowed_frontier_prefix is not None:
+                    im = import_re.match(code_part)
+                    if im:
+                        imp_mod = im.group(1)
+                        if not imp_mod.startswith(allowed_frontier_prefix):
+                            hits.append(
+                                {
+                                    "file": str(path),
+                                    "line": lineno,
+                                    "token": f"cross_run_import:{imp_mod}",
+                                    "snippet": code_part.strip()[:120],
+                                }
+                            )
         return hits
 
     @staticmethod
@@ -203,9 +223,13 @@ class LeanAuditor:
         lean_files: list[Path],
         theorems_to_check: list[str] | None = None,
         timeout_sec: int = 360,
+        allowed_frontier_prefix: str | None = None,
     ) -> LeanAuditReport:
         """Build target with `--fail-fast --wfail`, scan forbidden tokens, and audit `#print axioms`."""
-        forbidden = self.scan_forbidden_constructs(lean_files)
+        forbidden = self.scan_forbidden_constructs(
+            lean_files,
+            allowed_frontier_prefix=allowed_frontier_prefix,
+        )
         env = dict(os.environ)
         env["LEAN_NUM_THREADS"] = str(self.lean_threads)
         rc, out, err, timed_out = _run_with_pgroup_timeout(

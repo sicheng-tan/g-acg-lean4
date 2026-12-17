@@ -316,11 +316,19 @@ def test_guardrails_router_grounding_lean_and_report() -> None:
     try:
         bad_lean = tmp_hb / "Bad.lean"
         bad_lean.write_text(
+            "public import Mathlib.Data.Finset.Basic\n"
+            "public import Frontier.Runs.Run_iso_test.ModFourZero\n"
+            "public import Frontier.PegSolitaire.DoublyPointedExtension\n"
             "set_option maxHeartbeats 0\nset_option maxHeartbeats 1000000\nset_option maxHeartbeats 400000\n",
             encoding="utf-8",
         )
-        hits = LeanAuditor(project_root=tmp_hb).scan_forbidden_constructs([bad_lean])
-        assert len(hits) == 2, f"Expected 2 maxHeartbeats hits (0 and 1000000), got {hits}"
+        hits = LeanAuditor(project_root=tmp_hb).scan_forbidden_constructs(
+            [bad_lean],
+            allowed_frontier_prefix="Frontier.Runs.Run_iso_test.",
+        )
+        tokens = [h["token"] for h in hits]
+        assert len(hits) == 3, f"Expected 2 maxHeartbeats + 1 cross_run_import hit, got {hits}"
+        assert "cross_run_import:Frontier.PegSolitaire.DoublyPointedExtension" in tokens
     finally:
         shutil.rmtree(tmp_hb, ignore_errors=True)
 

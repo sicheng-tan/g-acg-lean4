@@ -102,8 +102,27 @@ auditor = LeanAuditor(project_root=LEAN_ROOT, lean_threads=lean_threads)
 corpus_searcher = LocalCorpusSearcher()
 router = StaticTierRouter(use_tiered_routing=False)  # Always strong model (`inherit`)
 
-tb.log_trace("run_started", {"run_id": run_id, "adapter": adapter_name, "config": {"name": "baseline_naive_llm"}})
-log(f"[Baseline: Naive Frontier LLM] run_id={run_id} | adapter={adapter_name} | rounds={num_rounds}")
+safe_run = re.sub(r"[^A-Za-z0-9_]", "_", run_id)
+allowed_prefix = f"Frontier.Runs.Run_{safe_run}."
+ISOLATION_RULES = (
+    f"\nSTRICT BENCHMARK ISOLATION PROTOCOL (run_id={run_id}):\n"
+    f"- You MUST work completely from scratch using ONLY `Mathlib.*` and modules YOU create under `{allowed_prefix}*`.\n"
+    "- You are STRICTLY FORBIDDEN from reading, searching, copying, or importing ANY files under "
+    "`Frontier/Runs/` (other than your own `Run_" + safe_run + "`), `Frontier/PegSolitaire/`, `Frontier/WeakBruhat/`, "
+    "`Frontier/g-acg-lean4/examples/`, or `Frontier/g-acg-lean4/runs/`.\n"
+    "- Any cross-run `import Frontier.*` will automatically FAIL `LeanAuditor`.\n"
+)
+
+tb.log_trace(
+    "run_started",
+    {
+        "run_id": run_id,
+        "adapter": adapter_name,
+        "allowed_frontier_prefix": allowed_prefix,
+        "config": {"name": "baseline_naive_llm"},
+    },
+)
+log(f"[Baseline: Naive Frontier LLM] run_id={run_id} | adapter={adapter_name} | rounds={num_rounds} | isolated={allowed_prefix}")
 
 formalization_results: list[dict[str, Any]] = []
 
@@ -112,10 +131,11 @@ for r in range(1, num_rounds + 1):
     prior = [v.statement for v in tb.verified]
     prop_prompt = (
         "You are a mathematical researcher exploring an open problem directly without external search scripts.\n"
+        f"{ISOLATION_RULES}"
         f"\n--- DOMAIN ---\n{adapter.domain_context_for_llm()}\n"
         f"\n--- ALREADY VERIFIED IN THIS SESSION ---\n{json.dumps(prior, ensure_ascii=False)}\n"
         "\nPropose ONE concrete, non-trivial new theorem in this domain that you can formalize cleanly "
-        "in Lean 4 under `Frontier.Generated.Baselines.<ModuleName>` (zero sorry, zero native_decide)."
+        f"in Lean 4 under `{allowed_prefix}<ModuleName>` (zero sorry, zero native_decide)."
     )
     proposal = await _call_agent(
         prompt=prop_prompt,
@@ -129,8 +149,7 @@ for r in range(1, num_rounds + 1):
     tb.log_trace("naive_proposal", {"round": r, "proposal": proposal})
 
     leaf = re.sub(r"[^A-Za-z0-9_]", "_", proposal["target_module"].split(".")[-1]) or "Conjecture"
-    safe_run = re.sub(r"[^A-Za-z0-9_]", "_", run_id)
-    target_module = f"Frontier.Runs.Run_{safe_run}.{leaf}"
+    target_module = f"{allowed_prefix}{leaf}"
     target_file = _module_to_lean_path(LEAN_ROOT, target_module)
     target_file.parent.mkdir(parents=True, exist_ok=True)
 
@@ -142,6 +161,7 @@ for r in range(1, num_rounds + 1):
             prompt = (
                 "Formalize and prove your proposed theorem in Lean 4 (zero sorry, zero native_decide, "
                 "must compile cleanly with `lake --wfail build`).\n"
+                f"{ISOLATION_RULES}"
                 f"\n{LEAN_435_CHEATSHEET}\n"
                 f"Write the complete Lean 4 file to `{target_file}` using `write_file` (Overwrite: true).\n"
                 f"Target module: `{target_module}`\n"
@@ -150,7 +170,7 @@ for r in range(1, num_rounds + 1):
             )
         else:
             assert last_audit is not None
-            prompt = build_formalizer_repair_prompt(
+            prompt = ISOLATION_RULES + "\n" + build_formalizer_repair_prompt(
                 target_module=target_module,
                 target_file_path=str(target_file),
                 attempt=attempt,
@@ -178,6 +198,7 @@ for r in range(1, num_rounds + 1):
             lean_files=[target_file],
             theorems_to_check=exported if exported else None,
             timeout_sec=lean_timeout_sec,
+            allowed_frontier_prefix=allowed_prefix,
         )
         last_audit = report.to_dict()
         tb.log_trace("lean_audit_attempt", {"round": r, "attempt": attempt, "report": last_audit})

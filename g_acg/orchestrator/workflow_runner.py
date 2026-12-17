@@ -172,6 +172,17 @@ async def run_stage_5bc_formalization(
         run_id=run_id,
         isolate=isolate_lean_by_run_id,
     )
+    safe_run = re.sub(r"[^A-Za-z0-9_]", "_", str(run_id or "default"))
+    allowed_prefix = f"Frontier.Runs.Run_{safe_run}." if isolate_lean_by_run_id else None
+    isolation_banner = (
+        f"\nSTRICT BENCHMARK ISOLATION PROTOCOL (run_id={run_id}):\n"
+        f"- Build strictly from `Mathlib.*` and modules YOU create inside `{allowed_prefix}*`.\n"
+        "- NEVER read, inspect, copy, or import ANY files under other `Frontier/Runs/*`, "
+        "`Frontier/PegSolitaire/`, `Frontier/WeakBruhat/`, `Frontier/g-acg-lean4/examples/`, or `Frontier/g-acg-lean4/runs/`.\n"
+        "- Any cross-run `import Frontier.*` will automatically fail LeanAuditor.\n"
+        if allowed_prefix
+        else ""
+    )
     effective_plan = dict(formalizer_plan)
     effective_plan["target_module"] = target_module
     formalizer_plan = effective_plan
@@ -201,7 +212,7 @@ async def run_stage_5bc_formalization(
             role_key = "formalizer_concept"
             tier = router.select_model(role_key)
             prompt = build_formalizer_write_prompt(
-                domain_context=adapter.domain_context_for_llm(),
+                domain_context=adapter.domain_context_for_llm() + isolation_banner,
                 formalizer_plan=formalizer_plan,
                 target_file_path=str(target_file),
                 selected_conjecture=selected_conjecture,
@@ -285,6 +296,7 @@ async def run_stage_5bc_formalization(
             lean_files=[target_file],
             theorems_to_check=exported if exported else None,
             timeout_sec=lean_timeout_sec,
+            allowed_frontier_prefix=allowed_prefix,
         )
         last_audit = report.to_dict()
         tb.log_trace("lean_audit_attempt", {"attempt": attempt, "report": last_audit})
@@ -513,10 +525,18 @@ if num_rounds >= start_round:
         log(f"MarginHunter done across scales={hunter_scales}: counterexamples_found={total_cex}")
 
         phase(f"Round {r} — Cognitive Node 1: Router & Representation Scout")
+        safe_run_r = re.sub(r"[^A-Za-z0-9_]", "_", str(run_id or "default"))
+        iso_ctx = (
+            f"\nSTRICT BENCHMARK ISOLATION PROTOCOL (run_id={run_id}): "
+            f"Do NOT inspect or read files under other `Frontier/Runs/*` (except `Run_{safe_run_r}`), "
+            "`Frontier/PegSolitaire/`, `Frontier/WeakBruhat/`, `Frontier/g-acg-lean4/examples/`, or `Frontier/g-acg-lean4/runs/`.\n"
+            if isolate_lean_by_run_id
+            else ""
+        )
         router_tier = router.select_model("router_scout")
         router_plan = await call_agent_with_retry(
             prompt=build_router_prompt(
-                domain_context=adapter.domain_context_for_llm(),
+                domain_context=adapter.domain_context_for_llm() + iso_ctx,
                 tb_snapshot=tb.compact_snapshot_for_llm(),
                 recon_summary=recon["scale_summaries"],
             ),
@@ -537,7 +557,7 @@ if num_rounds >= start_round:
         inducer_tier = router.select_model("inducer_refiner")
         inducer_out = await call_agent_with_retry(
             prompt=build_inducer_prompt(
-                domain_context=adapter.domain_context_for_llm(),
+                domain_context=adapter.domain_context_for_llm() + iso_ctx,
                 tb_snapshot=tb.compact_snapshot_for_llm(),
                 residual_examples=recon["residual_examples"],
                 cegar_report=cegar_report,
