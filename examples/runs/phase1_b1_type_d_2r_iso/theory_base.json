@@ -1,0 +1,1076 @@
+{
+  "domain_name": "weak_bruhat_type_d",
+  "problem_type": "type_I_characterization",
+  "round_index": 2,
+  "next_id": 16,
+  "kill_fast_rules": {
+    "kill_fast_test": "Exhaustively screen every candidate necessary or sufficient condition on all canonical Type D_n elements for n=3 (13; 12 positive, 4 residual) and n=4 (79; 54 positive, 22 residual), then immediately validate on the full D_5 holdout (654 canonical; 272 rank-symmetric, 243 cyclotomic, 217 Poincare-dividing; 156 non-involution residuals) plus targeted D_6 non-involution stress samples. Kill any necessary condition with >=1 false negative on D_3..D_5, kill any sufficient condition with >=1 false positive on D_3..D_5 or 0 reduction of both the D_4 (22) and D_5 (156) residuals, and reject purely numeric/polynomial-evaluation heuristics without a structural bijection or generating-function factorization mechanism.",
+    "upgrade_trigger": "Promote a candidate characterization or sufficient family to Lean 4 formalization and LTB verification when it achieves: (a) 0 false positives across all D_3, D_4, D_5 canonical elements (and passes D_6 non-involution spot-checks), (b) strict reduction of BOTH the D_4 train residual (below 22) and the D_5 holdout residual (below 156) — or an exact structural characterization of a target property (`26_D(a)` rank symmetry, `26_D(b)` Poincare divisibility, `26_D(c)` cyclotomic factorization, or unimodality), (c) an explicit constructive proof mechanism (e.g., rank-slice convolution from parabolic/coset factorization or explicit rank-reversing bijection on `[1, w]_R`), and (d) a modular Lean formalization plan compiling cleanly with zero errors, zero `sorry`, and standard axioms only.",
+    "downgrade_trigger": "Immediately demote any candidate conjecture to the nogo_bank upon finding even 1 counterexample on D_3, D_4, D_5 (or D_6 spot-checks) — do not patch scalar polynomial/descent inequalities (e.g., P(-1), phi2 quotient, or descent-vs-multiplicity bounds already refuted in NOGO-0002..0004). Downgrade a sufficient family if it adds zero net coverage on the D_5 holdout residual (156 elements) beyond already-verified filters. For Lean 4 formalization, downgrade/refactor a proof attempt if a single monolithic file exceeds ~1,500 lines or fails 2 consecutive audit cycles on boilerplate tactic/coercion issues: split reusable PermD/root-inversion/parabolic infrastructure into smaller verified modules (<=800 lines) rather than retrying monolithic edits."
+  },
+  "counters": {
+    "cegar_candidates_mined": 8,
+    "cegar_killed_by_holdout": 6,
+    "llm_conjectures_proposed": 6,
+    "llm_killed_by_verifier": 0,
+    "llm_killed_by_guide": 0,
+    "llm_refuted_by_hunter": 0,
+    "candidates_evaluated": 14,
+    "conjectures_proposed": 6,
+    "conjectures_killed_by_holdout": 6,
+    "conjectures_killed_by_guide": 0,
+    "conjectures_refuted_by_hunter": 0,
+    "counterexamples_found": 0,
+    "lean_attempts_total": 8,
+    "lean_first_pass_successes": 0,
+    "lean_audits_passed": 1,
+    "lean_audits_failed": 7,
+    "abstentions": 0
+  },
+  "weighted_model_cost": 64.0,
+  "active_verified_filters": [
+    {
+      "entry_id": "VER-0015",
+      "kind": "sufficient",
+      "name": "Frontier.Runs.Run_phase1_b1_type_d_2r_iso.ExtendedStabilizedParabolic",
+      "python_predicate": "def check(ev):\n    s = ev['obj_id'].strip('()')\n    w = tuple(int(x) for x in s.split(','))\n    n = len(w)\n\n    def inv_d(u):\n        out = [0] * n\n        for i, val in enumerate(u, 1):\n            if val > 0:\n                out[val - 1] = i\n            else:\n                out[-val - 1] = -i\n        return tuple(out)\n\n    def mul_d(u, v):\n        return tuple(u[x - 1] if x > 0 else -u[-x - 1] for x in v)\n\n    def apply_s_right(u, k):\n        lst = list(u)\n        if k == 0:\n            lst[0], lst[1] = -lst[1], -lst[0]\n        else:\n            lst[k - 1], lst[k] = lst[k], lst[k - 1]\n        return tuple(lst)\n\n    def right_des(u):\n        d = []\n        if n >= 2 and u[0] + u[1] < 0:\n            d.append(0)\n        for i in range(n - 1):\n            if u[i] > u[i + 1]:\n                d.append(i + 1)\n        return d\n\n    def left_des(u):\n        return right_des(inv_d(u))\n\n    def s_gen(k):\n        lst = list(range(1, n + 1))\n        if k == 0:\n            lst[0], lst[1] = -2, -1\n        else:\n            lst[k - 1], lst[k] = k + 1, k\n        return tuple(lst)\n\n    gens = [s_gen(k) for k in range(n)]\n    gen_set = set(gens)\n    ident = tuple(range(1, n + 1))\n\n    def supp_d(u):\n        ui = inv_d(u)\n        sup = set()\n        for i in range(n):\n            for j in range(i + 1, n):\n                if ui[i] > ui[j]:\n                    for m in range(i + 1, j + 1):\n                        sup.add(m)\n                if ui[i] + ui[j] < 0:\n                    sup.add(0)\n                    if i == 0:\n                        for m in range(2, j + 1):\n                            sup.add(m)\n                    else:\n                        for m in range(1, j + 1):\n                            sup.add(m)\n        return sorted(sup)\n\n    def is_adj(i, j):\n        if i == j:\n            return False\n        a, b = (i, j) if i < j else (j, i)\n        return (a == 0 and b == 2) or (a == 1 and b == 2) or (a >= 2 and b == a + 1)\n\n    def red_word(u):\n        wd = []\n        cur = u\n        while True:\n            ds = right_des(cur)\n            if not ds:\n                break\n            k = ds[0]\n            wd.append(k)\n            cur = apply_s_right(cur, k)\n        wd.reverse()\n        return wd\n\n    def diag_auts(K):\n        m = len(K)\n        res = []\n        used = [False] * m\n        perm = [0] * m\n        def bt(idx):\n            if idx == m:\n                res.append({K[i]: K[perm[i]] for i in range(m)})\n                return\n            for j in range(m):\n                if used[j]:\n                    continue\n                ok = True\n                for i in range(idx):\n                    if is_adj(K[i], K[idx]) != is_adj(K[perm[i]], K[j]):\n                        ok = False\n                        break\n                if ok:\n                    used[j] = True\n                    perm[idx] = j\n                    bt(idx + 1)\n                    used[j] = False\n        bt(0)\n        return res\n\n    def is_twisted_inv(u):\n        ui = inv_d(u)\n        if u == ui:\n            return True\n        K = supp_d(u)\n        wd = red_word(ui)\n        for aut in diag_auts(K):\n            cur = ident\n            for k in wd:\n                cur = apply_s_right(cur, aut[k])\n            if cur == u:\n                return True\n        return False\n\n    def is_antipal_odd_fork_coxeter(u):\n        K = supp_d(u)\n        m = len(K)\n        if m < 5 or (m % 2 == 0) or K != list(range(m)):\n            return False\n        wd = red_word(u)\n        if len(wd) != m:\n            return False\n        pos = {g: idx for idx, g in enumerate(wd)}\n        if (pos[0] < pos[2]) == (pos[1] < pos[2]):\n            return False\n        dirs = [pos[k] < pos[k + 1] for k in range(2, m - 1)]\n        L = len(dirs)\n        for i in range(L):\n            if dirs[i] == dirs[L - 1 - i]:\n                return False\n        return True\n\n    def para_decomp(y, J):\n        u = ident\n        v = y\n        while True:\n            ld = [k for k in left_des(v) if k in J]\n            if not ld:\n                break\n            k = ld[0]\n            sk = gens[k]\n            u = mul_d(u, sk)\n            v = mul_d(sk, v)\n        return u, v\n\n    memo = {}\n\n    def in_ext(x):\n        if x in memo:\n            return memo[x]\n        if is_twisted_inv(x) or is_antipal_odd_fork_coxeter(x):\n            memo[x] = True\n            return True\n        xi = inv_d(x)\n        for y in (x, xi):\n            K = supp_d(y)\n            m = len(K)\n            for mask in range(1, (1 << m) - 1):\n                J = {K[i] for i in range(m) if (mask >> i) & 1}\n                u, v = para_decomp(y, J)\n                if u == ident or v == ident:\n                    continue\n                su = supp_d(u)\n                vi = inv_d(v)\n                ok = True\n                for k in su:\n                    if mul_d(mul_d(vi, gens[k]), v) not in gen_set:\n                        ok = False\n                        break\n                if ok and in_ext(u) and in_ext(v):\n                    memo[x] = True\n                    return True\n        memo[x] = False\n        return False\n\n    return in_ext(w)",
+      "round_registered": 2
+    }
+  ],
+  "gap_history": [
+    {
+      "round": 1,
+      "normalized_gap": 0.407407,
+      "details": {
+        "largest_train_scale": 4,
+        "holdout_scale": 5,
+        "train_residual_count": 22,
+        "holdout_residual_count": 156,
+        "active_sufficient_filters": 0
+      },
+      "timestamp": "2026-12-18T17:54:37.923949+00:00"
+    },
+    {
+      "round": 2,
+      "normalized_gap": 0.407407,
+      "details": {
+        "largest_train_scale": 4,
+        "holdout_scale": 5,
+        "train_residual_count": 22,
+        "holdout_residual_count": 156,
+        "active_sufficient_filters": 0
+      },
+      "timestamp": "2026-12-18T19:10:44.483263+00:00"
+    }
+  ],
+  "failure_feedback_queue": [
+    {
+      "round": 1,
+      "timestamp": "2026-12-18T18:39:08.361607+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 1,
+      "target_module": "Frontier.Runs.Run_phase1_b1_type_d_2r_iso.StabilizedParabolic",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean",
+          "line": 304,
+          "kind": "other",
+          "message": "[error] Tactic `rewrite` failed: Did not find an occurrence of the pattern",
+          "stuck_goal": "  if ?m.43 = ?m.43 then ?m.45 else ?m.46\nin the target expression\n  (sgnInt (u.neg i) * if True then 1 else 0) =\n    sgnInt (v.neg (v.perm⁻¹ (u.perm i))) * if v.perm⁻¹ (u.perm i) = i then 1 else 0\nn : ℕ\nu v : PermD n\nh : ∀ (x : Fin n → ℤ), actVec u x = actVec v x\ni : Fin n\ne : Fin n → ℤ := fun k ↦ if k = i then 1 else 0\nhi :\n  (sgnInt (u.neg i) * if True then 1 else 0) =\n    sgnInt (v.neg (v.perm⁻¹ (u.perm i))) * if v.perm⁻¹ (u.perm i) = i then 1 else 0",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean",
+          "line": 316,
+          "kind": "other",
+          "message": "[error] Tactic `rewrite` failed: Did not find an occurrence of the pattern",
+          "stuck_goal": "  if ?m.94 = ?m.94 then ?m.96 else ?m.97\nin the target expression\n  (sgnInt (u.neg i) * if True then 1 else 0) = sgnInt (v.neg i) * if True then 1 else 0\nn : ℕ\nu v : PermD n\nh : ∀ (x : Fin n → ℤ), actVec u x = actVec v x\nhperm : ∀ (i : Fin n), u.perm i = v.perm i\nhperm_eq : u.perm = v.perm\ni : Fin n\ne : Fin n → ℤ := fun k ↦ if k = i then 1 else 0\nhi : (sgnInt (u.neg i) * if True then 1 else 0) = sgnInt (v.neg i) * if True then 1 else 0\n⊢ u.neg i = v.neg i",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean",
+          "line": 358,
+          "kind": "type_mismatch",
+          "message": "[error] Application type mismatch: The argument",
+          "stuck_goal": "  h2\nhas type\n  rb.hi = ra.hi\nbut is expected to have type\n  ?m.109 = rb.lo\nin the application\n  LT.lt.ne' (lt_of_eq_of_lt (Eq.symm h1) ?m.106) h2",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean",
+          "line": 367,
+          "kind": "other",
+          "message": "[error] Tactic `rewrite` failed: Did not find an occurrence of the pattern",
+          "stuck_goal": "  if ?m.185 = ?m.185 then ?m.187 else ?m.188\nin the target expression\n  ((if True then sgnInt sa else 0) + if rb.hi = rb.lo then sgnInt (sa ^^ ra.minus) else 0) =\n    (if True then sgnInt sb else 0) + if rb.hi = rb.lo then sgnInt (sb ^^ rb.minus) else 0\nn : ℕ\nsa : Bool\nra : PosRootD n\nsb : Bool\nrb : PosRootD n\nh : toVec (sa, ra) = toVec (sb, rb)\nhsupp : ∀ (k : Fin n), k = ra.hi ∨ k = ra.lo ↔ k = rb.hi ∨ k = rb.lo\nhhi : ra.hi = rb.hi",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean",
+          "line": 372,
+          "kind": "other",
+          "message": "[error] Tactic `rewrite` failed: Did not find an occurrence of the pattern",
+          "stuck_goal": "  if ?m.224 = ?m.224 then ?m.226 else ?m.227\nin the target expression\n  (0 + if True then sgnInt (sb ^^ ra.minus) else 0) = 0 + if True then sgnInt (sb ^^ rb.minus) else 0\nn : ℕ\nsa : Bool\nra : PosRootD n\nsb : Bool\nrb : PosRootD n\nh : toVec (sa, ra) = toVec (sb, rb)\nhsupp : ∀ (k : Fin n), k = ra.hi ∨ k = ra.lo ↔ k = rb.hi ∨ k = rb.lo\nhhi : ra.hi = rb.hi\nhlo : ra.lo = rb.lo",
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "timestamp": "2026-12-18T18:52:52.795387+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 2,
+      "target_module": "Frontier.Runs.Run_phase1_b1_type_d_2r_iso.StabilizedParabolic",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean",
+          "line": 622,
+          "kind": "other",
+          "message": "[error] No goals to be solved",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean",
+          "line": 627,
+          "kind": "other",
+          "message": "[error] Tactic `rewrite` failed: Did not find an occurrence of the pattern",
+          "stuck_goal": "  !(actRootD ?w (false, ?r)).1\nin the target expression\n  (!decide ((actRootD w⁻¹ (false, actPosRootD w r)).1 = false)) = true\nn : ℕ\nw : PermD n\nr : PosRootD n\nhb : (actRootD w (false, r)).1 = true\nhpair : actRootD w (false, r) = (true, actPosRootD w r)\nhback : actRootD w⁻¹ (true, actPosRootD w r) = (false, r)\n⊢ (!decide ((actRootD w⁻¹ (false, actPosRootD w r)).1 = false)) = true",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean",
+          "line": 673,
+          "kind": "unsolved_goals",
+          "message": "[error] unsolved goals",
+          "stuck_goal": "case false\nn : ℕ\nw : PermD n\nh : lengthD w = 0\nhempty : rootInvSetD w = ∅\nu : PermD n := w⁻¹\nval : Fin n → ℤ := fun i ↦ sgnInt (u.neg i) * (↑↑(u.perm i) + 1)\ni j : Fin n\nhij : i < j\nr : PosRootD n := { lo := i, hi := j, lt := hij, minus := true }\nhnot : ¬(actRootD u (false, r)).1 = true\nhp : ¬u.perm i < u.perm j",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean",
+          "line": 676,
+          "kind": "type_mismatch",
+          "message": "[error] Application type mismatch: The argument",
+          "stuck_goal": "  Function.Injective.ne (Equiv.injective u.perm) (LT.lt.ne' hij)\nhas type\n  u.perm j ≠ u.perm i\nbut is expected to have type\n  ↑(u.perm j) ≠ ↑(u.perm i)\nin the application\n  lt_of_le_of_ne (not_lt.mp hp) (Function.Injective.ne (Equiv.injective u.perm) (LT.lt.ne' hij))",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean",
+          "line": 698,
+          "kind": "type_mismatch",
+          "message": "[error] Application type mismatch: The argument",
+          "stuck_goal": "  Function.Injective.ne (Equiv.injective u.perm) (LT.lt.ne' hij)\nhas type\n  u.perm j ≠ u.perm i\nbut is expected to have type\n  ↑(u.perm j) ≠ ↑(u.perm i)\nin the application\n  lt_of_le_of_ne (not_lt.mp hp) (Function.Injective.ne (Equiv.injective u.perm) (LT.lt.ne' hij))",
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "timestamp": "2026-12-18T19:04:45.076840+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 3,
+      "target_module": "Frontier.Runs.Run_phase1_b1_type_d_2r_iso.StabilizedParabolic",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean",
+          "line": 898,
+          "kind": "other",
+          "message": "[error] Tactic `rewrite` failed: Did not find an occurrence of the pattern",
+          "stuck_goal": "  decide (r.lo = r.lo ∨ r.lo = r.hi)\nin the target expression\n  sgnInt (decide (True ∨ r.lo = r.hi)) * x r.lo = x r.hi - (x r.hi + 1 * x r.lo) * 1\ncase pos.false\nn : ℕ\nr : PosRootD n\nx : Fin n → ℤ\nhinv : (reflD r).perm⁻¹ = Equiv.swap r.lo r.hi\nhd : decide (r.lo = r.lo ∨ r.lo = r.hi) = true\n⊢ sgnInt (decide (True ∨ r.lo = r.hi)) * x r.lo = x r.hi - (x r.hi + 1 * x r.lo) * 1",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean",
+          "line": 910,
+          "kind": "other",
+          "message": "[error] Tactic `rewrite` failed: Did not find an occurrence of the pattern",
+          "stuck_goal": "  decide (r.hi = r.lo ∨ r.hi = r.hi)\nin the target expression\n  sgnInt (decide (r.hi = r.lo ∨ True)) * x r.hi = x r.lo - (x r.hi + 1 * x r.lo) * 1\ncase pos.false\nn : ℕ\nr : PosRootD n\nx : Fin n → ℤ\nhinv : (reflD r).perm⁻¹ = Equiv.swap r.lo r.hi\nh1 : ¬r.lo = r.hi\nhd : decide (r.hi = r.lo ∨ r.hi = r.hi) = true\n⊢ sgnInt (decide (r.hi = r.lo ∨ True)) * x r.hi = x r.lo - (x r.hi + 1 * x r.lo) * 1",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean",
+          "line": 1240,
+          "kind": "other",
+          "message": "[error] `dsimp` made no progress",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean",
+          "line": 1257,
+          "kind": "other",
+          "message": "[error] `dsimp` made no progress",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean",
+          "line": 1289,
+          "kind": "other",
+          "message": "[error] `dsimp` made no progress",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "timestamp": "2026-12-18T19:10:43.163012+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 4,
+      "target_module": "Frontier.Runs.Run_phase1_b1_type_d_2r_iso.StabilizedParabolic",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean",
+          "line": 1811,
+          "kind": "warning",
+          "message": "[warning] This simp argument is unused:",
+          "stuck_goal": "  mul_neg\nHint: Omit it from the simp argument list.\n  [apply] simp only [sgnInt_false, sgnInt_true, mul_one]\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nSome required targets logged failures:\n- Frontier.Runs.Run_phase1_b1_type_d_2r_iso.StabilizedParabolic",
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "timestamp": "2026-12-18T19:52:02.074111+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 1,
+      "target_module": "Frontier.Runs.Run_phase1_b1_type_d_2r_iso.ExtendedStabilizedParabolic",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean",
+          "line": 52,
+          "kind": "other",
+          "message": "[error] unexpected token '+'; expected term",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean",
+          "line": 57,
+          "kind": "other",
+          "message": "[error] unexpected token '+'; expected term",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean",
+          "line": 61,
+          "kind": "other",
+          "message": "[error] unexpected token '+'; expected term",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean",
+          "line": 70,
+          "kind": "other",
+          "message": "[error] unexpected token '+'; expected term",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean",
+          "line": 79,
+          "kind": "other",
+          "message": "[error] unexpected token '+'; expected term",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "timestamp": "2026-12-18T19:57:51.189285+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 2,
+      "target_module": "Frontier.Runs.Run_phase1_b1_type_d_2r_iso.ExtendedStabilizedParabolic",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean",
+          "line": 66,
+          "kind": "warning",
+          "message": "[warning] This simp argument is unused:",
+          "stuck_goal": "  pair_sublist_nil\nHint: Omit it from the simp argument list.\n  [apply] simp\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean",
+          "line": 184,
+          "kind": "warning",
+          "message": "[warning] This simp argument is unused:",
+          "stuck_goal": "  pair_sublist_nil\nHint: Omit it from the simp argument list.\n  [apply] simp\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean",
+          "line": 412,
+          "kind": "other",
+          "message": "[error] No goals to be solved",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean",
+          "line": 1314,
+          "kind": "other",
+          "message": "[error] Tactic `cases` failed with a nested error:",
+          "stuck_goal": "Dependent elimination failed: Failed to solve equation\n  List.filter\n      (fun b ↦\n        decide\n          ((fun I ↦\n              (I ⊆ prefixSet n 0 ∧ ∀ (a b : Fin n), ↑a ≤ 0 + 2 → ↑b ≤ 0 + 2 → adjD a b → [a, b] <+ ω → b ∈ I → a ∈ I) ∧\n                ⟨0 + 2, hn2⟩ ∉ I)\n            b))\n      (List.pmap Finset.mk (Multiset.powersetAux (List.finRange n)) ⋯) =\n    I :: as✝\nat case `List.Mem.head`",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean",
+          "line": 1340,
+          "kind": "other",
+          "message": "[error] Invalid `⟨...⟩` notation: The expected type",
+          "stuck_goal": "  List.Mem ∅\n    (List.filter\n      (fun b ↦\n        decide\n          ((fun I ↦\n              (I ⊆ prefixSet n 0 ∧ ∀ (a b : Fin n), ↑a ≤ 0 + 2 → ↑b ≤ 0 + 2 → adjD a b → [a, b] <+ ω → b ∈ I → a ∈ I) ∧\n                ⟨0 + 2, hn2⟩ ∉ I)\n            b))\n      (List.pmap Finset.mk (Multiset.powersetAux (List.finRange n)) ⋯))\nhas more than one constructor\nNote: This notation can only be used when the expected type is an inductive type with a single constructor",
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "timestamp": "2026-12-18T20:00:31.013085+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 3,
+      "target_module": "Frontier.Runs.Run_phase1_b1_type_d_2r_iso.ExtendedStabilizedParabolic",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean",
+          "line": 1388,
+          "kind": "unsolved_goals",
+          "message": "[error] unsolved goals",
+          "stuck_goal": "n : ℕ\nhn2 : 2 < n\nω : List (Fin n)\nhnd : ω.Nodup\nv0 : Fin n := ⟨0, ⋯⟩\nv1 : Fin n := ⟨1, ⋯⟩\nv2 : Fin n := ⟨2, hn2⟩\nh01 : v0 ≠ v1\nh02 : v0 ≠ v2\nh12 : v1 ≠ v2\nhadj02 : adjD v0 v2\nhadj20 : adjD v2 v0",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean",
+          "line": 1400,
+          "kind": "other",
+          "message": "[error] Tactic `subst` failed: 'a' occurs at",
+          "stuck_goal": "  ⟨0, ⋯⟩\ncase mpr.inl.refine_2.inr.inl\nn : ℕ\nhn2 : 2 < n\nω : List (Fin n)\nhnd : ω.Nodup\nv0 : Fin n := ⟨0, ⋯⟩\nv1 : Fin n := ⟨1, ⋯⟩\nv2 : Fin n := ⟨2, hn2⟩\nh01 : v0 ≠ v1\nh02 : v0 ≠ v2\nh12 : v1 ≠ v2",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean",
+          "line": 1403,
+          "kind": "unsolved_goals",
+          "message": "[error] unsolved goals",
+          "stuck_goal": "n : ℕ\nhn2 : 2 < n\nω : List (Fin n)\nhnd : ω.Nodup\nv0 : Fin n := ⟨0, ⋯⟩\nv1 : Fin n := ⟨1, ⋯⟩\nv2 : Fin n := ⟨2, hn2⟩\nh01 : v0 ≠ v1\nh02 : v0 ≠ v2\nh12 : v1 ≠ v2\nhadj02 : adjD v0 v2\nhadj20 : adjD v2 v0",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean",
+          "line": 1520,
+          "kind": "unsolved_goals",
+          "message": "[error] unsolved goals",
+          "stuck_goal": "n : ℕ\nhn2 : 2 < n\nω : List (Fin n)\nhnd : ω.Nodup\nv0 : Fin n := ⟨0, ⋯⟩\nv1 : Fin n := ⟨1, ⋯⟩\nv2 : Fin n := ⟨2, hn2⟩\nh01 : v0 ≠ v1\nh02 : v0 ≠ v2\nh12 : v1 ≠ v2\nhadj02 : adjD v0 v2\nhadj20 : adjD v2 v0",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean",
+          "line": 1532,
+          "kind": "other",
+          "message": "[error] Tactic `subst` failed: 'a' occurs at",
+          "stuck_goal": "  ⟨0, ⋯⟩\ncase mpr.inl.refine_2.inr.inl\nn : ℕ\nhn2 : 2 < n\nω : List (Fin n)\nhnd : ω.Nodup\nv0 : Fin n := ⟨0, ⋯⟩\nv1 : Fin n := ⟨1, ⋯⟩\nv2 : Fin n := ⟨2, hn2⟩\nh01 : v0 ≠ v1\nh02 : v0 ≠ v2\nh12 : v1 ≠ v2",
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    }
+  ],
+  "verified": [
+    {
+      "entry_id": "VER-0015",
+      "statement": "For all n >= 2 and every w in W(D_n), if w belongs to the extended stabilized parabolic closure generated from (1) support-diagram-twisted involutions and (2) anti-palindromic fork-split odd-rank parabolic Coxeter elements (boolean elements w with supp(w) = {0,1,2,...,2m} for m >= 2 and l_D(w) = 2m+1 whose heap orientation places 0 and 1 on opposite sides of node 2 and is anti-palindromic along the tail 2-3-...-2m) under stabilized parabolic splits on w or w^{-1}, then [1, w]_R is rank-symmetric (26_D(a)). This strictly surpasses self-dual intervals via an infinite all-odd-n non-self-dual family.",
+      "status": "verified",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 2,
+      "evidence": {
+        "conjecture_id": "CONJ-0003",
+        "attempts": 4,
+        "lean_audit": {
+          "target": "Frontier.Runs.Run_phase1_b1_type_d_2r_iso.ExtendedStabilizedParabolic",
+          "build_ok": true,
+          "fully_certified": true,
+          "forbidden_hits": [],
+          "axioms_ok": true,
+          "nonstandard_axioms": {},
+          "diagnostics": [],
+          "raw_output_tail": "module` instead.\ninfo: Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean:1570:6: Try this:\n  [apply] ring_nf\n  \n  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.\n    \n  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.\ninfo: Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean:1729:6: Try this:\n  [apply] ring_nf\n  \n  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.\n    \n  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.\ninfo: Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean:1731:6: Try this:\n  [apply] ring_nf\n  \n  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.\n    \n  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.\ninfo: Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean:1856:6: Try this:\n  [apply] ring_nf\n  \n  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.\n    \n  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.\ninfo: Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean:1858:6: Try this:\n  [apply] ring_nf\n  \n  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.\n    \n  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.\nBuild completed successfully (1412 jobs).\n\n"
+        },
+        "notes": "Fixed all 14 Lean audit diagnostics in ExtendedStabilizedParabolic.lean: (1) replaced `by simp` with `by simp [v2]` on all four `prefixIdealsIn` membership goals in `prefixDP_base` so `v2` is unfolded; (2) replaced `by omega` proof fields in the return types of `adjD_of_le_two_two` and `adjD_of_le_succ_three` with `Nat.lt_trans`/`Nat.lt_of_succ_lt` so the bound variable `a` does not occur on the RHS during `rcases ... with rfl | rfl` / `subst`; (3) replaced `hxv ▸ hx` with `rw [hxv] at hx; exact hnot_vt1 hx` in both branches of `prefixDP_step`; (4) added `dsimp only;` before `omega` on all six `Fin.mk` projection arithmetic goals in `prefixDP_eq` and `isRankSymmetricD_of_isAntiPalForkCoxeterD`."
+      },
+      "lean_module": "Frontier.Runs.Run_phase1_b1_type_d_2r_iso.ExtendedStabilizedParabolic",
+      "lean_theorems": [
+        "WeakBruhat.isRankSymmetricD_of_isAntiPalForkCoxeterD",
+        "WeakBruhat.isRankSymmetricD_of_extendedStabilizedParabolicFamilyD",
+        "WeakBruhat.inStabilizedParabolicFamilyD_to_extended"
+      ],
+      "created_at": "2026-12-18T20:04:30.051192+00:00"
+    }
+  ],
+  "observed": [
+    {
+      "entry_id": "OBS-0001",
+      "statement": "Scale reconnaissance on [3, 4] (holdout 5): largest train n=4 has 54/79 positives, residual=22 (coverage=59.3%).",
+      "status": "observed",
+      "kind": "threshold",
+      "tier": "Unclassified",
+      "round_created": 1,
+      "evidence": {
+        "scale_summaries": {
+          "3": {
+            "scale": 3,
+            "canonical_count": 13,
+            "target_positive_count": 12,
+            "residual_count": 4,
+            "coverage_rate": 0.6667,
+            "covered_breakdown": {
+              "involution": 8
+            },
+            "secondary_counts": {
+              "26D_a_rank_symmetric": 12,
+              "26D_b_divides_poincare": 12,
+              "26D_c_cyclotomic": 12,
+              "unimodal": 13,
+              "log_concave": 11,
+              "is_involution": 8
+            }
+          },
+          "4": {
+            "scale": 4,
+            "canonical_count": 79,
+            "target_positive_count": 54,
+            "residual_count": 22,
+            "coverage_rate": 0.5926,
+            "covered_breakdown": {
+              "involution": 32
+            },
+            "secondary_counts": {
+              "26D_a_rank_symmetric": 54,
+              "26D_b_divides_poincare": 48,
+              "26D_c_cyclotomic": 52,
+              "unimodal": 79,
+              "log_concave": 47,
+              "is_involution": 32
+            }
+          },
+          "5": {
+            "scale": 5,
+            "canonical_count": 654,
+            "target_positive_count": 272,
+            "residual_count": 156,
+            "coverage_rate": 0.4265,
+            "covered_breakdown": {
+              "involution": 116
+            },
+            "secondary_counts": {
+              "26D_a_rank_symmetric": 272,
+              "26D_b_divides_poincare": 217,
+              "26D_c_cyclotomic": 243,
+              "unimodal": 654,
+              "log_concave": 349,
+              "is_involution": 116
+            }
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T17:54:37.923982+00:00"
+    },
+    {
+      "entry_id": "OBS-0008",
+      "statement": "Scale reconnaissance on [3, 4] (holdout 5): largest train n=4 has 54/79 positives, residual=22 (coverage=59.3%).",
+      "status": "observed",
+      "kind": "threshold",
+      "tier": "Unclassified",
+      "round_created": 2,
+      "evidence": {
+        "scale_summaries": {
+          "3": {
+            "scale": 3,
+            "canonical_count": 13,
+            "target_positive_count": 12,
+            "residual_count": 4,
+            "coverage_rate": 0.6667,
+            "covered_breakdown": {
+              "involution": 8
+            },
+            "secondary_counts": {
+              "26D_a_rank_symmetric": 12,
+              "26D_b_divides_poincare": 12,
+              "26D_c_cyclotomic": 12,
+              "unimodal": 13,
+              "log_concave": 11,
+              "is_involution": 8
+            }
+          },
+          "4": {
+            "scale": 4,
+            "canonical_count": 79,
+            "target_positive_count": 54,
+            "residual_count": 22,
+            "coverage_rate": 0.5926,
+            "covered_breakdown": {
+              "involution": 32
+            },
+            "secondary_counts": {
+              "26D_a_rank_symmetric": 54,
+              "26D_b_divides_poincare": 48,
+              "26D_c_cyclotomic": 52,
+              "unimodal": 79,
+              "log_concave": 47,
+              "is_involution": 32
+            }
+          },
+          "5": {
+            "scale": 5,
+            "canonical_count": 654,
+            "target_positive_count": 272,
+            "residual_count": 156,
+            "coverage_rate": 0.4265,
+            "covered_breakdown": {
+              "involution": 116
+            },
+            "secondary_counts": {
+              "26D_a_rank_symmetric": 272,
+              "26D_b_divides_poincare": 217,
+              "26D_c_cyclotomic": 243,
+              "unimodal": 654,
+              "log_concave": 349,
+              "is_involution": 116
+            }
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T19:10:44.484057+00:00"
+    }
+  ],
+  "hypothesized": [
+    {
+      "entry_id": "HYP-0005",
+      "statement": "Recursive Stabilized Parabolic Factorization to Support-Diagram-Twisted Involutions (Sufficient for 26_D(a)): Define S_n subseteq W(D_n) recursively by: (1) w in S_n if there exists a Coxeter graph automorphism tau in Aut(Gamma(supp(w))) of the induced Dynkin subgraph on supp(w) such that tau(w^{-1}) = w; (2) w in S_n if either w or w^{-1} admits a nontrivial parabolic decomposition y = u * v with u in W_J, v in ^J W (J subsetneq supp(y), l(u), l(v) > 0) such that v^{-1} s v in S for every s in supp(u), and both u, v in S_n. Then for all n >= 3 and every w in S_n, the right weak Bruhat lower interval [e, w]_R is rank-symmetric (26_D(a)).",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 1,
+      "evidence": {
+        "formal_sketch": "Proof by induction on Coxeter length l_D(w) in any Coxeter group (W, S):\n1. Base case (support-diagram-twisted involution): Let K = supp(w) and tau in Aut(Gamma(K)) with tau(w^{-1}) = w. Since [e, w]_R subseteq W_K and tau extends to a length-preserving poset automorphism of (W_K, <=_R), the map phi(x) = tau(w^{-1} x) satisfies l(phi(x)) = l(w) - l(x) and reverses <=_R bijectively on [e, w]_R (combining the universal anti-isomorphism x |-> w^{-1} x : [e, w]_R -> [e, w^{-1}]_R with tau : [e, w^{-1}]_R -> [e, w]_R). Thus [e, w]_R is self-dual and hence rank-symmetric.\n2. Inductive step (stabilized parabolic factorization): By [e, w]_R^{op} cong [e, w^{-1}]_R, rank symmetry of w and w^{-1} are equivalent. Suppose y in {w, w^{-1}} factors as y = u * v with u in W_J, v in ^J W (D_L(v) cap J = empty), l(u), l(v) > 0, and v^{-1} s v in S for every s in supp(u). For each s in supp(u), s notin D_L(v) implies Inv_L(s v) = {alpha_s} sqcup s(Inv_L(v)); since s v = v t (t in S) has l(s v) = l(v) + 1 and v <_R s v, we get Inv_L(v) subseteq Inv_L(s v), forcing s(Inv_L(v)) = Inv_L(v). Hence every x_J <=_R u (whose support lies in supp(u)) stabilizes Inv_L(v). Writing any x in W uniquely as x = x_J * (^J x) (x_J in W_J, ^J x in ^J W), we have Inv_L(x) = Inv_L(x_J) sqcup x_J(Inv_L(^J x)) and Inv_L(u v) = Inv_L(u) sqcup u(Inv_L(v)) = Inv_L(u) sqcup Inv_L(v). Thus x <=_R u v iff x_J <=_R u and ^J x <=_R v, yielding a length-additive bijection [e, u]_R x [e, v]_R -> [e, y]_R (every z <=_R v lies in ^J W since Inv_L(z) subseteq Inv_L(v) subseteq Phi^+ \\ Phi_J^+). Consequently F([e, y]_R, q) = F([e, u]_R, q) * F([e, v]_R, q), which is palindromic by the induction hypothesis.\nLean 4 strategy: formalize Inv_L as a Finset of Type D_n positive roots (pairs (i,j) with i<j and sign), prove the anti-isomorphism x |-> w^{-1} x and the parabolic root-set split Inv_L(u v) = Inv_L(u) sqcup Inv_L(v) when v^{-1} supp(u) v subseteq S.",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.88,
+          "conjecture_id": "CONJ-0001",
+          "literature_note": "Local corpus returned no hits ([]). Individual ingredients relate to Coxeter diagram-twisted involutions (generalizing self-dual intervals via x |-> tau(w^{-1} x)) and Billey-Postnikov / Oh-Postnikov-Yoo parabolic decompositions (where v^{-1} supp(u) v subseteq S ensures Inv_L(v) is W_{supp(u)}-invariant so [e, uv]_R factors as [e, u]_R x [e, v]_R). Combining recursive stabilized parabolic factorizations on w or w^{-1} down to support-diagram-twisted involutions yields a genuinely new sufficient characterization family for 26_D(a).",
+          "rationale": "Passes Stage 3.5 empirical verification (passed_empirical_gate=true, verdict=sound_sufficient) with 0 FP on both train (TP=66, TN=26, FN=0; 26/26 residual coverage) and D_5 holdout (TP=250, TN=382, FN=22; 134/156 = 85.9% residual coverage). Mathematically sound: support-diagram automorphisms preserve length and right weak order on W_K, giving [e, w]_R^{op} cong [e, w^{-1}]_R cong [e, w]_R; in the inductive step, s notin D_L(v) and v^{-1} s v in S imply Inv_L(v) subseteq Inv_L(sv) = {alpha_s} sqcup s(Inv_L(v)), forcing s(Inv_L(v)) = Inv_L(v) for all s in supp(u) and hence a rank-preserving product decomposition [e, uv]_R cong [e, u]_R x [e, v]_R. Clean, non-trivial, and achieves 100% train coverage.",
+          "relevance_score": 0.98,
+          "tier": "Tier A",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-0001",
+          "kind": "sufficient",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_sufficient",
+          "train": {
+            "total": 92,
+            "tp": 66,
+            "fp": 0,
+            "tn": 26,
+            "fn": 0,
+            "residual_covered": 26,
+            "residual_total": 26,
+            "residual_coverage_gain": 1.0,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 654,
+            "tp": 250,
+            "fp": 0,
+            "tn": 382,
+            "fn": 22,
+            "residual_covered": 134,
+            "residual_total": 156,
+            "residual_coverage_gain": 0.859,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [
+              "(2,-3,4,-5,1)",
+              "(2,3,5,-1,-4)",
+              "(2,-3,5,-1,4)",
+              "(2,-3,-5,1,4)",
+              "(2,3,-5,4,-1)"
+            ],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T18:06:14.224086+00:00"
+    },
+    {
+      "entry_id": "HYP-0006",
+      "statement": "Recursive Parabolic-Quotient Peeling to Identity (Sufficient for 26_D(b) => 26_D(c) => 26_D(a)): Define the telescoping parabolic-quotient class P_n subseteq W(D_n) recursively: (1) e in P_n; (2) if supp(w) is disconnected with components w = w_1 ... w_m, then w in P_n iff each w_i in P_n; (3) if K = supp(w) is connected and either J = supp(w * w_0(K)) subsetneq K with w * w_0(K) * w_0(J) in P_n, or J' = supp(w^{-1} * w_0(K)) subsetneq K with w^{-1} * w_0(K) * w_0(J') in P_n, then w in P_n. Then for all n >= 3 and every w in P_n, F([e, w]_R, q) divides W_{supp(w)}(q) and hence W_{D_n}(q) (26_D(b)), is a cyclotomic product (26_D(c)), and is rank-symmetric (26_D(a)).",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 1,
+      "evidence": {
+        "formal_sketch": "Proof by induction on |supp(w)| in any finite Coxeter group (W, S):\n1. Disconnected support: If supp(w) = K_1 sqcup ... sqcup K_m is the decomposition into connected Dynkin components, then w = w_1 ... w_m in W_{K_1} x ... x W_{K_m}, so F([e, w]_R, q) = prod_i F([e, w_i]_R, q) divides prod_i W_{K_i}(q) = W_K(q) by induction.\n2. Parabolic-quotient peeling step: Suppose K = supp(w) is connected and J = supp(w * w_0(K)) subsetneq K (or symmetrically for w^{-1}, since F([e, w]_R, q) = F([e, w^{-1}]_R, q)). Setting u = w * w_0(K) * w_0(J) in W_J gives w = u * (w_0(J) * w_0(K)) = u * (^J w_0(K)). Because Inv_L(^J w_0(K)) = Phi_K^+ \\ Phi_J^+ is W_J-invariant, for every x = x_J * (^J x) in W_K = W_J * ^J W_K we have x <=_R w iff x_J <=_R u (with ^J x unconstrained in ^J W_K). Hence F([e, w]_R, q) = F([e, u]_R, q) * (W_K(q) / W_J(q)).\n3. Telescoping divisibility: Since u in W_J also peels to e, the induction hypothesis gives F([e, u]_R, q) | W_J(q). Multiplying by W_K(q) / W_J(q) yields F([e, w]_R, q) | W_K(q) | W_{D_n}(q) (26_D(b)). Because W_{D_n}(q) = [n]_q * prod_{k=1}^{n-1} [2k]_q is a palindromic product of cyclotomic polynomials, unique factorization in Z[q] implies every monic divisor with F(0)=1 is a cyclotomic product (26_D(c)) and palindromic (26_D(a)).\nLean 4 strategy: minimal dependency footprint (no graph-automorphism search needed; only finite signed-permutation multiplication by parabolic longest elements w_0(K) and telescoping polynomial divisibility).",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.93,
+          "conjecture_id": "CONJ-0002",
+          "literature_note": "Local corpus returned no hits ([]). Related to iterated Billey-Postnikov decompositions and parabolic quotient factorizations in finite Coxeter groups (e.g., Richmond-Slofstra, Oh-Postnikov-Yoo), specialized here to a clean recursive peeling class P_n characterizing telescoping parabolic-quotient divisors for 26_D(b) => 26_D(c) => 26_D(a).",
+          "rationale": "Passes Stage 3.5 empirical verification against 26_D(a) (passed_empirical_gate=true, verdict=sound_sufficient) with 0 FP on train (TP=60, TN=26, FN=6; 22/26 = 84.62% residual coverage) and D_5 holdout (TP=196, TN=382, FN=76; 112/156 = 71.79% residual coverage). Mathematically sound: for connected K = supp(w) and J = supp(w * w_0(K)) subsetneq K, setting u = w * w_0(K) * w_0(J) in W_J gives w = u * (^J w_0(K)) with Inv_L(^J w_0(K)) = Phi_K^+ \\ Phi_J^+ W_J-invariant, so [e, w]_R cong [e, u]_R x ^J W_K and F([e, w]_R, q) = F([e, u]_R, q) * (W_K(q) / W_J(q)). By induction this establishes F([e, w]_R, q) | W_K(q) | W_{D_n}(q) (26_D(b)), cyclotomic product (26_D(c)), and rank symmetry (26_D(a)). Note that Stage 3.5 directly checks 26_D(a) rather than 26_D(b) separately, and the stronger 26_D(b)/(c) claim holds rigorously by the telescoping quotient proof.",
+          "relevance_score": 0.95,
+          "tier": "Tier A",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-0002",
+          "kind": "sufficient",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_sufficient",
+          "train": {
+            "total": 92,
+            "tp": 60,
+            "fp": 0,
+            "tn": 26,
+            "fn": 6,
+            "residual_covered": 22,
+            "residual_total": 26,
+            "residual_coverage_gain": 0.8462,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [
+              "(1,-4,3,-2)",
+              "(-1,4,-3,2)",
+              "(2,4,-1,-3)",
+              "(2,-4,-1,3)",
+              "(4,2,-3,-1)"
+            ],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 654,
+            "tp": 196,
+            "fp": 0,
+            "tn": 382,
+            "fn": 76,
+            "residual_covered": 112,
+            "residual_total": 156,
+            "residual_coverage_gain": 0.7179,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [
+              "(1,2,-5,4,-3)",
+              "(1,-2,5,-4,3)",
+              "(-1,2,5,-4,3)",
+              "(-1,-2,-5,4,-3)",
+              "(1,4,-3,2,-5)"
+            ],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T18:06:14.224099+00:00"
+    },
+    {
+      "entry_id": "HYP-0007",
+      "statement": "Exact 2-Step Local Coxeter Descent Symmetry (Necessary for 26_D(a)): For every n >= 3 and every w in W(D_n), if [e, w]_R is rank-symmetric, then both its 1-step and 2-step local Coxeter descent counts match those of w^{-1}: |D_L(w)| = |D_R(w)| and c_2(w) = c_2(w^{-1}), where c_2(w) = sum_{s in D_L(w)} |D_L(s w)| - |{{s, t} subseteq D_L(w) : s t = t s}| and c_2(w^{-1}) = sum_{s in D_R(w)} |D_R(w s)| - |{{s, t} subseteq D_R(w) : s t = t s}| (using Type D_n Dynkin non-edges for commuting pairs).",
+      "status": "hypothesized",
+      "kind": "necessary",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "formal_sketch": "Exact local Coxeter identity (valid in every Coxeter group (W, S)):\n1. Rank 1: An element s in S satisfies s <=_R w iff s in D_L(w) = D_R(w^{-1}), so c_1(w) = |D_L(w)|. By the order-reversing bijection x |-> w^{-1} x : [e, w]_R -> [e, w^{-1}]_R, the corank-1 count is c_{l-1}(w) = c_1(w^{-1}) = |D_R(w)|.\n2. Rank 2: Every length-2 element x <=_R w has the form x = s t (s != t in S) with s in D_L(w) and t in D_L(s w) (note s notin D_L(s w) since l(s(sw)) = l(w) > l(sw)). Two distinct ordered pairs (s, t) and (t, s) produce the same element x iff s t = t s (i.e. {s, t} is a non-edge in the Type D_n Dynkin diagram) and both s, t in D_L(w) (in which case t in D_L(sw) and s in D_L(tw) automatically). By inclusion-exclusion, the exact number of length-2 elements in [e, w]_R is\n  c_2(w) = sum_{s in D_L(w)} |D_L(s w)| - |{{s, t} subseteq D_L(w) : s t = t s}|.\nBy [e, w]_R^{op} cong [e, w^{-1}]_R, the corank-2 count is c_{l-2}(w) = c_2(w^{-1}) = sum_{s in D_R(w)} |D_R(w s)| - |{{s, t} subseteq D_R(w) : s t = t s}|.\nHence rank symmetry of [e, w]_R necessitates both c_1(w) = c_1(w^{-1}) and c_2(w) = c_2(w^{-1}).\nLean 4 strategy: elementary Finset cardinality identity on right_descents_d(w) and right_descents_d(w^{-1}) plus the duality bijection x |-> w^{-1} x; requires zero polynomial or interval-BFS infrastructure.",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.9,
+          "conjecture_id": "CONJ-0003",
+          "literature_note": "Local corpus returned no hits ([]). The rank-1 condition |D_L(w)| = |D_R(w)| is classical, while the exact closed-form rank-2 vs corank-2 identity c_2(w) = c_2(w^{-1}) is an elementary consequence of Matsumoto's theorem (length-2 braid equivalence reduces to Dynkin non-edges) and the weak-order anti-isomorphism [e, w]_R^{op} cong [e, w^{-1}]_R, packaged as a general O(n^2) structural obstruction.",
+          "rationale": "Passes Stage 3.5 empirical verification (passed_empirical_gate=true, verdict=sound_necessary) with 0 FN on both train (TP=66, TN=26, FP=0; 100% negative pruning) and D_5 holdout (TP=272, TN=342, FP=40; 89.53% negative pruning). Mathematically sound: rank-2 elements st <=_R w correspond to pairs s in D_L(w), t in D_L(sw), double-counted exactly when st = ts (commuting pairs in D_L(w)), so c_2(w) equals the exact q^2 coefficient of F([e, w]_R, q) and c_2(w^{-1}) equals the q^{l(w)-2} coefficient. Not a trivial tautology because it eliminates interval enumeration via a closed-form local Coxeter descent formula.",
+          "relevance_score": 0.88,
+          "tier": "Tier B",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-0003",
+          "kind": "necessary",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_necessary",
+          "train": {
+            "total": 92,
+            "tp": 66,
+            "fp": 0,
+            "tn": 26,
+            "fn": 0,
+            "residual_covered": 26,
+            "residual_total": 26,
+            "residual_coverage_gain": 1.0,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 654,
+            "tp": 272,
+            "fp": 40,
+            "tn": 342,
+            "fn": 0,
+            "residual_covered": 156,
+            "residual_total": 156,
+            "residual_coverage_gain": 1.0,
+            "negative_pruning_rate": 0.8953,
+            "false_positives": [
+              "(1,2,-3,5,-4)",
+              "(1,-2,3,5,-4)",
+              "(-1,2,3,5,-4)",
+              "(-1,-2,-3,5,-4)",
+              "(-1,3,2,5,-4)"
+            ],
+            "false_negatives": [],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T18:06:14.224105+00:00"
+    },
+    {
+      "entry_id": "HYP-0012",
+      "statement": "For all n >= 2 and every w in W(D_n), if w belongs to the recursive stabilized parabolic closure S_n generated from support-diagram-twisted involutions (elements w with Phi_tau(w^{-1}) = w for some diagram automorphism tau of supp(w)) under stabilized parabolic splits y = u * v (for y in {w, w^{-1}}, proper J subset supp(y), u in W_J, v in ^J W, l_D(u), l_D(v) > 0, and v^{-1} s_k v in S for every k in supp(u)), then the right weak Bruhat lower interval [1, w]_R is self-dual and hence rank-symmetric (26_D(a)).",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 2,
+      "evidence": {
+        "formal_sketch": "Already implemented as `isRankSymmetricD_of_inStabilizedParabolicFamilyD` in `Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean`: (1) Base case `isRankSymmetricD_of_isDiagramTwistedInvolutionD`: any diagram automorphism tau of supp(w) extends to a length-preserving MulEquiv Phi of the parabolic subgroup W_{supp(w)}; when Phi(w^{-1}) = w, Phi gives a rank-preserving bijection [1, w^{-1}]_R ~= [1, w]_R, which combined with the universal duality bijection x |-> w^{-1} x ([1, w]_R^{op} ~= [1, w^{-1}]_R, `card_intervalRankD_inv`) yields self-duality and rank symmetry. (2) Inductive step `isRankSymmetricD_of_isStabilizedParabolicSplitD`: if y = u * v with u in W_J, v in ^J W, and v^{-1} s_k v in S for all k in supp(u), then each s_k (hence every a <=_R u) stabilizes Inv_L(v) (`stabilizes_rootInvSetD_of_mem_parabolic`), giving Inv_L(u*v) = Inv_L(u) cup Inv_L(v) and a rank-additive product bijection [1, u*v]_R ~= [1, u]_R x [1, v]_R (`card_intervalRankD_of_isStabilizedParabolicSplitD`), whose rank-slice convolution preserves palindromicity. (3) Closure under y in {w, w^{-1}} uses `isRankSymmetricD_inv_iff`. To pass Lean 4 audit cleanly, fix the unused `mul_neg` simp warning at line 1811 (and any subsequent linter warnings) without altering the mathematical architecture.",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.9,
+          "conjecture_id": "CONJ-0001",
+          "literature_note": "Local corpus search returned 0 hits. Classical baselines cover involutions (w = w^{-1}) and w_0; diagram-twisted involutions and stabilized parabolic splits (v^{-1} s_k v in S for k in supp(u), yielding [1,uv]_R ~= [1,u]_R x [1,v]_R) form a non-trivial recursive structural family capturing all self-dual intervals tested in D_3..D_5 (85.9% of non-involution holdout positives).",
+          "rationale": "Passed Stage 3.5 empirical gate (verdict=sound_sufficient): Train TP=66, FP=0, TN=26, FN=0 (100% residual coverage); Holdout D_5 TP=250, FP=0, TN=382, FN=22 (85.90% residual coverage, 100% negative pruning). Mathematically sound: diagram automorphisms of supp(w) induce length-preserving automorphisms of W_{supp(w)}, giving self-duality via x |-> w^{-1}x, and v^{-1} s_k v in S for k in supp(u) ensures u stabilizes Inv_L(v), yielding a poset product [1,uv]_R ~= [1,u]_R x [1,v]_R. Nearly completely formalized in Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean (Attempt 4 failed only on an unused simp argument warning at line 1811).",
+          "relevance_score": 0.92,
+          "tier": "Tier A",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-0001",
+          "kind": "sufficient",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_sufficient",
+          "train": {
+            "total": 92,
+            "tp": 66,
+            "fp": 0,
+            "tn": 26,
+            "fn": 0,
+            "residual_covered": 26,
+            "residual_total": 26,
+            "residual_coverage_gain": 1.0,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 654,
+            "tp": 250,
+            "fp": 0,
+            "tn": 382,
+            "fn": 22,
+            "residual_covered": 134,
+            "residual_total": 156,
+            "residual_coverage_gain": 0.859,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [
+              "(2,-3,4,-5,1)",
+              "(2,3,5,-1,-4)",
+              "(2,-3,5,-1,4)",
+              "(2,-3,-5,1,4)",
+              "(2,3,-5,4,-1)"
+            ],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T19:27:36.057098+00:00"
+    },
+    {
+      "entry_id": "HYP-0013",
+      "statement": "For all n >= 2 and every w in W(D_n), if [1, w]_R is rank-symmetric (IsRankSymmetricD w), then the three exact local Coxeter root-inversion motif counts R_1(w) = |D_L(w)|, R_2(w) (commuting pairs in D_L(w) plus ordered adjacent pairs (i,j) with alpha_i, alpha_i+alpha_j in Inv_L(w)), and R_3(w) (the 4 disjoint simply-laced length-3 root motifs inside Inv_L(w): 3A_1 commuting triples, A_2+A_1 triples, w_0(A_2) adjacent descent pairs, and the four A_3-path Coxeter motifs on induced paths a-b-c) must satisfy (R_1(w), R_2(w), R_3(w)) = (R_1(w^{-1}), R_2(w^{-1}), R_3(w^{-1})).",
+      "status": "hypothesized",
+      "kind": "necessary",
+      "tier": "Tier B",
+      "round_created": 2,
+      "evidence": {
+        "formal_sketch": "Built directly atop the `PermD`, `PosRootD`, `rootInvSetD`, `weakLED_iff_subset`, and `card_intervalRankD_inv` infrastructure in `StabilizedParabolic.lean`: (1) By `IsRankSymmetricD w` and `card_intervalRankD_inv`, for every k <= l_D(w) we have `(intervalRankD w k).card = (intervalRankD w (l_D(w) - k)).card = (intervalRankD w^{-1} k).card`; when k > l_D(w), both sides are 0 because l_D(w) = l_D(w^{-1}). Thus `(intervalRankD w k).card = (intervalRankD w^{-1} k).card` holds unconditionally for k = 1, 2, 3. (2) Prove three exact finite bijections identifying `(intervalRankD w k).card = R_k(w)` via `weakLED_iff_subset` (x <=_R w <-> rootInvSetD x subset rootInvSetD w): for k=1, simple reflections s_i have Inv_L(s_i) = {alpha_i}; for k=2, every length-2 element in simply-laced W(D_n) is uniquely either an unordered commuting pair s_i s_j (m(i,j)=2, Inv_L = {alpha_i, alpha_j}) or an ordered adjacent pair s_i s_j (m(i,j)=3, Inv_L = {alpha_i, alpha_i+alpha_j}); for k=3, every <=3-generator parabolic subgroup of the D_n Dynkin tree is isomorphic to a subgraph of 3A_1, A_2 + A_1, or A_3, partitioning length-3 elements disjointly into: (i) commuting triples {a,b,c}, (ii) A_2+A_1 triples (i,j;k), (iii) A_2 longest elements s_a s_b s_a (m(a,b)=3), and (iv) the four A_3-path Coxeter elements on each induced path a-b-c. Applying this to w and w^{-1} yields R_1(w)=R_1(w^{-1}), R_2(w)=R_2(w^{-1}), and R_3(w)=R_3(w^{-1}).",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.86,
+          "conjecture_id": "CONJ-0002",
+          "literature_note": "Local corpus search returned 0 hits. While rank symmetry immediately implies equal rank cardinalities |[1,w]_R cap {l=k}| = |[1,w^{-1}]_R cap {l=k}| (with k=1 recovering the classical |D_L(w)| = |D_R(w)| baseline), CONJ-0002 derives exact closed-form root-inversion motif counts in Inv_L(w) for k=1,2,3 (via 3A_1, A_2+A_1, w_0(A_2), and 4 A_3-path motifs), tightening the classical k=1 filter from 128 holdout false positives down to 6.",
+          "rationale": "Passed Stage 3.5 empirical gate (verdict=sound_necessary): Train TP=66, FN=0, TN=26, FP=0 (100% negative pruning); Holdout D_5 TP=272, FN=0, TN=376, FP=6 (98.43% negative pruning). Mathematically sound: x |-> w^{-1}x is an anti-isomorphism [1,w]_R^{op} ~= [1,w^{-1}]_R, so rank symmetry implies equal rank-k counts for k=1,2,3, and in simply-laced Type D_n every length-<=3 parabolic support induces 3A_1, A_2+A_1, or A_3, making the four motif counts exact.",
+          "relevance_score": 0.88,
+          "tier": "Tier B",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-0002",
+          "kind": "necessary",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_necessary",
+          "train": {
+            "total": 92,
+            "tp": 66,
+            "fp": 0,
+            "tn": 26,
+            "fn": 0,
+            "residual_covered": 26,
+            "residual_total": 26,
+            "residual_coverage_gain": 1.0,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 654,
+            "tp": 272,
+            "fp": 6,
+            "tn": 376,
+            "fn": 0,
+            "residual_covered": 156,
+            "residual_total": 156,
+            "residual_coverage_gain": 1.0,
+            "negative_pruning_rate": 0.9843,
+            "false_positives": [
+              "(-1,-3,5,-4,-2)",
+              "(2,-4,-5,1,3)",
+              "(2,5,1,-3,-4)",
+              "(2,5,1,-4,-3)",
+              "(2,-5,-4,1,3)"
+            ],
+            "false_negatives": [],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T19:27:36.057112+00:00"
+    },
+    {
+      "entry_id": "HYP-0014",
+      "statement": "For all n >= 2 and every w in W(D_n), if w belongs to the extended stabilized parabolic closure generated from (1) support-diagram-twisted involutions and (2) anti-palindromic fork-split odd-rank parabolic Coxeter elements (boolean elements w with supp(w) = {0,1,2,...,2m} for m >= 2 and l_D(w) = 2m+1 whose heap orientation places 0 and 1 on opposite sides of node 2 and is anti-palindromic along the tail 2-3-...-2m) under stabilized parabolic splits on w or w^{-1}, then [1, w]_R is rank-symmetric (26_D(a)). This strictly surpasses self-dual intervals via an infinite all-odd-n non-self-dual family.",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 2,
+      "evidence": {
+        "formal_sketch": "Extend `InStabilizedParabolicFamilyD` in `StabilizedParabolic.lean` with a second base constructor `antiPalForkCoxeter`: any boolean Coxeter element w of a connected odd-rank Type-D_{2m+1} parabolic subgroup W_K (K = {0,1,2,...,2m}, m >= 2, l_D(w) = 2m+1) whose heap orientation satisfies (i) 0 and 1 lie on opposite sides of branch vertex 2 (0 < 2 < 1 or 1 < 2 < 0) and (ii) the tail fence T = (2 - 3 - ... - 2m) has an anti-palindromic orientation (d_{k+1-i} = 1 - d_i, k = 2m-2 even). Proof of rank symmetry for this base family is purely algebraic and elementary for all m >= 2: (1) Since w is boolean (each generator in K appears once), [1, w]_R ~= J(H_w), the order-ideal lattice of its tree heap poset H_w. (2) Splitting I in J(H_w) on 2 not in I vs 2 in I factors out (1+q): F(J(H_w), q) = (1+q) * f(q), where f(q) = [1, q^2] * M_{d_1}(q) ... M_{d_k}(q) * [1, 1]^T with transfer matrices M_0(q) = [[1,0],[1,q]] (for <) and M_1(q) = [[1,q],[0,q]] (for >). (3) With D = diag(1, q), M_d(q)^T = D M_{1-d}(q) D^{-1}; taking the transpose of the scalar f(q) and using anti-palindromicity (1 - d_{k+1-i} = d_i) rewrites f(q) = u(q)^T P(q) u(q) where u(q) = [1, q]^T and P(q) = M_{d_1}(q) ... M_{d_k}(q). (4) With J = [[0,1],[1,0]], q J M_d(q^{-1}) J = M_{1-d}(q), so q^{k+2} f(q^{-1}) = u(q)^T (M_{1-d_1}(q) ... M_{1-d_k}(q)) u(q) = u(q)^T (M_{d_k}(q) ... M_{d_1}(q)) u(q). (5) The explicit symmetric matrix G(q) = [[1-q, q], [q, q(q-1)]] simultaneously satisfies G M_0 = M_0^T G, G M_1 = M_1^T G, and G u = (1-q+q^2) u, giving (1-q+q^2) u^T (M_{d_1}...M_{d_k}) u = (1-q+q^2) u^T (M_{d_k}...M_{d_1}) u; cancelling (1-q+q^2) != 0 in Z[q] proves q^{k+2} f(q^{-1}) = f(q), hence F(J(H_w), q) = (1+q) f(q) is palindromic. Closing under stabilized parabolic splits then preserves rank symmetry by `isRankSymmetricD_of_isStabilizedParabolicSplitD`.",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.91,
+          "conjecture_id": "CONJ-0003",
+          "literature_note": "Local corpus search returned 0 hits. Strictly advances beyond classical involution and self-dual characterizations by exhibiting an infinite all-odd-n family (2^{(n-1)/2} elements in D_{2m+1} for m >= 2) of genuinely non-self-dual rank-symmetric weak Bruhat intervals, proved via an exact transfer-matrix intertwining identity G M_d = M_d^T G.",
+          "rationale": "Passed Stage 3.5 empirical gate (verdict=sound_sufficient): Train TP=66, FP=0, TN=26, FN=0 (100% residual coverage); Holdout D_5 TP=252, FP=0, TN=382, FN=20 (87.18% residual coverage, strictly improving over CONJ-0001). Verified the algebraic proof: for boolean Coxeter elements of D_{2m+1} with 0,1 on opposite sides of node 2 and anti-palindromic tail orientation, [1,w]_R ~= J(H_w) is non-self-dual, and F(J(H_w), q) = (1+q) f(q) where G=[[1-q,q],[q,q(q-1)]] satisfies G M_0 = M_0^T G, G M_1 = M_1^T G, and G u = (1-q+q^2) u, yielding palindromicity for all m >= 2. Directly extends StabilizedParabolic.lean.",
+          "relevance_score": 0.96,
+          "tier": "Tier A",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-0003",
+          "kind": "sufficient",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_sufficient",
+          "train": {
+            "total": 92,
+            "tp": 66,
+            "fp": 0,
+            "tn": 26,
+            "fn": 0,
+            "residual_covered": 26,
+            "residual_total": 26,
+            "residual_coverage_gain": 1.0,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 654,
+            "tp": 252,
+            "fp": 0,
+            "tn": 382,
+            "fn": 20,
+            "residual_covered": 136,
+            "residual_total": 156,
+            "residual_coverage_gain": 0.8718,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [
+              "(2,-3,4,-5,1)",
+              "(2,3,5,-1,-4)",
+              "(2,-3,-5,1,4)",
+              "(2,3,-5,4,-1)",
+              "(2,4,5,-1,-3)"
+            ],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T19:27:36.057117+00:00"
+    }
+  ],
+  "nogo_bank": [
+    {
+      "entry_id": "NOGO-0002",
+      "statement": "Small-n mirage killed by holdout: P(-1) >= 0",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "(2,-5,4,-1,3)",
+          "(3,4,-2,-5,1)"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T17:54:37.928603+00:00"
+    },
+    {
+      "entry_id": "NOGO-0003",
+      "statement": "Small-n mirage killed by holdout: phi2_quot_neg1 >= -3",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "(-1,-4,3,-2,-5)",
+          "(-1,-5,3,-4,-2)"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T17:54:37.928622+00:00"
+    },
+    {
+      "entry_id": "NOGO-0004",
+      "statement": "Small-n mirage killed by holdout: adj_val_des <= phi2_mult",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "(-1,4,3,2,-5)",
+          "(2,-5,4,-1,3)",
+          "(3,4,2,5,1)"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T17:54:37.928626+00:00"
+    },
+    {
+      "entry_id": "NOGO-0009",
+      "statement": "Small-n mirage killed by holdout: P(-1) >= 0",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 2,
+      "evidence": {
+        "holdout_counterexamples": [
+          "(2,-5,4,-1,3)",
+          "(3,4,-2,-5,1)"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T19:10:44.536367+00:00"
+    },
+    {
+      "entry_id": "NOGO-0010",
+      "statement": "Small-n mirage killed by holdout: phi2_quot_neg1 >= -3",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 2,
+      "evidence": {
+        "holdout_counterexamples": [
+          "(-1,-4,3,-2,-5)",
+          "(-1,-5,3,-4,-2)"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T19:10:44.536390+00:00"
+    },
+    {
+      "entry_id": "NOGO-0011",
+      "statement": "Small-n mirage killed by holdout: adj_val_des <= phi2_mult",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 2,
+      "evidence": {
+        "holdout_counterexamples": [
+          "(-1,4,3,2,-5)",
+          "(2,-5,4,-1,3)",
+          "(3,4,2,5,1)"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T19:10:44.536394+00:00"
+    }
+  ]
+}

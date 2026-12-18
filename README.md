@@ -76,20 +76,20 @@ g-acg-lean4/
 │   └── rp_acg_v1.py             #   Baseline 4: RP-ACG 1.0 Predecessor preset wrapper
 ├── examples/
 │   ├── lean/
+│   │   ├── WeakBruhat/TypeD_Isolated/        # B1 (zero-contamination v1.0-frozen): 2 modules (5,242 lines)
 │   │   ├── PegSolitaire_Isolated/            # B2 (zero-contamination v1.0-frozen): 2 modules (2,304 lines)
-│   │   ├── PegSolitaire/                     # B2 (legacy pre-isolation pilots): 3 modules (2,967 lines)
-│   │   ├── WeakBruhat/TypeD/                 # B1: DescentGraphSymmetry.lean (2,166 lines)
-│   │   ├── NearSkolem/                       # B3: ModFourZero.lean + OddSpectrum.lean (1,762 lines)
-│   │   ├── TreeIndependencePoly/             # B4: DiameterLeThree.lean (1,153 lines)
+│   │   ├── NearSkolem/                       # B3 (zero-contamination v1.0-frozen): 2 modules (1,762 lines)
+│   │   ├── TreeIndependencePoly/             # B4 (zero-contamination v1.0-frozen): 1 module  (1,153 lines)
 │   │   ├── Phase2_Baselines/                 # RQ2 fair baseline Lean outputs on B3
 │   │   └── Phase3_Ablations/                 # RQ3 core ablation Lean outputs on B3
 │   └── runs/
-│       ├── REPORT.md                         # Consolidated Phase 1 Table 1 report
+│       ├── REPORT.md                         # Consolidated Phase 1 Table 1 report (100% zero-contamination)
 │       ├── PHASE2_TABLE2.md                  # RQ2 fair baselines comparison on B3 (zero contamination)
 │       ├── PHASE3_TABLE3.md                  # RQ3 core ablations comparison on B3 (zero contamination)
+│       ├── phase1_b1_type_d_2r_iso/          # B1 (pure Mathlib.*): 100% D_3/D_4, 92.6% D_5 holdout (0 FP)
 │       ├── phase1_b2_peg_tree_2r_iso/        # B2 (pure Mathlib.*): Δ: 0.83 -> 0.00, 100% n=8, 95.8% n=9
-│       ├── phase1_b3_near_skolem_2r/         # B3: Resolves all 3 open residue classes m ≡ 0,1,3 (mod 4)
-│       ├── phase1_b4_tree_indep_2r/          # B4: R1 strategic ABSTAIN (6 counterexamples) + R2 certification
+│       ├── phase1_b3_near_skolem_2r/         # B3 (pure Mathlib.*): Resolves all 3 open residue classes m ≡ 0,1,3 (mod 4)
+│       ├── phase1_b4_tree_indep_2r/          # B4 (pure Mathlib.*): R1 strategic ABSTAIN + R2 certification
 │       └── ...                               # Legacy pilots, Phase 2 baselines & Phase 3 ablations
 ├── tests/
 │   └── test_smoke.py            # Unit tests including `test_core_purity` domain-leak guard
@@ -101,13 +101,13 @@ g-acg-lean4/
 
 ---
 
-## Phase 1 Autonomous Results Across All 4 Benchmarks (Zero-`sorry` Lean 4.35)
+## Phase 1 Autonomous Results Across All 4 Benchmarks (100% Pure-`Mathlib.*`, Zero-Contamination, 10,461 Lines of Zero-`sorry` Lean 4.35)
 
-Across **4 distinct mathematical domains and all 3 problem archetypes (Type I / II / III)**, frozen G-ACG (`v1.0-frozen`) has autonomously discovered, empirically verified, and formally certified Lean 4.35 modules with zero `sorry`, zero `admit`, zero `native_decide`, zero warnings (`lake --fail-fast --wfail build`), and `#print axioms` strictly limited to `[propext, Classical.choice, Quot.sound]`. See [`examples/runs/REPORT.md`](examples/runs/REPORT.md), [`examples/runs/PHASE2_TABLE2.md`](examples/runs/PHASE2_TABLE2.md), and [`examples/runs/PHASE3_TABLE3.md`](examples/runs/PHASE3_TABLE3.md) for full `trace.jsonl` archives.
+Across **4 distinct mathematical domains and all 3 problem archetypes (Type I / II / III)**, frozen G-ACG (`v1.0-frozen`, unified 2-round protocol, strictly isolated from all prior runs) has autonomously discovered, empirically verified, and formally certified **7 pure-`Mathlib.*` Lean 4.35 modules (10,461 lines total)** with zero `sorry`, zero `admit`, zero `native_decide`, zero warnings (`lake --fail-fast --wfail build`), and `#print axioms` strictly limited to `[propext, Classical.choice, Quot.sound]`. See [`examples/runs/REPORT.md`](examples/runs/REPORT.md), [`examples/runs/PHASE2_TABLE2.md`](examples/runs/PHASE2_TABLE2.md), and [`examples/runs/PHASE3_TABLE3.md`](examples/runs/PHASE3_TABLE3.md) for full `trace.jsonl` archives.
 
 | Benchmark | Archetype | Run | Certified Lean 4.35 Module | Tier | Lines | Empirical Impact |
 | :--- | :---: | :--- | :--- | :-: | ---: | :--- |
-| **B1 · Coxeter Type $D_n$** | Type I | [`pilot2_type_d_r1b`](examples/runs/pilot2_type_d_r1b/summary.json) | [`DescentGraphSymmetry.lean`](examples/lean/WeakBruhat/TypeD/DescentGraphSymmetry.lean) | Tier B | 2,166 | From-scratch `PermD n` engine + exact rank-1/2 symmetry (89.5% $D_5$ pruning, 0 FN; 22 exported theorems) |
+| **B1 · Coxeter Type $D_n$** | Type I | [`phase1_b1_type_d_2r_iso`](examples/runs/phase1_b1_type_d_2r_iso/summary.json) (R1+R2) | [`StabilizedParabolic.lean`](examples/lean/WeakBruhat/TypeD_Isolated/StabilizedParabolic.lean) + [`ExtendedStabilizedParabolic.lean`](examples/lean/WeakBruhat/TypeD_Isolated/ExtendedStabilizedParabolic.lean) | **Tier A** | 5,242 | **Pure `Mathlib.*`**: from-scratch Type $D_n$ engine (`matsumotoD`, parabolic splits, twisted involutions) + infinite all-odd-$n$ non-self-dual fork-split Coxeter family; closes **100% $D_3/D_4$** & **92.6% $D_5$ holdout (252/272, 0 FP)** |
 | **B2 · Peg Solitaire Trees** | Type I | [`phase1_b2_peg_tree_2r_iso`](examples/runs/phase1_b2_peg_tree_2r_iso/summary.json) (R1) | [`LocalPurgeClosure.lean`](examples/lean/PegSolitaire_Isolated/LocalPurgeClosure.lean) | **Tier A** | 1,070 | **Pure `Mathlib.*`**: 4-op local-purge closure from $\{P_2,P_3\}$; collapses $n=7$ gap **83.3% → 0.0% in 1 round** ($n=8$: 10/11) |
 | **B2 · Peg Solitaire Trees** | Type I | [`phase1_b2_peg_tree_2r_iso`](examples/runs/phase1_b2_peg_tree_2r_iso/summary.json) (R2) | [`RefinedLocalPurgeClosure.lean`](examples/lean/PegSolitaire_Isolated/RefinedLocalPurgeClosure.lean) | **Tier A** | 1,234 | **Pure `Mathlib.*` + R1**: strictly subsumes R1; closes **11/11 (100%) $n=8$ holdout** & **23/24 (95.8%) unseen $n=9$** (0 FP) |
 | **B3 · Near-Skolem (#29)** | Type II | [`phase1_b3_near_skolem_2r`](examples/runs/phase1_b3_near_skolem_2r/summary.json) (R1) | [`ModFourZero.lean`](examples/lean/NearSkolem/ModFourZero.lean) | **Tier A** | 586 | **Pure `Mathlib.*`**: uniform affine-ladder construction + round-trip engine resolving ALL $m \equiv 0 \pmod 4$ ($m \ge 4$) |

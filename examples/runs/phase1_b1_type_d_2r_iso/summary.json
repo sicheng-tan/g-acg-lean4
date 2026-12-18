@@ -1,0 +1,153 @@
+{
+  "mode": "full_loop",
+  "run_id": "phase1_b1_type_d_2r_iso",
+  "run_dir": "/home/tsc/mathlib4/Frontier/g-acg-lean4/runs/phase1_b1_type_d_2r_iso",
+  "adapter": "weak_bruhat_type_d",
+  "ablation": "full",
+  "rounds": 2,
+  "formalization_results": [
+    {
+      "certified": false,
+      "target_module": "Frontier.Runs.Run_phase1_b1_type_d_2r_iso.StabilizedParabolic",
+      "target_file": "/home/tsc/mathlib4/Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean",
+      "last_exec": {
+        "abstain_reason": "",
+        "blocking_subgoal": "",
+        "exported_theorems": [
+          "WeakBruhat.rootInvSetD_mul",
+          "WeakBruhat.weakLED_iff_subset",
+          "WeakBruhat.card_intervalRankD_inv",
+          "WeakBruhat.isRankSymmetricD_inv_iff",
+          "WeakBruhat.mem_parabolicSubgroupD_iff_suppD_subset",
+          "WeakBruhat.exists_parabolic_decomp",
+          "WeakBruhat.parabolic_decomp_unique",
+          "WeakBruhat.matsumotoD",
+          "WeakBruhat.isRankSymmetricD_of_isDiagramTwistedInvolutionD",
+          "WeakBruhat.card_intervalRankD_of_isStabilizedParabolicSplitD",
+          "WeakBruhat.isRankSymmetricD_of_isStabilizedParabolicSplitD",
+          "WeakBruhat.isRankSymmetricD_of_inStabilizedParabolicFamilyD"
+        ],
+        "file_path": "/home/tsc/mathlib4/Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean",
+        "notes": "Fixed all diagnostics in StabilizedParabolic.lean: (1) replaced simp only with rw [ite_eq_right Bool.false_ne_true, sgnInt_false] in actVec_reflD so decide predicates are not prematurely rewritten to True before rw [hd]; (2) removed no-progress dsimp only lines in dotVec_simpleRootD_of_adjD, dotVec_simpleRootD_of_ne_not_adjD, rootCoeffD_at_one, and toVec_eq_sum_rootCoeffD; (3) rewrote with h2x before unfolding simpleD in simpleD_braid_of_adjD; (4) replaced by decide with Nat.one_ne_zero in simpleRootD_linear_independent; (5) used Nat.cast_nonneg _ in exists_leftDescent_of_mem_rootInvSetD; (6) rewrote hred' with hprod' before omega in exists_isReducedWordD; (7) replaced invalid ▸ cast with rw [hr'eq] at hr'; exact hnd' hr' in mem_suppD_of_mem_isReducedWordD; (8) replaced ← mul_assoc with simp only [mul_assoc] in the braid calc step of matsumotoD.",
+        "status": "implemented",
+        "target_module": "Frontier.Runs.Run_phase1_b1_type_d_2r_iso.StabilizedParabolic"
+      },
+      "last_audit": {
+        "target": "Frontier.Runs.Run_phase1_b1_type_d_2r_iso.StabilizedParabolic",
+        "build_ok": false,
+        "fully_certified": false,
+        "forbidden_hits": [],
+        "axioms_ok": null,
+        "nonstandard_axioms": {},
+        "diagnostics": [
+          {
+            "file_path": "Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean",
+            "line": 1811,
+            "kind": "warning",
+            "message": "[warning] This simp argument is unused:",
+            "stuck_goal": "  mul_neg\nHint: Omit it from the simp argument list.\n  [apply] simp only [sgnInt_false, sgnInt_true, mul_one]\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nSome required targets logged failures:\n- Frontier.Runs.Run_phase1_b1_type_d_2r_iso.StabilizedParabolic",
+            "suggested_split": "prove_or_disprove_subgoal"
+          }
+        ],
+        "raw_output_tail": "⚠ [1253/1253] Building Frontier.Runs.Run_phase1_b1_type_d_2r_iso.StabilizedParabolic (6.4s)\ntrace: .> LEAN_PATH=/home/tsc/mathlib4/.lake/packages/Cli/.lake/build/lib/lean:/home/tsc/mathlib4/.lake/packages/batteries/.lake/build/lib/lean:/home/tsc/mathlib4/.lake/packages/Qq/.lake/build/lib/lean:/home/tsc/mathlib4/.lake/packages/aesop/.lake/build/lib/lean:/home/tsc/mathlib4/.lake/packages/proofwidgets/.lake/build/lib/lean:/home/tsc/mathlib4/.lake/packages/importGraph/.lake/build/lib/lean:/home/tsc/mathlib4/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/tsc/mathlib4/.lake/packages/plausible/.lake/build/lib/lean:/home/tsc/mathlib4/.lake/build/lib/lean /home/tsc/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean /home/tsc/mathlib4/Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean -o /home/tsc/mathlib4/.lake/build/lib/lean/Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.olean -i /home/tsc/mathlib4/.lake/build/lib/lean/Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.ilean -c /home/tsc/mathlib4/.lake/build/ir/Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.c --setup /home/tsc/mathlib4/.lake/build/ir/Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.setup.json --json\nwarning: Frontier/Runs/Run_phase1_b1_type_d_2r_iso/StabilizedParabolic.lean:1811:67: This simp argument is unused:\n  mul_neg\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [sgnInt_false, sgnInt_true, mul_one]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nSome required targets logged failures:\n- Frontier.Runs.Run_phase1_b1_type_d_2r_iso.StabilizedParabolic\n\nerror: build failed\n"
+      }
+    },
+    {
+      "certified": true,
+      "target_module": "Frontier.Runs.Run_phase1_b1_type_d_2r_iso.ExtendedStabilizedParabolic",
+      "target_file": "/home/tsc/mathlib4/Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean",
+      "last_exec": {
+        "abstain_reason": "",
+        "blocking_subgoal": "",
+        "exported_theorems": [
+          "WeakBruhat.isRankSymmetricD_of_isAntiPalForkCoxeterD",
+          "WeakBruhat.isRankSymmetricD_of_extendedStabilizedParabolicFamilyD",
+          "WeakBruhat.inStabilizedParabolicFamilyD_to_extended"
+        ],
+        "file_path": "/home/tsc/mathlib4/Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean",
+        "notes": "Fixed all 14 Lean audit diagnostics in ExtendedStabilizedParabolic.lean: (1) replaced `by simp` with `by simp [v2]` on all four `prefixIdealsIn` membership goals in `prefixDP_base` so `v2` is unfolded; (2) replaced `by omega` proof fields in the return types of `adjD_of_le_two_two` and `adjD_of_le_succ_three` with `Nat.lt_trans`/`Nat.lt_of_succ_lt` so the bound variable `a` does not occur on the RHS during `rcases ... with rfl | rfl` / `subst`; (3) replaced `hxv ▸ hx` with `rw [hxv] at hx; exact hnot_vt1 hx` in both branches of `prefixDP_step`; (4) added `dsimp only;` before `omega` on all six `Fin.mk` projection arithmetic goals in `prefixDP_eq` and `isRankSymmetricD_of_isAntiPalForkCoxeterD`.",
+        "status": "implemented",
+        "target_module": "Frontier.Runs.Run_phase1_b1_type_d_2r_iso.ExtendedStabilizedParabolic"
+      },
+      "last_audit": {
+        "target": "Frontier.Runs.Run_phase1_b1_type_d_2r_iso.ExtendedStabilizedParabolic",
+        "build_ok": true,
+        "fully_certified": true,
+        "forbidden_hits": [],
+        "axioms_ok": true,
+        "nonstandard_axioms": {},
+        "diagnostics": [],
+        "raw_output_tail": "module` instead.\ninfo: Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean:1570:6: Try this:\n  [apply] ring_nf\n  \n  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.\n    \n  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.\ninfo: Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean:1729:6: Try this:\n  [apply] ring_nf\n  \n  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.\n    \n  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.\ninfo: Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean:1731:6: Try this:\n  [apply] ring_nf\n  \n  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.\n    \n  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.\ninfo: Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean:1856:6: Try this:\n  [apply] ring_nf\n  \n  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.\n    \n  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.\ninfo: Frontier/Runs/Run_phase1_b1_type_d_2r_iso/ExtendedStabilizedParabolic.lean:1858:6: Try this:\n  [apply] ring_nf\n  \n  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.\n    \n  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.\nBuild completed successfully (1412 jobs).\n\n"
+      }
+    }
+  ],
+  "model_router": {
+    "use_tiered_routing": true,
+    "total_weighted_cost": 64.0,
+    "all_inherit_equivalent_cost": 76.0,
+    "cost_savings_ratio": 0.1579,
+    "calls": {
+      "router_scout": {
+        "inherit": 2
+      },
+      "guide_filter": {
+        "flash": 2
+      },
+      "inducer_refiner": {
+        "inherit": 2
+      },
+      "formalizer_concept": {
+        "inherit": 8
+      },
+      "adversary_obstruction": {
+        "inherit": 3
+      },
+      "formalizer_syntax_fix": {
+        "flash": 2
+      }
+    }
+  },
+  "metrics": {
+    "domain_name": "weak_bruhat_type_d",
+    "problem_type": "type_I_characterization",
+    "rounds_completed": 2,
+    "gap_trajectory": [
+      0.407407,
+      0.407407
+    ],
+    "stagnant": false,
+    "mirage_rejection_precision": 0.4286,
+    "orthogonal_metrics": {
+      "holdout_cegar_kill_rate": 0.75,
+      "verifier_guide_reject_rate": 0.0,
+      "lean_first_pass_rate": 0.0,
+      "lean_audit_pass_rate": 0.125
+    },
+    "weighted_model_cost": 64.0,
+    "active_verified_filter_count": 1,
+    "verified_by_tier": {
+      "Tier A": 1
+    },
+    "counters": {
+      "cegar_candidates_mined": 8,
+      "cegar_killed_by_holdout": 6,
+      "llm_conjectures_proposed": 6,
+      "llm_killed_by_verifier": 0,
+      "llm_killed_by_guide": 0,
+      "llm_refuted_by_hunter": 0,
+      "candidates_evaluated": 14,
+      "conjectures_proposed": 6,
+      "conjectures_killed_by_holdout": 6,
+      "conjectures_killed_by_guide": 0,
+      "conjectures_refuted_by_hunter": 0,
+      "counterexamples_found": 0,
+      "lean_attempts_total": 8,
+      "lean_first_pass_successes": 0,
+      "lean_audits_passed": 1,
+      "lean_audits_failed": 7,
+      "abstentions": 0
+    },
+    "verified_count": 1,
+    "nogo_count": 6
+  }
+}
