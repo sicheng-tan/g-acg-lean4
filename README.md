@@ -76,17 +76,21 @@ g-acg-lean4/
 │   └── rp_acg_v1.py             #   Baseline 4: RP-ACG 1.0 Predecessor preset wrapper
 ├── examples/
 │   ├── lean/
-│   │   ├── PegSolitaire/                     # B2: 3 certified modules (2,967 lines)
+│   │   ├── PegSolitaire_Isolated/            # B2 (zero-contamination v1.0-frozen): 2 modules (2,304 lines)
+│   │   ├── PegSolitaire/                     # B2 (legacy pre-isolation pilots): 3 modules (2,967 lines)
 │   │   ├── WeakBruhat/TypeD/                 # B1: DescentGraphSymmetry.lean (2,166 lines)
 │   │   ├── NearSkolem/                       # B3: ModFourZero.lean + OddSpectrum.lean (1,762 lines)
-│   │   └── TreeIndependencePoly/             # B4: DiameterLeThree.lean (1,153 lines)
+│   │   ├── TreeIndependencePoly/             # B4: DiameterLeThree.lean (1,153 lines)
+│   │   ├── Phase2_Baselines/                 # RQ2 fair baseline Lean outputs on B3
+│   │   └── Phase3_Ablations/                 # RQ3 core ablation Lean outputs on B3
 │   └── runs/
-│       ├── REPORT.md                         # Consolidated Phase 1 report across all archived runs
-│       ├── pilot1_peg_tree_2r/               # B2: 2-round closed-loop trace (Δ: 0.83 -> 0.33 -> 0.00)
-│       ├── pilot2_type_d_r1b/                # B1: Coxeter Type D_n certified run trace
+│       ├── REPORT.md                         # Consolidated Phase 1 Table 1 report
+│       ├── PHASE2_TABLE2.md                  # RQ2 fair baselines comparison on B3 (zero contamination)
+│       ├── PHASE3_TABLE3.md                  # RQ3 core ablations comparison on B3 (zero contamination)
+│       ├── phase1_b2_peg_tree_2r_iso/        # B2 (pure Mathlib.*): Δ: 0.83 -> 0.00, 100% n=8, 95.8% n=9
 │       ├── phase1_b3_near_skolem_2r/         # B3: Resolves all 3 open residue classes m ≡ 0,1,3 (mod 4)
 │       ├── phase1_b4_tree_indep_2r/          # B4: R1 strategic ABSTAIN (6 counterexamples) + R2 certification
-│       └── ...                               # Earlier pilot traces & deterministic CLI baselines
+│       └── ...                               # Legacy pilots, Phase 2 baselines & Phase 3 ablations
 ├── tests/
 │   └── test_smoke.py            # Unit tests including `test_core_purity` domain-leak guard
 └── docs/
@@ -97,19 +101,18 @@ g-acg-lean4/
 
 ---
 
-## Phase 1 Autonomous Results Across All 4 Benchmarks (7 Modules, 8,048 Lines of Zero-`sorry` Lean 4.35)
+## Phase 1 Autonomous Results Across All 4 Benchmarks (Zero-`sorry` Lean 4.35)
 
-Across **4 distinct mathematical domains and all 3 problem archetypes (Type I / II / III)**, frozen G-ACG (`v1.0-frozen`) has autonomously discovered, empirically verified, and formally certified **7 Lean 4.35 modules (8,048 lines total)** with zero `sorry`, zero `admit`, zero `native_decide`, zero warnings (`lake --fail-fast --wfail build`), and `#print axioms` strictly limited to `[propext, Classical.choice, Quot.sound]`. See [`examples/runs/REPORT.md`](examples/runs/REPORT.md) for full `trace.jsonl` archives.
+Across **4 distinct mathematical domains and all 3 problem archetypes (Type I / II / III)**, frozen G-ACG (`v1.0-frozen`) has autonomously discovered, empirically verified, and formally certified Lean 4.35 modules with zero `sorry`, zero `admit`, zero `native_decide`, zero warnings (`lake --fail-fast --wfail build`), and `#print axioms` strictly limited to `[propext, Classical.choice, Quot.sound]`. See [`examples/runs/REPORT.md`](examples/runs/REPORT.md), [`examples/runs/PHASE2_TABLE2.md`](examples/runs/PHASE2_TABLE2.md), and [`examples/runs/PHASE3_TABLE3.md`](examples/runs/PHASE3_TABLE3.md) for full `trace.jsonl` archives.
 
 | Benchmark | Archetype | Run | Certified Lean 4.35 Module | Tier | Lines | Empirical Impact |
 | :--- | :---: | :--- | :--- | :-: | ---: | :--- |
 | **B1 · Coxeter Type $D_n$** | Type I | [`pilot2_type_d_r1b`](examples/runs/pilot2_type_d_r1b/summary.json) | [`DescentGraphSymmetry.lean`](examples/lean/WeakBruhat/TypeD/DescentGraphSymmetry.lean) | Tier B | 2,166 | From-scratch `PermD n` engine + exact rank-1/2 symmetry (89.5% $D_5$ pruning, 0 FN; 22 exported theorems) |
-| **B2 · Peg Solitaire Trees** | Type I | [`live_pathA_peg_tree_001`](examples/runs/live_pathA_peg_tree_001/summary.json) | [`BipartiteLeafBound.lean`](examples/lean/PegSolitaire/BipartiteLeafBound.lean) | Tier B | 412 | Universal bipartite obstruction $\|L_B\| + \mathbf{1}[h\in A] + \mathbf{1}[f\in A] \le \|A\|$ |
-| **B2 · Peg Solitaire Trees** | Type I | [`pilot1_peg_tree_2r`](examples/runs/pilot1_peg_tree_2r/summary.json) (R1) | [`SpiderCharacterization.lean`](examples/lean/PegSolitaire/SpiderCharacterization.lean) | **Tier A** | 2,055 | Exact iff characterization of $S(2^a, 1^b)$ & $S(3, 2^a, 1^b)$; hot-loading dropped $\Delta_1 = 0.833 \to \Delta_2 = 0.333$ |
-| **B2 · Peg Solitaire Trees** | Type I | [`pilot1_peg_tree_2r`](examples/runs/pilot1_peg_tree_2r/summary.json) (R2) | [`DoublyPointedExtension.lean`](examples/lean/PegSolitaire/DoublyPointedExtension.lean) | **Tier A** | 500 | Builds atop R1 module; doubly-pointed calculus drove $\Delta_2 = 0.333 \to \Delta_3 = 0.000$ (**100% holdout $n=8$ coverage**) |
-| **B3 · Near-Skolem (#29)** | Type II | [`phase1_b3_near_skolem_2r`](examples/runs/phase1_b3_near_skolem_2r/summary.json) (R1) | [`ModFourZero.lean`](examples/lean/NearSkolem/ModFourZero.lean) | **Tier A** | 586 | Uniform affine-ladder construction + round-trip engine resolving ALL $m \equiv 0 \pmod 4$ ($m \ge 4$) |
-| **B3 · Near-Skolem (#29)** | Type II | [`phase1_b3_near_skolem_2r`](examples/runs/phase1_b3_near_skolem_2r/summary.json) (R2) | [`OddSpectrum.lean`](examples/lean/NearSkolem/OddSpectrum.lean) | **Tier A** | 1,176 | Reuses R1 engine to resolve ALL odd $m \ge 5$ ($m \equiv 1, 3 \pmod 4$), completing all 3 open residue classes |
-| **B4 · Tree Indep. Poly** | Type III | [`phase1_b4_tree_indep_2r`](examples/runs/phase1_b4_tree_indep_2r/summary.json) (R2) | [`DiameterLeThree.lean`](examples/lean/TreeIndependencePoly/DiameterLeThree.lean) | Tier D | 1,153 | R1 strategic `ABSTAIN` (6 explicit counterexamples to naive invariants) $\to$ R2 certifies `diam ≤ 3` log-concavity (honestly graded `Tier D`) |
+| **B2 · Peg Solitaire Trees** | Type I | [`phase1_b2_peg_tree_2r_iso`](examples/runs/phase1_b2_peg_tree_2r_iso/summary.json) (R1) | [`LocalPurgeClosure.lean`](examples/lean/PegSolitaire_Isolated/LocalPurgeClosure.lean) | **Tier A** | 1,070 | **Pure `Mathlib.*`**: 4-op local-purge closure from $\{P_2,P_3\}$; collapses $n=7$ gap **83.3% → 0.0% in 1 round** ($n=8$: 10/11) |
+| **B2 · Peg Solitaire Trees** | Type I | [`phase1_b2_peg_tree_2r_iso`](examples/runs/phase1_b2_peg_tree_2r_iso/summary.json) (R2) | [`RefinedLocalPurgeClosure.lean`](examples/lean/PegSolitaire_Isolated/RefinedLocalPurgeClosure.lean) | **Tier A** | 1,234 | **Pure `Mathlib.*` + R1**: strictly subsumes R1; closes **11/11 (100%) $n=8$ holdout** & **23/24 (95.8%) unseen $n=9$** (0 FP) |
+| **B3 · Near-Skolem (#29)** | Type II | [`phase1_b3_near_skolem_2r`](examples/runs/phase1_b3_near_skolem_2r/summary.json) (R1) | [`ModFourZero.lean`](examples/lean/NearSkolem/ModFourZero.lean) | **Tier A** | 586 | **Pure `Mathlib.*`**: uniform affine-ladder construction + round-trip engine resolving ALL $m \equiv 0 \pmod 4$ ($m \ge 4$) |
+| **B3 · Near-Skolem (#29)** | Type II | [`phase1_b3_near_skolem_2r`](examples/runs/phase1_b3_near_skolem_2r/summary.json) (R2) | [`OddSpectrum.lean`](examples/lean/NearSkolem/OddSpectrum.lean) | **Tier A** | 1,176 | **Pure `Mathlib.*` + R1**: resolves ALL odd $m \ge 5$ ($m \equiv 1, 3 \pmod 4$), completing all 3 open residue classes |
+| **B4 · Tree Indep. Poly** | Type III | [`phase1_b4_tree_indep_2r`](examples/runs/phase1_b4_tree_indep_2r/summary.json) (R2) | [`DiameterLeThree.lean`](examples/lean/TreeIndependencePoly/DiameterLeThree.lean) | Tier D | 1,153 | **Pure `Mathlib.*`**: R1 strategic `ABSTAIN` (6 counterexamples) $\to$ R2 certifies `diam ≤ 3` log-concavity (honestly graded `Tier D`) |
 
 ---
 

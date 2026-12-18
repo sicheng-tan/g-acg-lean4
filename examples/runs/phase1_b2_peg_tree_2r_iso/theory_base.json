@@ -1,0 +1,1348 @@
+{
+  "domain_name": "peg_solitaire_tree",
+  "problem_type": "type_I_characterization",
+  "round_index": 2,
+  "next_id": 25,
+  "kill_fast_rules": {
+    "kill_fast_test": "Reject any candidate immediately before Lean formalization unless it satisfies all applicable fast checks: (1) Pure graph-theoretic formulation only (no polynomials, and no banned scalar feature-threshold mirages like leaves/diameter/deg2_count/n_minus_leaves bounds already refuted in NOGO-0004..0017); (2) For sufficient candidates: 0 false positives on all canonical trees for n <= 8 AND on all n=9 unsolvable trees (explicitly rejecting MarginHunter witnesses NOGO-0006/0007/0008/0018/0019/0020, especially distance_2_solvable_bound-passing spiders/caterpillars), AND strictly covers the 1 remaining n=8 residual (lifting n=8 coverage from 10/11 to 11/11) or new solvable trees at n=9 outside VER-0012 union {beeler_hoilman_path, double_star_balanced}; (3) For necessary candidates: 0 false negatives on all solvable trees for n <= 9 AND strictly refutes at least one unsolvable n <= 9 witness that passes distance_2_solvable_bound (e.g., NOGO-0007, NOGO-0018, NOGO-0019, NOGO-0020).",
+    "upgrade_trigger": "Upgrade the active evaluation horizon from n <= 7 (train) / n=8 (holdout) to n <= 8 (train) / n=9..10 (holdout) and escalate toward a bidirectional Type I iff characterization once: (1) a Lean-verified Tier A extension of VER-0012 closes the sole remaining n=8 residual (achieving 11/11 = 100% coverage at n=8 with 0 false positives at n=9) and reaches >= 95% coverage on solvable n=9 trees; AND (2) at least one Lean-verified Tier A necessary obstruction theorem strictly stronger than distance_2_solvable_bound is added to the Living Theory Base, separating the n=9 unsolvable spider/caterpillar refutation witnesses and narrowing the necessary-vs-sufficient gap.",
+    "downgrade_trigger": "Downgrade from a full unlabeled-tree iff characterization to exact subclass characterizations (spiders, caterpillars, or bounded-branch-point trees) and modular Tier A one-sided lemmas if any of the following occur: (1) closing the n=8 residual and n=9 solvable residuals requires >= 3 ad-hoc grafting rules that still leave coverage < 80% on n=9 or fail to generalize to n=10; (2) candidate global necessary conditions fail to exclude the n=9 distance_2_solvable_bound-passing witnesses or suffer repeated false negatives at n=9,10; or (3) Lean 4 formalization of a global necessity/sufficiency theorem fails >= 2 consecutive audit cycles due to heavy SimpleGraph structural-induction overhead."
+  },
+  "counters": {
+    "cegar_candidates_mined": 34,
+    "cegar_killed_by_holdout": 8,
+    "llm_conjectures_proposed": 6,
+    "llm_killed_by_verifier": 0,
+    "llm_killed_by_guide": 0,
+    "llm_refuted_by_hunter": 0,
+    "candidates_evaluated": 40,
+    "conjectures_proposed": 6,
+    "conjectures_killed_by_holdout": 8,
+    "conjectures_killed_by_guide": 0,
+    "conjectures_refuted_by_hunter": 0,
+    "counterexamples_found": 77,
+    "lean_attempts_total": 6,
+    "lean_first_pass_successes": 0,
+    "lean_audits_passed": 2,
+    "lean_audits_failed": 4,
+    "abstentions": 0
+  },
+  "weighted_model_cost": 48.0,
+  "active_verified_filters": [
+    {
+      "entry_id": "VER-0012",
+      "kind": "sufficient",
+      "name": "Frontier.Runs.Run_phase1_b2_peg_tree_2r_iso.LocalPurgeClosure",
+      "python_predicate": "def check(ev):\n    f = ev.get('features') or {}\n    m = ev.get('metadata') or {}\n    n_feat = f.get('n', ev.get('scale', 0))\n\n    def parse_ahu(s):\n        idx = s.find('(')\n        if idx == -1:\n            return None\n        s = s[idx:]\n        adj = []\n        stack = []\n        for ch in s:\n            if ch == '(':\n                u = len(adj)\n                adj.append([])\n                if stack:\n                    p = stack[-1]\n                    adj[p].append(u)\n                    adj[u].append(p)\n                stack.append(u)\n            elif ch == ')':\n                if not stack:\n                    return None\n                stack.pop()\n        if stack or not adj:\n            return None\n        return adj\n\n    def extract_adj():\n        if isinstance(m, dict):\n            for k in ('adj', 'adjacency', 'adj_list'):\n                a = m.get(k)\n                if isinstance(a, (list, tuple)) and len(a) >= 2:\n                    return [list(x) for x in a]\n                if isinstance(a, dict) and len(a) >= 2:\n                    keys = sorted(a.keys())\n                    mp = {v: i for i, v in enumerate(keys)}\n                    return [[mp[nb] for nb in a[v] if nb in mp] for v in keys]\n            edges = m.get('edges') or m.get('edge_list')\n            if isinstance(edges, (list, tuple)) and len(edges) >= 1:\n                verts = sorted({u for e in edges for u in e})\n                mp = {v: i for i, v in enumerate(verts)}\n                adj = [[] for _ in verts]\n                for u, v in edges:\n                    iu, iv = mp[u], mp[v]\n                    if iv not in adj[iu]:\n                        adj[iu].append(iv)\n                    if iu not in adj[iv]:\n                        adj[iv].append(iu)\n                return adj\n            for k in ('parent', 'parents'):\n                par = m.get(k)\n                if isinstance(par, (list, tuple)) and len(par) >= 2:\n                    adj = [[] for _ in par]\n                    for i, p in enumerate(par):\n                        if p is not None and 0 <= p < len(par) and p != i:\n                            adj[i].append(p)\n                            adj[p].append(i)\n                    return adj\n            for v in m.values():\n                if isinstance(v, str) and '(' in v and ')' in v:\n                    adj = parse_ahu(v)\n                    if adj is not None and (not n_feat or len(adj) == n_feat):\n                        return adj\n        return None\n\n    adj = extract_adj()\n    if adj is None:\n        n = n_feat\n        if f.get('is_path'):\n            return bool(n == 2 or n == 3 or (n >= 4 and n % 2 == 0))\n        if f.get('is_double_star'):\n            return bool(2 * f.get('max_leaf_cluster', n) <= n - 1)\n        if f.get('branch_points') == 1:\n            sc = f.get('support_count', 0)\n            diam = f.get('diameter', 0)\n            lvs = f.get('leaves', 0)\n            d2 = f.get('deg2_count', 0)\n            if sc == 2:\n                return bool((diam % 2 == 1 and lvs == 3) or (diam == 5 and lvs == 4))\n            if sc >= 3 and diam == 4:\n                k2 = d2\n                k1 = lvs - k2\n                return bool(k2 >= 2 and k1 >= 0 and (k1 >= 1 or k2 % 2 == 1) and k1 <= 2 * ((k2 + 1) // 2))\n            if sc >= 3 and diam == 5:\n                k2 = d2 - 2\n                k1 = lvs - 1 - k2\n                return bool(k2 >= 1 and k1 >= 0 and k1 <= 2 * ((k2 + 1) // 2))\n        return False\n\n    n = len(adj)\n    if n < 2:\n        return False\n    full_mask = (1 << n) - 1\n    memo = {}\n\n    def proven_pairs(mask):\n        if mask in memo:\n            return memo[mask]\n        cnt = mask.bit_count()\n        verts = [u for u in range(n) if (mask >> u) & 1]\n        if cnt == 2:\n            u, v = verts[0], verts[1]\n            res = {(u, v), (v, u)} if v in adj[u] else set()\n            memo[mask] = res\n            return res\n        if cnt == 3:\n            degs = {u: sum(1 for v in adj[u] if (mask >> v) & 1) for u in verts}\n            ends = [u for u in verts if degs[u] == 1]\n            res = {(ends[0], ends[0]), (ends[1], ends[1])} if len(ends) == 2 else set()\n            memo[mask] = res\n            return res\n        if cnt < 4:\n            memo[mask] = set()\n            return set()\n\n        nbrs = {u: [v for v in adj[u] if (mask >> v) & 1] for u in verts}\n        res = set()\n        leaves = [u for u in verts if len(nbrs[u]) == 1]\n        pendant_p2s = []\n        p2_by_u = {}\n        for y in leaves:\n            x = nbrs[y][0]\n            if len(nbrs[x]) == 2:\n                u = nbrs[x][0] if nbrs[x][1] == y else nbrs[x][1]\n                pendant_p2s.append((u, x, y))\n                p2_by_u.setdefault(u, []).append((x, y))\n\n        for u, x, y in pendant_p2s:\n            sub = mask ^ (1 << x) ^ (1 << y)\n            sub_pairs = proven_pairs(sub)\n            if sub_pairs:\n                u_nbrs = set(nbrs[u]) - {x}\n                for h, t in sub_pairs:\n                    if h in u_nbrs:\n                        res.add((x, t))\n                        res.add((t, x))\n\n        leaves_by_sup = {}\n        for x in leaves:\n            leaves_by_sup.setdefault(nbrs[x][0], []).append(x)\n        seen_edges = set()\n        for h in leaves_by_sup:\n            x = leaves_by_sup[h][0]\n            for u in nbrs[h]:\n                if u in leaves_by_sup:\n                    ek = (h, u) if h < u else (u, h)\n                    if ek in seen_edges:\n                        continue\n                    seen_edges.add(ek)\n                    y = leaves_by_sup[u][0]\n                    sub = mask ^ (1 << x) ^ (1 << y)\n                    for ph, pt in proven_pairs(sub):\n                        if ph == h or ph == u:\n                            res.add((ph, pt))\n                            res.add((pt, ph))\n\n        if cnt >= 6:\n            for h, p2list in p2_by_u.items():\n                if len(p2list) >= 2:\n                    (x1, y1), (x2, y2) = p2list[0], p2list[1]\n                    sub = mask ^ (1 << x1) ^ (1 << y1) ^ (1 << x2) ^ (1 << y2)\n                    for ph, pt in proven_pairs(sub):\n                        if ph == h:\n                            res.add((h, pt))\n                            res.add((pt, h))\n\n        if cnt >= 5:\n            for w, p2list in p2_by_u.items():\n                a, b = p2list[0]\n                for h in nbrs[w]:\n                    if h == a:\n                        continue\n                    for u in nbrs[h]:\n                        if u != w and u in leaves_by_sup:\n                            xc = [x for x in leaves_by_sup[u] if x != a and x != b and x != h and x != w]\n                            if not xc:\n                                continue\n                            sub = mask ^ (1 << xc[0]) ^ (1 << a) ^ (1 << b)\n                            for ph, pt in proven_pairs(sub):\n                                if ph == h:\n                                    res.add((h, pt))\n                                    res.add((pt, h))\n\n        memo[mask] = res\n        return res\n\n    return bool(len(proven_pairs(full_mask)) > 0)",
+      "round_registered": 1
+    },
+    {
+      "entry_id": "VER-0024",
+      "kind": "sufficient",
+      "name": "Frontier.Runs.Run_phase1_b2_peg_tree_2r_iso.RefinedLocalPurgeClosure",
+      "python_predicate": "def check(ev):\n    n = ev['scale']\n    edges = ev['metadata']['edges']\n    if n <= 1:\n        return False\n    if n == 2:\n        return len(edges) == 1\n    if n == 3:\n        return len(edges) == 2\n    adj = [0] * n\n    for u, v in edges:\n        adj[u] |= (1 << v)\n        adj[v] |= (1 << u)\n\n    memo = {}\n\n    def nbrs_of(mask, u):\n        m = adj[u] & mask\n        out = []\n        while m:\n            lsb = m & -m\n            out.append(lsb.bit_length() - 1)\n            m ^= lsb\n        return out\n\n    def deg_of(mask, u):\n        return (adj[u] & mask).bit_count()\n\n    def derivable(mask, h, t):\n        if h > t:\n            h, t = t, h\n        key = (mask, h, t)\n        if key in memo:\n            return memo[key]\n        k = mask.bit_count()\n        if k == 2:\n            res = (h != t) and bool(adj[h] & (1 << t))\n            memo[key] = res\n            return res\n        if k == 3:\n            res = (h == t) and (deg_of(mask, h) == 1)\n            memo[key] = res\n            return res\n        memo[key] = False\n        endpoints = ((h, t), (t, h)) if h != t else ((h, t),)\n        for cur_h, cur_t in endpoints:\n            nh = nbrs_of(mask, cur_h)\n            for v in nh:\n                for x in nbrs_of(mask, v):\n                    if x != cur_h and x != cur_t and deg_of(mask, x) == 1:\n                        if derivable(mask ^ (1 << x), v, cur_t):\n                            memo[key] = True\n                            return True\n            if cur_h != cur_t and len(nh) == 2:\n                a, b = nh[0], nh[1]\n                for y, u in ((a, b), (b, a)):\n                    if y != cur_t and deg_of(mask, y) == 1:\n                        nmask = mask ^ (1 << cur_h) ^ (1 << y)\n                        for hp in nbrs_of(nmask, u):\n                            if derivable(nmask, hp, cur_t):\n                                memo[key] = True\n                                return True\n            for hp in nh:\n                for w in nbrs_of(mask, hp):\n                    if w == cur_h:\n                        continue\n                    for x in nbrs_of(mask, w):\n                        if x == hp or x == cur_h or x == cur_t:\n                            continue\n                        if deg_of(mask, x) == 2:\n                            nx = nbrs_of(mask, x)\n                            y = nx[0] if nx[1] == w else nx[1]\n                            if y != cur_h and y != cur_t and deg_of(mask, y) == 1:\n                                if derivable(mask ^ (1 << x) ^ (1 << y), hp, cur_t):\n                                    memo[key] = True\n                                    return True\n            p2_branches = []\n            for x in nh:\n                if x != cur_t and deg_of(mask, x) == 2:\n                    nx = nbrs_of(mask, x)\n                    y = nx[0] if nx[1] == cur_h else nx[1]\n                    if y != cur_t and deg_of(mask, y) == 1:\n                        p2_branches.append((x, y))\n            m_b = len(p2_branches)\n            if m_b >= 2 and len(nh) >= 3:\n                for i in range(m_b):\n                    for j in range(i + 1, m_b):\n                        x1, y1 = p2_branches[i]\n                        x2, y2 = p2_branches[j]\n                        nmask = mask ^ (1 << x1) ^ (1 << y1) ^ (1 << x2) ^ (1 << y2)\n                        if derivable(nmask, cur_h, cur_t):\n                            memo[key] = True\n                            return True\n            if m_b >= 3 and len(nh) >= 4:\n                for i in range(m_b):\n                    for j in range(i + 1, m_b):\n                        for l in range(j + 1, m_b):\n                            x1, y1 = p2_branches[i]\n                            x2, y2 = p2_branches[j]\n                            x3, y3 = p2_branches[l]\n                            nmask = mask ^ (1 << x1) ^ (1 << y1) ^ (1 << x2) ^ (1 << y2) ^ (1 << x3) ^ (1 << y3)\n                            if derivable(nmask, cur_h, cur_t):\n                                memo[key] = True\n                                return True\n        return False\n\n    full = (1 << n) - 1\n    for h in range(n):\n        for t in range(h, n):\n            if derivable(full, h, t):\n                return True\n    return False",
+      "round_registered": 2
+    }
+  ],
+  "gap_history": [
+    {
+      "round": 1,
+      "normalized_gap": 0.833333,
+      "details": {
+        "largest_train_scale": 7,
+        "holdout_scale": 8,
+        "train_residual_count": 5,
+        "holdout_residual_count": 9,
+        "active_sufficient_filters": 0
+      },
+      "timestamp": "2026-12-18T14:28:21.116690+00:00"
+    },
+    {
+      "round": 2,
+      "normalized_gap": 0.0,
+      "details": {
+        "largest_train_scale": 7,
+        "holdout_scale": 8,
+        "train_residual_count": 0,
+        "holdout_residual_count": 1,
+        "active_sufficient_filters": 1
+      },
+      "timestamp": "2026-12-18T15:12:28.928520+00:00"
+    }
+  ],
+  "failure_feedback_queue": [
+    {
+      "round": 1,
+      "timestamp": "2026-12-18T15:09:46.256280+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 1,
+      "target_module": "Frontier.Runs.Run_phase1_b2_peg_tree_2r_iso.LocalPurgeClosure",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b2_peg_tree_2r_iso/LocalPurgeClosure.lean",
+          "line": 226,
+          "kind": "warning",
+          "message": "[warning] This simp argument is unused:",
+          "stuck_goal": "  RelEmbedding.coe_toEmbedding\nHint: Omit it from the simp argument list.\n  [apply] simp only [Finset.mem_erase, Finset.mem_univ, and_true, Finset.mem_map, RelIso.coe_toRelEmbedding]\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b2_peg_tree_2r_iso/LocalPurgeClosure.lean",
+          "line": 226,
+          "kind": "warning",
+          "message": "[warning] This simp argument is unused:",
+          "stuck_goal": "  RelIso.coe_toRelEmbedding\nHint: Omit it from the simp argument list.\n  [apply] simp only [Finset.mem_erase, Finset.mem_univ, and_true, Finset.mem_map, RelEmbedding.coe_toEmbedding]\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b2_peg_tree_2r_iso/LocalPurgeClosure.lean",
+          "line": 838,
+          "kind": "warning",
+          "message": "[warning] This simp argument is unused:",
+          "stuck_goal": "  inlEmb_apply\nHint: Omit it from the simp argument list.\n  [apply] simp [attachLeafAndP2, edge_adj]\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b2_peg_tree_2r_iso/LocalPurgeClosure.lean",
+          "line": 838,
+          "kind": "warning",
+          "message": "[warning] This simp argument is unused:",
+          "stuck_goal": "  edge_adj\nHint: Omit it from the simp argument list.\n  [apply] simp [attachLeafAndP2, inlEmb_apply]\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b2_peg_tree_2r_iso/LocalPurgeClosure.lean",
+          "line": 845,
+          "kind": "other",
+          "message": "[error] Unknown constant `SimpleGraph.connected_iff_exists_forall_reachable.mpr`",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "timestamp": "2026-12-18T15:57:13.461239+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 1,
+      "target_module": "Frontier.Runs.Run_phase1_b2_peg_tree_2r_iso.RefinedLocalPurgeClosure",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b2_peg_tree_2r_iso/RefinedLocalPurgeClosure.lean",
+          "line": 120,
+          "kind": "warning",
+          "message": "[warning] Local variable 'unit' resembles constructor 'PUnit.unit' - write '.unit' (with a dot) or 'PUnit.unit' to use the constructor.",
+          "stuck_goal": "Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b2_peg_tree_2r_iso/RefinedLocalPurgeClosure.lean",
+          "line": 260,
+          "kind": "other",
+          "message": "[error] `simp` made no progress",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b2_peg_tree_2r_iso/RefinedLocalPurgeClosure.lean",
+          "line": 261,
+          "kind": "other",
+          "message": "[error] `simp` made no progress",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b2_peg_tree_2r_iso/RefinedLocalPurgeClosure.lean",
+          "line": 263,
+          "kind": "other",
+          "message": "[error] `simp` made no progress",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b2_peg_tree_2r_iso/RefinedLocalPurgeClosure.lean",
+          "line": 263,
+          "kind": "other",
+          "message": "[error] `simp` made no progress",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "timestamp": "2026-12-18T16:01:59.022497+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 2,
+      "target_module": "Frontier.Runs.Run_phase1_b2_peg_tree_2r_iso.RefinedLocalPurgeClosure",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b2_peg_tree_2r_iso/RefinedLocalPurgeClosure.lean",
+          "line": 112,
+          "kind": "unsolved_goals",
+          "message": "[error] unsolved goals",
+          "stuck_goal": "case inr\nV : Type u_1\ninst✝¹ : Fintype V\ninst✝ : DecidableEq V\nG : SimpleGraph V\nh t u : V\nhs : SolvesFromTo G h t\nhadj : G.Adj h u\nhne : h ≠ u\nj₁ : Jump (attachLeaf G h) :=\n  { src := Sum.inr (), mid := Sum.inl h, dst := Sum.inl u, adj₁ := ⋯, adj₂ := hadj, ne_ends := ⋯ }\nval✝ : Unit",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b2_peg_tree_2r_iso/RefinedLocalPurgeClosure.lean",
+          "line": 111,
+          "kind": "unsolved_goals",
+          "message": "[error] unsolved goals",
+          "stuck_goal": "case refine_2\nV : Type u_1\ninst✝¹ : Fintype V\ninst✝ : DecidableEq V\nG : SimpleGraph V\nh t u : V\nhs : SolvesFromTo G h t\nhadj : G.Adj h u\nhne : h ≠ u\nj₁ : Jump (attachLeaf G h) :=\n  { src := Sum.inr (), mid := Sum.inl h, dst := Sum.inl u, adj₁ := ⋯, adj₂ := hadj, ne_ends := ⋯ }\nhEq : j₁.apply (Finset.univ.erase (Sum.inl u)) = Finset.map (attachLeafEmb G h).toEmbedding (Finset.univ.erase h)",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b2_peg_tree_2r_iso/RefinedLocalPurgeClosure.lean",
+          "line": 120,
+          "kind": "other",
+          "message": "[error] unexpected token '⟨'; expected command",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b2_peg_tree_2r_iso/RefinedLocalPurgeClosure.lean",
+          "line": 284,
+          "kind": "other",
+          "message": "[error] Insufficient number of fields for `⟨...⟩` constructor: Constructor `Iff.intro` has 2 explicit field, but only 1 was provided",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b2_peg_tree_2r_iso/RefinedLocalPurgeClosure.lean",
+          "line": 284,
+          "kind": "other",
+          "message": "[error] Missing eliminator: An eliminator must be provided when multiple induction targets are specified and no default eliminator has been registered",
+          "stuck_goal": "Hint: Write `using <eliminator-name>` to specify an eliminator, or register a default eliminator with the attribute `[cases_eliminator]`",
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "timestamp": "2026-12-18T16:06:12.820025+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 3,
+      "target_module": "Frontier.Runs.Run_phase1_b2_peg_tree_2r_iso.RefinedLocalPurgeClosure",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b2_peg_tree_2r_iso/RefinedLocalPurgeClosure.lean",
+          "line": 307,
+          "kind": "type_mismatch",
+          "message": "[error] Application type mismatch: The argument",
+          "stuck_goal": "  hEq\nhas type\n  (attachKP2 G h (k + 1)).Adj (Sum.inr (i'.castSucc, false)) (Sum.inr (i✝.castSucc, true))\nbut is expected to have type\n  i' = i✝\nin the application\n  congrArg Fin.val hEq",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b2_peg_tree_2r_iso/RefinedLocalPurgeClosure.lean",
+          "line": 309,
+          "kind": "type_mismatch",
+          "message": "[error] Application type mismatch: The argument",
+          "stuck_goal": "  hEq\nhas type\n  (attachKP2 G h (k + 1)).Adj (Sum.inr (i'.castSucc, true)) (Sum.inr (i✝.castSucc, false))\nbut is expected to have type\n  i' = i✝\nin the application\n  congrArg Fin.val hEq",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b2_peg_tree_2r_iso/RefinedLocalPurgeClosure.lean",
+          "line": 363,
+          "kind": "type_mismatch",
+          "message": "[error] Application type mismatch: The argument",
+          "stuck_goal": "  hEq\nhas type\n  (attachKP2 G h (k₁ + k₂)).Adj (Sum.inr (Fin.castAdd k₂ i₁, false)) (Sum.inr (Fin.castAdd k₂ x✝, true))\nbut is expected to have type\n  i₁ = x✝\nin the application\n  congrArg Fin.val hEq",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase1_b2_peg_tree_2r_iso/RefinedLocalPurgeClosure.lean",
+          "line": 365,
+          "kind": "type_mismatch",
+          "message": "[error] Application type mismatch: The argument",
+          "stuck_goal": "  hEq\nhas type\n  (attachKP2 G h (k₁ + k₂)).Adj (Sum.inr (Fin.castAdd k₂ i₁, true)) (Sum.inr (Fin.castAdd k₂ x✝, false))\nbut is expected to have type\n  i₁ = x✝\nin the application\n  congrArg Fin.val hEq\nSome required targets logged failures:\n- Frontier.Runs.Run_phase1_b2_peg_tree_2r_iso.RefinedLocalPurgeClosure",
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    }
+  ],
+  "verified": [
+    {
+      "entry_id": "VER-0012",
+      "statement": "Every tree T in the inductive closure G of {P2, P3} under Reversibility ((h,t) <-> (t,h)) and four local-purge grafting operations — (Op1) attaching a pendant P2 to a neighbor of a solvable hole h, (Op2) attaching a balanced leaf pair across an edge (h,u) incident to h, (Op3) attaching two disjoint pendant P2s to a solvable hole h (for |V(T)| >= 2), and (Op4) attaching a leaf to u and a pendant P2 to w for two distinct neighbors u != w of h — is peg-solitaire solvable.",
+      "status": "verified",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 1,
+      "evidence": {
+        "conjecture_id": "CONJ-0001",
+        "attempts": 2,
+        "lean_audit": {
+          "target": "Frontier.Runs.Run_phase1_b2_peg_tree_2r_iso.LocalPurgeClosure",
+          "build_ok": true,
+          "fully_certified": true,
+          "forbidden_hits": [],
+          "axioms_ok": true,
+          "nonstandard_axioms": {},
+          "diagnostics": [],
+          "raw_output_tail": "✔ [1228/1228] Built Frontier.Runs.Run_phase1_b2_peg_tree_2r_iso.LocalPurgeClosure (6.8s)\nBuild completed successfully (1228 jobs).\n\n"
+        },
+        "notes": "Removed unused simp arguments (`RelEmbedding.coe_toEmbedding`, `RelIso.coe_toRelEmbedding` in `SolvesFromTo.iso`, and `inlEmb_apply`, `edge_adj` in the `none, none` branch of `attachLeafAndP2_eq_sup`), and replaced the failing `connected_iff_exists_forall_reachable.mpr` calls in `attachP2_isTree`, `attachLeafPair_isTree`, `attachTwoP2_isTree`, and `attachLeafAndP2_isTree` with direct `Connected` structure construction from a single-root reachability helper `hreach`."
+      },
+      "lean_module": "Frontier.Runs.Run_phase1_b2_peg_tree_2r_iso.LocalPurgeClosure",
+      "lean_theorems": [
+        "LocalPurgeClosure.localPurgeDerivable_solvesFromTo",
+        "LocalPurgeClosure.localPurgeDerivable_isSolvable",
+        "LocalPurgeClosure.localPurgeDerivable_isTree",
+        "LocalPurgeClosure.localPurgeDerivable_exists_adj"
+      ],
+      "created_at": "2026-12-18T15:12:28.830984+00:00"
+    },
+    {
+      "entry_id": "VER-0024",
+      "statement": "Every tree T in the refined inductive closure G* of {P2, P3} under Reversibility ((h,t) <-> (t,h)), graph isomorphism, and four elementary local-purge grafting operations — (Op-LS, 1 jump) attaching a single leaf x to h and shifting the hole to a neighbor u of h, (Op-P2, 2 jumps) attaching a pendant P2 (u-x-y) to a neighbor u of h and shifting the hole to x, (Op-SwapP2, 2 jumps) attaching a pendant P2 (w-x-y) to a neighbor w of h and shifting the hole to a distinct neighbor u != w of h, and (Op-KP2, 2k jumps for k in {2, 3}, generating all k >= 2) attaching k disjoint pendant P2s to h (when deg(h) >= 1) preserving h — is peg-solitaire solvable.",
+      "status": "verified",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 2,
+      "evidence": {
+        "conjecture_id": "CONJ-0001",
+        "attempts": 4,
+        "lean_audit": {
+          "target": "Frontier.Runs.Run_phase1_b2_peg_tree_2r_iso.RefinedLocalPurgeClosure",
+          "build_ok": true,
+          "fully_certified": true,
+          "forbidden_hits": [],
+          "axioms_ok": true,
+          "nonstandard_axioms": {},
+          "diagnostics": [],
+          "raw_output_tail": "✔ [1231/1231] Built Frontier.Runs.Run_phase1_b2_peg_tree_2r_iso.RefinedLocalPurgeClosure (4.6s)\nBuild completed successfully (1231 jobs).\n\n"
+        },
+        "notes": "Fixed all four `congrArg Fin.val hEq` elaboration type mismatches in `attachKP2_succ_iso` and `attachKP2_add_iso` by binding the second `Fin` index (`j'` / `j₁`), annotating `have hval : (Fin.castSucc i').val = (Fin.castSucc j').val := congrArg Fin.val hEq` (resp. `Fin.castAdd k₂`), rewriting via `Fin.val_castSucc` (resp. `Fin.val_castAdd`), and finishing with `Fin.ext hval`."
+      },
+      "lean_module": "Frontier.Runs.Run_phase1_b2_peg_tree_2r_iso.RefinedLocalPurgeClosure",
+      "lean_theorems": [
+        "RefinedLocalPurgeClosure.attachLeaf_isTree",
+        "RefinedLocalPurgeClosure.attachKP2_isTree",
+        "RefinedLocalPurgeClosure.refinedLocalPurgeDerivable_exists_adj",
+        "RefinedLocalPurgeClosure.refinedLocalPurgeDerivable_isTree",
+        "RefinedLocalPurgeClosure.refinedLocalPurgeDerivable_solvesFromTo",
+        "RefinedLocalPurgeClosure.refinedLocalPurgeDerivable_isSolvable",
+        "RefinedLocalPurgeClosure.opKP2_step_two",
+        "RefinedLocalPurgeClosure.localPurgeDerivable_to_refined",
+        "RefinedLocalPurgeClosure.t8DoubleFork_derivable",
+        "RefinedLocalPurgeClosure.t8DoubleFork_isTree_and_solvable",
+        "RefinedLocalPurgeClosure.spider2222_derivable",
+        "RefinedLocalPurgeClosure.spider2222_isTree_and_solvable"
+      ],
+      "created_at": "2026-12-18T16:09:37.126777+00:00"
+    }
+  ],
+  "observed": [
+    {
+      "entry_id": "OBS-0001",
+      "statement": "Scale reconnaissance on [4, 5, 6, 7] (holdout 8): largest train n=7 has 6/11 positives, residual=5 (coverage=16.7%).",
+      "status": "observed",
+      "kind": "threshold",
+      "tier": "Unclassified",
+      "round_created": 1,
+      "evidence": {
+        "scale_summaries": {
+          "4": {
+            "scale": 4,
+            "canonical_count": 2,
+            "target_positive_count": 1,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {
+              "beeler_hoilman_path": 1
+            },
+            "secondary_counts": {
+              "solvable": 1,
+              "freely_solvable": 0,
+              "distance_2_solvable_bound": 2
+            }
+          },
+          "5": {
+            "scale": 5,
+            "canonical_count": 3,
+            "target_positive_count": 1,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {
+              "double_star_balanced": 1
+            },
+            "secondary_counts": {
+              "solvable": 1,
+              "freely_solvable": 0,
+              "distance_2_solvable_bound": 2
+            }
+          },
+          "6": {
+            "scale": 6,
+            "canonical_count": 6,
+            "target_positive_count": 3,
+            "residual_count": 1,
+            "coverage_rate": 0.6667,
+            "covered_breakdown": {
+              "beeler_hoilman_path": 1,
+              "double_star_balanced": 1
+            },
+            "secondary_counts": {
+              "solvable": 3,
+              "freely_solvable": 2,
+              "distance_2_solvable_bound": 5
+            }
+          },
+          "7": {
+            "scale": 7,
+            "canonical_count": 11,
+            "target_positive_count": 6,
+            "residual_count": 5,
+            "coverage_rate": 0.1667,
+            "covered_breakdown": {
+              "double_star_balanced": 1
+            },
+            "secondary_counts": {
+              "solvable": 6,
+              "freely_solvable": 0,
+              "distance_2_solvable_bound": 7
+            }
+          },
+          "8": {
+            "scale": 8,
+            "canonical_count": 23,
+            "target_positive_count": 11,
+            "residual_count": 9,
+            "coverage_rate": 0.1818,
+            "covered_breakdown": {
+              "beeler_hoilman_path": 1,
+              "double_star_balanced": 1
+            },
+            "secondary_counts": {
+              "solvable": 11,
+              "freely_solvable": 4,
+              "distance_2_solvable_bound": 19
+            }
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T14:28:21.116723+00:00"
+    },
+    {
+      "entry_id": "OBS-0013",
+      "statement": "Scale reconnaissance on [4, 5, 6, 7] (holdout 8): largest train n=7 has 6/11 positives, residual=0 (coverage=100.0%).",
+      "status": "observed",
+      "kind": "threshold",
+      "tier": "Unclassified",
+      "round_created": 2,
+      "evidence": {
+        "scale_summaries": {
+          "4": {
+            "scale": 4,
+            "canonical_count": 2,
+            "target_positive_count": 1,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {
+              "beeler_hoilman_path": 1
+            },
+            "secondary_counts": {
+              "solvable": 1,
+              "freely_solvable": 0,
+              "distance_2_solvable_bound": 2
+            }
+          },
+          "5": {
+            "scale": 5,
+            "canonical_count": 3,
+            "target_positive_count": 1,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {
+              "double_star_balanced": 1
+            },
+            "secondary_counts": {
+              "solvable": 1,
+              "freely_solvable": 0,
+              "distance_2_solvable_bound": 2
+            }
+          },
+          "6": {
+            "scale": 6,
+            "canonical_count": 6,
+            "target_positive_count": 3,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {
+              "beeler_hoilman_path": 1,
+              "double_star_balanced": 1,
+              "verified:VER-0012": 1
+            },
+            "secondary_counts": {
+              "solvable": 3,
+              "freely_solvable": 2,
+              "distance_2_solvable_bound": 5
+            }
+          },
+          "7": {
+            "scale": 7,
+            "canonical_count": 11,
+            "target_positive_count": 6,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {
+              "verified:VER-0012": 5,
+              "double_star_balanced": 1
+            },
+            "secondary_counts": {
+              "solvable": 6,
+              "freely_solvable": 0,
+              "distance_2_solvable_bound": 7
+            }
+          },
+          "8": {
+            "scale": 8,
+            "canonical_count": 23,
+            "target_positive_count": 11,
+            "residual_count": 1,
+            "coverage_rate": 0.9091,
+            "covered_breakdown": {
+              "beeler_hoilman_path": 1,
+              "verified:VER-0012": 8,
+              "double_star_balanced": 1
+            },
+            "secondary_counts": {
+              "solvable": 11,
+              "freely_solvable": 4,
+              "distance_2_solvable_bound": 19
+            }
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T15:12:28.928545+00:00"
+    }
+  ],
+  "hypothesized": [
+    {
+      "entry_id": "HYP-0009",
+      "statement": "Every tree T in the inductive closure G of {P2, P3} under Reversibility ((h,t) <-> (t,h)) and four local-purge grafting operations — (Op1) attaching a pendant P2 to a neighbor of a solvable hole h, (Op2) attaching a balanced leaf pair across an edge (h,u) incident to h, (Op3) attaching two disjoint pendant P2s to a solvable hole h (for |V(T)| >= 2), and (Op4) attaching a leaf to u and a pendant P2 to w for two distinct neighbors u != w of h — is peg-solitaire solvable.",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 1,
+      "evidence": {
+        "formal_sketch": "Pure finitary induction on finite trees (no polynomials). Base cases: P2=(0-1) is solvable for (h,t) in {(0,1),(1,0)} in 0 jumps; P3=(0-1-2) is solvable for (0,0) and (2,2) in 1 jump. Reversibility lemma: reversing a jump sequence and complementing peg/hole states swaps (h,t) <-> (t,h). Four local-purge lemmas preserve solvability of (T,h,t): (Op1, 2 jumps) for u in N(h), attach P2 (u-x-y), start hole x, play (h,u,x),(y,x,u) to reach T\\{h} -> (T',x,t); (Op2, 2 jumps) for u in N(h), attach leaves x to h and y to u, start hole h, play (y,u,h),(x,h,u) -> (T',h,t); (Op3, 4 jumps) for w in N(h), attach two disjoint P2s (h-a1-a2) and (h-b1-b2) to h, start hole h, play (a2,a1,h),(w,h,a1),(b2,b1,h),(a1,h,w) -> (T',h,t); (Op4, 3 jumps) for distinct u,w in N(h), attach leaf x to u and P2 (w-a-b) to w, start hole h, play (x,u,h),(w,h,u),(b,a,w) -> (T',h,t). Each lemma is a 2-to-4-step concrete rewrite directly formalizable in Lean 4 on SimpleGraph/Finset.",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.88,
+          "conjecture_id": "CONJ-0001",
+          "literature_note": "No local corpus hits ([]). Builds on Beeler & Hoilman (2011) for graph peg solitaire, base paths P2/P3, and the reversibility lemma ((h,t) <-> (t,h)), and generalizes the local 'purge' / package techniques used in Beeler & Walvoort (2015, diameter-4 trees) and Beeler, Green & Harper (2017, caterpillars) into an explicit four-operator inductive closure tracking (h,t) endpoint pairs over arbitrary trees.",
+          "rationale": "Passes Stage 3.5 empirical gate as sound_sufficient with 0 FP on both train (n=4..7, 22 trees: TP=11, TN=11, FN=0, 6/6 residual covered) and holdout (n=8, 23 trees: TP=10, TN=12, FN=1 at T8:(((()()))(()())), 8/9 residual covered). All four local-purge grafting operations (Op1: 2 jumps; Op2: 2 jumps; Op3: 4 jumps with |V(T')|>=2; Op4: 3 jumps) and reversibility are mathematically sound and match the python_predicate DP over bitmasks; the features-only fallback is also sound (even/P2/P3 paths, Beeler-Hoilman double stars, and CONJ-0002 spiders). Non-trivial, polynomial-free, and directly formalizable. Note that n=9..11 claims in expected_gap_impact lie outside the Stage 3.5 n=4..8 harness.",
+          "relevance_score": 0.95,
+          "tier": "Tier A",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-0001",
+          "kind": "sufficient",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_sufficient",
+          "train": {
+            "total": 22,
+            "tp": 11,
+            "fp": 0,
+            "tn": 11,
+            "fn": 0,
+            "residual_covered": 6,
+            "residual_total": 6,
+            "residual_coverage_gain": 1.0,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 23,
+            "tp": 10,
+            "fp": 0,
+            "tn": 12,
+            "fn": 1,
+            "residual_covered": 8,
+            "residual_total": 9,
+            "residual_coverage_gain": 0.8889,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [
+              "T8:(((()()))(()()))"
+            ],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T14:50:45.487528+00:00"
+    },
+    {
+      "entry_id": "HYP-0010",
+      "statement": "Let T be a spider (branch_points = 1). Then T is peg-solitaire solvable if it belongs to any of three infinite families: (1) an even-handle balanced broom S(2m, 1, 1) (m >= 1) or the sporadic broom S(4, 1, 1, 1); (2) a diameter-4 non-broom spider S(2^{k2}, 1^{k1}) (k2 >= 2, k2 + k1 >= 3) satisfying k1 <= 2*ceil(k2/2); or (3) a diameter-5 non-broom spider S(3, 2^{k2}, 1^{k1}) (k2 >= 1) satisfying k1 <= 2*ceil(k2/2). Moreover, conditions (2) and (3) are sharp (necessary and sufficient within diameter-4 and diameter-5 non-broom spiders).",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 1,
+      "evidence": {
+        "formal_sketch": "Constructive O(n)-jump proofs for each infinite spider subfamily (all uniquely determined by branch_points=1, support_count, diameter, deg2_count, leaves): (1) B(2m,2)=S(2m,1,1): base B(2,2) solved from middle of length-2 leg, inductively extend leg by +2 via Op1 (P2-graft at leaf); B(4,3) solved by explicit 6-jump sequence [(5,0,1),(2,1,0),(6,0,1),(4,3,2),(2,1,0),(7,0,1)]. (2) S(2^{k2},1^{k1}) with k1 <= 2*ceil(k2/2): for k1=0 (k2>=3), hole at center 0, prime first two legs via (u2,u1,0),(v1,0,u1), chain remaining legs by 2-jump relay (w2,w1,0),(active,0,w1), finish on v via (last2,last1,0),(active,0,v1),(v2,v1,0); for k1>=1, start at center 0 (k1 odd) or u1 (k1 even) to reach canonical invariant state (center=0, active=(1,0)) with an even number of leaves <= remaining 2-legs, consume blocks of (two 2-legs + two 1-legs) via the 6-jump cycle [(b2,b1,0),(0,u1,u2),(c2,c1,0),(la,0,u1),(u2,u1,0),(lb,0,u1)], then relay remaining 2-legs one by one. (3) S(3,2^{k2},1^{k1}) with k1 <= 2*ceil(k2/2): for k1=0, start at t2, play (0,t1,t2),(t3,t2,t1), then relay all 2-legs; for k1>=1, prime on the 3-leg t=(t1,t2,t3) into state (center=0, t=(1,0,1)), run the exact same 6-jump cycle on (t1,t2) keeping t3=1 untouched, finish t3 with one remaining 2-leg via [(b2,b1,0),(0,t1,t2),(t3,t2,t1)], and relay leftover 2-legs. Note: the bound k1 <= 2*ceil(k2/2) is also necessary (sharp iff) by CONJ-0003.",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.9,
+          "conjecture_id": "CONJ-0002",
+          "literature_note": "No local corpus hits ([]). Brooms (caterpillars) and diameter-4 spiders S(2^{k2}, 1^{k1}) overlap with Beeler, Green & Harper (2017, 'Peg solitaire on caterpillars') and Beeler & Walvoort (2015, 'Peg solitaire on trees with diameter four'), respectively. The diameter-5 non-broom spider family S(3, 2^{k2}, 1^{k1}) with the sharp ceiling-parity bound k1 <= 2*ceil(k2/2) extends that classification cleanly beyond diameter 4.",
+          "rationale": "Passes Stage 3.5 empirical gate as sound_sufficient with 0 FP on train (TP=6, TN=11, FN=5, 5/6 residual covered) and holdout (TP=4, TN=12, FN=7, 4/9 residual covered). The spider invariant decoding (branch_points=1, support_count, diameter, deg2_count, leaves) uniquely identifies brooms (sc=2), diameter-4 non-broom spiders (sc>=3, diam=4), and diameter-5 non-broom spiders (sc>=3, diam=5), and the constructive O(n)-jump sequences plus sharpness (matched by CONJ-0003) are mathematically sound. Clean, static-feature-only, and captures spiders such as S(2,2,2,2) not in CONJ-0001's closure. Note that n=9..50 simulations in falsification_test lie outside the Stage 3.5 n=4..8 harness.",
+          "relevance_score": 0.85,
+          "tier": "Tier A",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-0002",
+          "kind": "sufficient",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_sufficient",
+          "train": {
+            "total": 22,
+            "tp": 6,
+            "fp": 0,
+            "tn": 11,
+            "fn": 5,
+            "residual_covered": 5,
+            "residual_total": 6,
+            "residual_coverage_gain": 0.8333,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [
+              "T4:((())())",
+              "T6:(((()))(()))",
+              "T6:((()())()())",
+              "T7:((()()())()())",
+              "T7:((()())(())())"
+            ],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 23,
+            "tp": 4,
+            "fp": 0,
+            "tn": 12,
+            "fn": 7,
+            "residual_covered": 4,
+            "residual_total": 9,
+            "residual_coverage_gain": 0.4444,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [
+              "T8:((((())))((())))",
+              "T8:(((()())())(()))",
+              "T8:(((()()))(()()))",
+              "T8:(((())())((())))",
+              "T8:(((())())(())())"
+            ],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T14:50:45.487557+00:00"
+    },
+    {
+      "entry_id": "HYP-0011",
+      "statement": "If a tree T of order n >= 4 with unique bipartition V(T) = A U B is peg-solitaire solvable, then there exists a vertex pair (h, t) in V(T) x V(T) simultaneously satisfying: (1) |L(A)| + 1_{h in B} + 1_{t in B} + 1_{h in L1(A)} + 1_{t in L1(A)} <= |B|, (2) |L(B)| + 1_{h in A} + 1_{t in A} + 1_{h in L1(B)} + 1_{t in L1(B)} <= |A|, and (3) c(h) + c(t) = sum_{v in V(T)} c(v) (mod 2) for every Z2 jump-parity coloring c: V(T) -> Z2 satisfying c(x) + c(y) + c(z) = 0 (mod 2) on all 3-vertex paths x-y-z; where L(X) is the set of leaves in X and L1(X) is the subset of isolated leaves whose unique neighbor has leaf-degree 1.",
+      "status": "hypothesized",
+      "kind": "necessary",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "formal_sketch": "Pure elementary integer potential + Z2 parity proof on finite trees of order n >= 4 (no polynomials). Let V(T) = A U B be the unique bipartition, L(A) = {v in A : deg(v)=1}, and L1(A) = {v in L(A) : unique neighbor u in B has only 1 leaf neighbor}. Define Phi_A(P) = |P cap L(A)| - |P cap B|. For any legal jump (x,y,z): if y in A then deg(y) >= 2 so y not in L(A) and x,z in B, hence Delta(Phi_A) = 0; if y in B then x,z in A, so Delta(Phi_A) = 1 + 1_{z in L(A)} - 1_{x in L(A)} >= 0. Moreover, if z in L(A) then Delta(Phi_A) >= 1, and if z in L1(A) then x cannot be a leaf (as y has no other leaf neighbor), so Delta(Phi_A) = 2. In any solution from P_0 = V\\{h} to P_{n-2} = {t} with n >= 4, Jump 1 (landing in h) and Jump n-2 (landing in t) are distinct jumps (1 != n-2). Summing Delta(Phi_A) >= (1_{h in L(A)} + 1_{h in L1(A)}) + (1_{t in L(A)} + 1_{t in L1(A)}) over all jumps and substituting Phi_A(P_{n-2}) - Phi_A(P_0) cancels 1_{h in L(A)} and 1_{t in L(A)} identically, yielding |L(A)| + 1_{h in B} + 1_{t in B} + 1_{h in L1(A)} + 1_{t in L1(A)} <= |B| (and symmetrically for B). Simultaneously, every coloring c: V(T) -> Z2 satisfying c(x)+c(y)+c(z) = 0 (mod 2) on every 2-path x-y-z leaves sum_{v in P} c(v) (mod 2) invariant across all jumps, forcing c(h) + c(t) = sum_{v in V(T)} c(v) (mod 2). On a tree, branch points deg(y) >= 3 force c(y)=0 and equal neighbor colors, so the space C(T) has dimension <= 2 and is computed in O(n) by BFS from one edge. Hence a common pair (h,t) must satisfy all three conditions simultaneously.",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.9,
+          "conjecture_id": "CONJ-0003",
+          "literature_note": "No local corpus hits ([]). Pagoda weight functions and Z2 jump-parity colorings are classical obstruction methods in peg solitaire (Beasley; Beeler & Hoilman 2011). Coupling the bipartite leaf potential Phi_A(P) = |P cap L(A)| - |P cap B| with isolated-leaf penalties L1(A), L1(B) and the O(n) branch-point Z2 syndrome space over a shared existential endpoint pair (h,t) gives a sharp structural No-Go obstruction strictly refining distance_2_solvable_bound.",
+          "rationale": "Passes Stage 3.5 empirical gate as sound_necessary with 0 FN on both train (TP=11, TN=10, FP=1 at T7:(((()))((()))), negative pruning rate 90.91%) and holdout (TP=11, TN=10, FP=2 at T8:(((()()))((()))) and T8:(((()()))(())()), negative pruning rate 83.33%). The potential proof is exact for n>=4 (since Jump 1 and Jump n-2 are distinct, isolated leaves force Delta(Phi_A)=2, and 1_{h in L(A)} + 1_{t in L(A)} cancels cleanly), the Z2 BFS correctly enforces c(y)=0 and equal neighbor colors at branch points deg(y)>=3, and the features-only fallback conditions (including 2*max_leaf_cluster <= n-1 and spider bounds) follow rigorously from the bipartite inequalities and Z2 parity.",
+          "relevance_score": 0.92,
+          "tier": "Tier B",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-0003",
+          "kind": "necessary",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_necessary",
+          "train": {
+            "total": 22,
+            "tp": 11,
+            "fp": 1,
+            "tn": 10,
+            "fn": 0,
+            "residual_covered": 6,
+            "residual_total": 6,
+            "residual_coverage_gain": 1.0,
+            "negative_pruning_rate": 0.9091,
+            "false_positives": [
+              "T7:(((()))((())))"
+            ],
+            "false_negatives": [],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 23,
+            "tp": 11,
+            "fp": 2,
+            "tn": 10,
+            "fn": 0,
+            "residual_covered": 9,
+            "residual_total": 9,
+            "residual_coverage_gain": 1.0,
+            "negative_pruning_rate": 0.8333,
+            "false_positives": [
+              "T8:(((()()))((())))",
+              "T8:(((()()))(())())"
+            ],
+            "false_negatives": [],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T14:50:45.487566+00:00"
+    },
+    {
+      "entry_id": "HYP-0021",
+      "statement": "Every tree T in the refined inductive closure G* of {P2, P3} under Reversibility ((h,t) <-> (t,h)), graph isomorphism, and four elementary local-purge grafting operations — (Op-LS, 1 jump) attaching a single leaf x to h and shifting the hole to a neighbor u of h, (Op-P2, 2 jumps) attaching a pendant P2 (u-x-y) to a neighbor u of h and shifting the hole to x, (Op-SwapP2, 2 jumps) attaching a pendant P2 (w-x-y) to a neighbor w of h and shifting the hole to a distinct neighbor u != w of h, and (Op-KP2, 2k jumps for k in {2, 3}, generating all k >= 2) attaching k disjoint pendant P2s to h (when deg(h) >= 1) preserving h — is peg-solitaire solvable.",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 2,
+      "evidence": {
+        "formal_sketch": "Extend LocalPurgeClosure.lean on SimpleGraph V with three compact local-purge lemmas (subsuming op2 and op4): (1) attachLeafShift (1 jump: x -> h -> u): given SolvesFromTo G h t and G.Adj h u, attaching leaf x to h yields SolvesFromTo (attachLeaf G h) (inl u) (inl t); (2) attachP2Swap (2 jumps: w -> h -> u, y -> x -> w): given SolvesFromTo G h t and distinct neighbors u != w of h, attaching pendant P2 (w-x-y) to w yields SolvesFromTo (attachP2 G w) (inl u) (inl t); (3) attachThreeP2 (6 jumps cycling via any neighbor w of h: b1->a1->h, w->h->a1, b2->a2->h, a1->h->a2, b3->a3->h, a2->h->w): given SolvesFromTo G h t and G.Adj h w, attaching three disjoint pendant P2s to h yields SolvesFromTo (attachThreeP2 G h) (inl h) (inl t). Note k>=2 pendant P2s are generated by k=2 (existing op3) and k=3. Prove IsTree preservation via sup_edge_of_not_reachable and soundness by induction on RefinedLocalPurgeDerivable.",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.9,
+          "conjecture_id": "CONJ-0001",
+          "literature_note": "Extends Beeler-Hoilman (2011) tree peg solitaire and subsequent diameter-4 / caterpillar purge reductions (Beeler-Walvoort 2015; Beeler-Green-Harper 2017) from ad hoc bounded-diameter tree families to a general, diameter-unbounded inductive closure G* over {P2, P3}. Strictly refines and simplifies VER-0012 by replacing Op2 and Op4 with the 1-jump leaf-shift (Op-LS) and 2-jump P2-swap (Op-SwapP2) and adding k=3 (6-jump cycle) in Op-KP2 to generate all k >= 2 pendant P2 attachments. Local corpus hits: [] (none).",
+          "rationale": "Stage 3.5 verification passes cleanly (passed_empirical_gate=true, verdict=sound_sufficient): FP=0 and FN=0 on both train (11/11 TP, 11/11 TN) and holdout (11/11 TP, 12/12 TN), closing the sole remaining holdout residual (1/1, T8:(((()()))(()()))) and lifting n=8 sufficient coverage to 100%. Each operation (Op-LS, Op-P2, Op-SwapP2, Op-KP2 for k in {2,3}) is verified sound by local purge sequences preserving tree structure and SolvesFromTo, and the Python predicate accurately implements backward peeling. Note that the Inducer's n=9..11 coverage figures are not independently audited in Stage 3.5.",
+          "relevance_score": 0.96,
+          "tier": "Tier A",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-0001",
+          "kind": "sufficient",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_sufficient",
+          "train": {
+            "total": 22,
+            "tp": 11,
+            "fp": 0,
+            "tn": 11,
+            "fn": 0,
+            "residual_covered": 0,
+            "residual_total": 0,
+            "residual_coverage_gain": 0.0,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 23,
+            "tp": 11,
+            "fp": 0,
+            "tn": 12,
+            "fn": 0,
+            "residual_covered": 1,
+            "residual_total": 1,
+            "residual_coverage_gain": 1.0,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T15:34:31.429235+00:00"
+    },
+    {
+      "entry_id": "HYP-0022",
+      "statement": "Every peg-solitaire solvable tree T = (V, E) of order n >= 4 satisfies the Endpoint-Slack Super-Additive Weight Bound: for every vertex weight w : V -> Z and integer C such that w(x) + w(y) <= min(w(z), C) on every 2-edge path x - y - z in T (equivalently |w(x) - w(z)| <= -w(y) and w(x) + w(y) <= C for every edge xy with deg(y) >= 2), the total weight satisfies sum_{v in V} w(v) <= 2C. In particular (for w in {-1, 0, 1}, C = 0), T admits no vertex tripartition V = P + Z + N with |P| > |N| where P consists of leaves adjacent to N, every internal vertex in Z has either all neighbors in N or all neighbors in Z, and every vertex in N adjacent to P has no neighbor in N.",
+      "status": "hypothesized",
+      "kind": "necessary",
+      "tier": "Tier B",
+      "round_created": 2,
+      "evidence": {
+        "formal_sketch": "Directly extends LocalPurgeClosure.lean's Jump/ValidSeq/SolvesFromTo engine (~40 lines of pure Finset arithmetic): (1) prove ValidSeq.card_eq showing each legal jump decreases Finset.card by 1, hence a valid solution on n>=4 vertices has jump-list length n-2 >= 2 and decomposes as js = j1 :: mid ++ [j_last]; (2) observe j1.Legal (univ.erase h) forces j1.dst = h, and j_last.apply s_prev = {t} forces j_last.dst = t; (3) for any super-additive w : V -> Int (w x + w y <= w z on all 2-edge paths x-y-z), each jump changes Phi_w(s) = sum_{v in s} w v by w dst - w src - w mid >= 0; (4) peeling j1 (giving Phi_w(s1) = sum w - w h + w h - w x1 - w y1 = sum w - (w x1 + w y1)) and j_last (giving Phi_w(s_prev) = w t - (w t - w xk - w yk) = w xk + w yk) and applying monotonicity across mid yields sum_{v} w v <= (w x1 + w y1) + (w xk + w yk) <= C_h + C_t <= 2*C. Specializing w : V -> {-1, 0, 1} with C = 0 yields the pure graph tripartition obstruction |P| <= |N|.",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.86,
+          "conjecture_id": "CONJ-0002",
+          "literature_note": "Generalizes Conway/Beasley pagoda functions (super-additive vertex weightings w(x)+w(y) <= w(z) on 2-edge paths) by peeling the first and last jumps to tighten the classical global upper bound sum w <= w(h)+w(t) down to sum w <= M_w(h)+M_w(t) <= 2C (even when w(h)=w(t)=+1), and yields a weight-free vertex-tripartition No-Go corollary (V = P + Z + N, |P| <= |N|). Local corpus hits: [] (none).",
+          "rationale": "Stage 3.5 verification passes (passed_empirical_gate=true, verdict=sound_necessary): FN=0 on both train (11/11 TP) and holdout (11/11 TP), pruning 9/11 (81.82%) train negatives and 8/12 (66.67%) holdout negatives. Mathematically sound for all n >= 4 (jump count n-2 >= 2 guarantees distinct initial and final jumps). The Python predicate searches a bounded subset w in {-2,-1,0,1} and C in {-1,0,1} via O(n) tree DP, which is a sound relaxation of the universal statement (minor prose informality in the parenthetical quantifier over z in 'for every edge xy with deg(y) >= 2'). Categorized as Tier B (structural general obstruction) and retained alongside CONJ-0003 for its O(n) standalone DP and pure tripartition corollary.",
+          "relevance_score": 0.84,
+          "tier": "Tier B",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-0002",
+          "kind": "necessary",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_necessary",
+          "train": {
+            "total": 22,
+            "tp": 11,
+            "fp": 2,
+            "tn": 9,
+            "fn": 0,
+            "residual_covered": 0,
+            "residual_total": 0,
+            "residual_coverage_gain": 0.0,
+            "negative_pruning_rate": 0.8182,
+            "false_positives": [
+              "T5:((())(()))",
+              "T7:(((()))((())))"
+            ],
+            "false_negatives": [],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 23,
+            "tp": 11,
+            "fp": 4,
+            "tn": 8,
+            "fn": 0,
+            "residual_covered": 1,
+            "residual_total": 1,
+            "residual_coverage_gain": 1.0,
+            "negative_pruning_rate": 0.6667,
+            "false_positives": [
+              "T8:(((()()))((())))",
+              "T8:(((()()))(())())",
+              "T8:(((()))((()))())",
+              "T8:((())(())()()())"
+            ],
+            "false_negatives": [],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T15:34:31.429261+00:00"
+    },
+    {
+      "entry_id": "HYP-0023",
+      "statement": "Every peg-solitaire solvable tree T = (V, E) of order n >= 4 admits a jointly compatible endpoint pair (h, t) in V x V satisfying simultaneously: (1) for every F2 2-path jump-cocycle c : V -> Z/2Z (with c(x) + c(y) + c(z) = 0 on every 2-edge path x - y - z), c(h) + c(t) = sum_{v in V} c(v) (mod 2); and (2) for every super-additive integer vertex weighting w : V -> Z (with w(x) + w(y) <= w(z) on every 2-edge path x - y - z), sum_{v in V} w(v) <= M_w(h) + M_w(t), where M_w(v) = max_{x-y-v} (w(x) + w(y)).",
+      "status": "hypothesized",
+      "kind": "necessary",
+      "tier": "Tier A",
+      "round_created": 2,
+      "evidence": {
+        "formal_sketch": "Prove two independent SolvesFromTo G h t lemmas and combine them under the existential (h, t) of IsSolvable G: (1) SolvesFromTo.mod2_jump_invariant: for any c : V -> ZMod 2 with c x + c y + c z = 0 on every 2-edge path x-y-z (which forces c y = 0 and uniform neighbor color at branch points deg(y) >= 3, and period-3 recurrence along degree-2 chains), each legal jump leaves sum_{v in s} c v unchanged in ZMod 2, hence sum_{v : V} c v - c h = c t, i.e. sum_{v : V} c v = c h + c t; (2) SolvesFromTo.endpoint_slack_weight_bound (from CONJ-0002): for n >= 4, every super-additive w : V -> Int and endpoint bounds C_h, C_t with w x + w y <= C_h on 2-edge paths ending at h and w x + w y <= C_t on 2-edge paths ending at t satisfy sum_{v : V} w v <= C_h + C_t. Therefore IsSolvable G (with 4 <= card V) implies exists h t : V simultaneously satisfying (1) for all F2 cocycles c and (2) for all super-additive weights w.",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.84,
+          "conjecture_id": "CONJ-0003",
+          "literature_note": "Unifies two classical peg solitaire obstruction mechanisms—F2 2-path jump-cocycles (graph generalization of de Bruijn / Bialostocki Z2 x Z2 parity invariants) and Conway/Beasley super-additive pagoda functions—by coupling them on the same hidden endpoint pair (h, t) with per-endpoint slack M_w(h) + M_w(t). Local corpus hits: [] (none).",
+          "rationale": "Stage 3.5 verification passes (passed_empirical_gate=true, verdict=sound_necessary): FN=0 on both train (11/11 TP) and holdout (11/11 TP), strictly dominating CONJ-0002 with 10/11 (90.91%) train negative pruning (eliminating P5 = T5:((())(()))) and 10/12 (83.33%) holdout negative pruning (eliminating T8:(((()))((()))()) and T8:((())(())()()()) left open by CONJ-0002). Both invariants hold for any valid endpoint witness (h, t) of a solvable tree of order n >= 4; edge case note: M_w(v) is over an empty set when v is the center of a star K_{1,n-1}, consistently excluding star centers as valid endpoints. The Python predicate soundly combines F2 Gaussian elimination with bounded-weight per-pair tree DP.",
+          "relevance_score": 0.95,
+          "tier": "Tier A",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-0003",
+          "kind": "necessary",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_necessary",
+          "train": {
+            "total": 22,
+            "tp": 11,
+            "fp": 1,
+            "tn": 10,
+            "fn": 0,
+            "residual_covered": 0,
+            "residual_total": 0,
+            "residual_coverage_gain": 0.0,
+            "negative_pruning_rate": 0.9091,
+            "false_positives": [
+              "T7:(((()))((())))"
+            ],
+            "false_negatives": [],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 23,
+            "tp": 11,
+            "fp": 2,
+            "tn": 10,
+            "fn": 0,
+            "residual_covered": 1,
+            "residual_total": 1,
+            "residual_coverage_gain": 1.0,
+            "negative_pruning_rate": 0.8333,
+            "false_positives": [
+              "T8:(((()()))((())))",
+              "T8:(((()()))(())())"
+            ],
+            "false_negatives": [],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T15:34:31.429267+00:00"
+    }
+  ],
+  "nogo_bank": [
+    {
+      "entry_id": "NOGO-0002",
+      "statement": "Small-n mirage killed by holdout: leaves <= 5",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "T8:((()()())()()())"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T14:28:21.117358+00:00"
+    },
+    {
+      "entry_id": "NOGO-0003",
+      "statement": "Small-n mirage killed by holdout: diameter <= 5",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "T8:((((())))((())))",
+          "T8:(((())())((())))"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T14:28:21.117366+00:00"
+    },
+    {
+      "entry_id": "NOGO-0004",
+      "statement": "Small-n mirage killed by holdout: deg2_count <= 4",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "T8:((((())))((())))"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T14:28:21.117370+00:00"
+    },
+    {
+      "entry_id": "NOGO-0005",
+      "statement": "Small-n mirage killed by holdout: n_minus_leaves <= 4",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "T8:((((())))((())))",
+          "T8:(((())(()))(()))",
+          "T8:(((())())((())))"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T14:28:21.117373+00:00"
+    },
+    {
+      "entry_id": "NOGO-0006",
+      "statement": "MarginHunter refuted target/margin at n=9 (slice='full'): witness T9:((()()()())(()())) with margin=-4.0",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier C",
+      "round_created": 1,
+      "evidence": {
+        "obj_id": "T9:((()()()())(()()))",
+        "scale": 9,
+        "target_holds": false,
+        "secondary_predicates": {
+          "solvable": false,
+          "freely_solvable": false,
+          "distance_2_solvable_bound": false
+        },
+        "poly": null,
+        "score": 5.0,
+        "margin": -4.0,
+        "features": {
+          "n": 9,
+          "leaves": 6,
+          "max_deg": 5,
+          "diameter": 4,
+          "deg2_count": 1,
+          "branch_points": 2,
+          "support_count": 2,
+          "max_leaf_cluster": 4,
+          "is_path": false,
+          "is_star": false,
+          "is_spider": false,
+          "is_caterpillar": true,
+          "is_double_star": false,
+          "n_minus_leaves": 3,
+          "leaf_excess": -1
+        },
+        "descriptor": [
+          9,
+          2,
+          4,
+          "cat"
+        ],
+        "covered_by_known": null
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T14:28:21.139914+00:00"
+    },
+    {
+      "entry_id": "NOGO-0007",
+      "statement": "MarginHunter refuted target/margin at n=9 (slice='spider'): witness T9:(((()()()()))(())) with margin=-1.0",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier C",
+      "round_created": 1,
+      "evidence": {
+        "obj_id": "T9:(((()()()()))(()))",
+        "scale": 9,
+        "target_holds": false,
+        "secondary_predicates": {
+          "solvable": false,
+          "freely_solvable": false,
+          "distance_2_solvable_bound": true
+        },
+        "poly": null,
+        "score": 2.0,
+        "margin": -1.0,
+        "features": {
+          "n": 9,
+          "leaves": 5,
+          "max_deg": 5,
+          "diameter": 5,
+          "deg2_count": 3,
+          "branch_points": 1,
+          "support_count": 2,
+          "max_leaf_cluster": 4,
+          "is_path": false,
+          "is_star": false,
+          "is_spider": true,
+          "is_caterpillar": true,
+          "is_double_star": false,
+          "n_minus_leaves": 4,
+          "leaf_excess": -1
+        },
+        "descriptor": [
+          9,
+          1,
+          5,
+          "cat"
+        ],
+        "covered_by_known": null
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T14:28:21.159541+00:00"
+    },
+    {
+      "entry_id": "NOGO-0008",
+      "statement": "MarginHunter refuted target/margin at n=9 (slice='caterpillar'): witness T9:(((()()))((()))()) with margin=-2.0",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier C",
+      "round_created": 1,
+      "evidence": {
+        "obj_id": "T9:(((()()))((()))())",
+        "scale": 9,
+        "target_holds": false,
+        "secondary_predicates": {
+          "solvable": false,
+          "freely_solvable": false,
+          "distance_2_solvable_bound": false
+        },
+        "poly": null,
+        "score": 3.0,
+        "margin": -2.0,
+        "features": {
+          "n": 9,
+          "leaves": 4,
+          "max_deg": 3,
+          "diameter": 6,
+          "deg2_count": 3,
+          "branch_points": 2,
+          "support_count": 3,
+          "max_leaf_cluster": 2,
+          "is_path": false,
+          "is_star": false,
+          "is_spider": false,
+          "is_caterpillar": true,
+          "is_double_star": false,
+          "n_minus_leaves": 5,
+          "leaf_excess": -5
+        },
+        "descriptor": [
+          9,
+          2,
+          5,
+          "cat"
+        ],
+        "covered_by_known": null
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T14:28:21.181616+00:00"
+    },
+    {
+      "entry_id": "NOGO-0014",
+      "statement": "Small-n mirage killed by holdout: leaves <= 5",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 2,
+      "evidence": {
+        "holdout_counterexamples": [
+          "T8:((()()())()()())"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T15:12:28.932689+00:00"
+    },
+    {
+      "entry_id": "NOGO-0015",
+      "statement": "Small-n mirage killed by holdout: diameter <= 5",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 2,
+      "evidence": {
+        "holdout_counterexamples": [
+          "T8:((((())))((())))",
+          "T8:(((())())((())))"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T15:12:28.932833+00:00"
+    },
+    {
+      "entry_id": "NOGO-0016",
+      "statement": "Small-n mirage killed by holdout: deg2_count <= 4",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 2,
+      "evidence": {
+        "holdout_counterexamples": [
+          "T8:((((())))((())))"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T15:12:28.932837+00:00"
+    },
+    {
+      "entry_id": "NOGO-0017",
+      "statement": "Small-n mirage killed by holdout: n_minus_leaves <= 4",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 2,
+      "evidence": {
+        "holdout_counterexamples": [
+          "T8:((((())))((())))",
+          "T8:(((())(()))(()))",
+          "T8:(((())())((())))"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T15:12:28.932840+00:00"
+    },
+    {
+      "entry_id": "NOGO-0018",
+      "statement": "MarginHunter refuted target/margin at n=9 (slice='full'): witness T9:(((()())())((()))) with margin=-1.0",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier C",
+      "round_created": 2,
+      "evidence": {
+        "obj_id": "T9:(((()())())((())))",
+        "scale": 9,
+        "target_holds": false,
+        "secondary_predicates": {
+          "solvable": false,
+          "freely_solvable": false,
+          "distance_2_solvable_bound": true
+        },
+        "poly": null,
+        "score": 2.0,
+        "margin": -1.0,
+        "features": {
+          "n": 9,
+          "leaves": 4,
+          "max_deg": 3,
+          "diameter": 6,
+          "deg2_count": 3,
+          "branch_points": 2,
+          "support_count": 3,
+          "max_leaf_cluster": 2,
+          "is_path": false,
+          "is_star": false,
+          "is_spider": false,
+          "is_caterpillar": true,
+          "is_double_star": false,
+          "n_minus_leaves": 5,
+          "leaf_excess": -5
+        },
+        "descriptor": [
+          9,
+          2,
+          5,
+          "cat"
+        ],
+        "covered_by_known": null
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T15:12:28.962208+00:00"
+    },
+    {
+      "entry_id": "NOGO-0019",
+      "statement": "MarginHunter refuted target/margin at n=9 (slice='spider'): witness T9:(((())()()())(())) with margin=-1.0",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier C",
+      "round_created": 2,
+      "evidence": {
+        "obj_id": "T9:(((())()()())(()))",
+        "scale": 9,
+        "target_holds": false,
+        "secondary_predicates": {
+          "solvable": false,
+          "freely_solvable": false,
+          "distance_2_solvable_bound": true
+        },
+        "poly": null,
+        "score": 2.0,
+        "margin": -1.0,
+        "features": {
+          "n": 9,
+          "leaves": 5,
+          "max_deg": 5,
+          "diameter": 5,
+          "deg2_count": 3,
+          "branch_points": 1,
+          "support_count": 3,
+          "max_leaf_cluster": 3,
+          "is_path": false,
+          "is_star": false,
+          "is_spider": true,
+          "is_caterpillar": true,
+          "is_double_star": false,
+          "n_minus_leaves": 4,
+          "leaf_excess": -3
+        },
+        "descriptor": [
+          9,
+          1,
+          5,
+          "cat"
+        ],
+        "covered_by_known": null
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T15:12:28.981472+00:00"
+    },
+    {
+      "entry_id": "NOGO-0020",
+      "statement": "MarginHunter refuted target/margin at n=9 (slice='caterpillar'): witness T9:(((()()()()))(())) with margin=-1.0",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier C",
+      "round_created": 2,
+      "evidence": {
+        "obj_id": "T9:(((()()()()))(()))",
+        "scale": 9,
+        "target_holds": false,
+        "secondary_predicates": {
+          "solvable": false,
+          "freely_solvable": false,
+          "distance_2_solvable_bound": true
+        },
+        "poly": null,
+        "score": 2.0,
+        "margin": -1.0,
+        "features": {
+          "n": 9,
+          "leaves": 5,
+          "max_deg": 5,
+          "diameter": 5,
+          "deg2_count": 3,
+          "branch_points": 1,
+          "support_count": 2,
+          "max_leaf_cluster": 4,
+          "is_path": false,
+          "is_star": false,
+          "is_spider": true,
+          "is_caterpillar": true,
+          "is_double_star": false,
+          "n_minus_leaves": 4,
+          "leaf_excess": -1
+        },
+        "descriptor": [
+          9,
+          1,
+          5,
+          "cat"
+        ],
+        "covered_by_known": null
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T15:12:29.002908+00:00"
+    }
+  ]
+}
