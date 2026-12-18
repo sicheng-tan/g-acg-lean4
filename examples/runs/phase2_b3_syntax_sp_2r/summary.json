@@ -1,0 +1,77 @@
+{
+  "mode": "baseline_syntax_self_play",
+  "run_id": "phase2_b3_syntax_sp_2r",
+  "adapter": "near_skolem",
+  "ablation": "baseline_syntax_self_play",
+  "rounds": 2,
+  "formalization_results": [
+    {
+      "round": 1,
+      "certified": true,
+      "target_module": "Frontier.Runs.Run_phase2_b3_syntax_sp_2r.NearSkolemMod4Zero"
+    },
+    {
+      "round": 2,
+      "certified": true,
+      "target_module": "Frontier.Runs.Run_phase2_b3_syntax_sp_2r.NearSkolemMod4One"
+    }
+  ],
+  "model_router": {
+    "use_tiered_routing": true,
+    "total_weighted_cost": 16.0,
+    "all_inherit_equivalent_cost": 16.0,
+    "cost_savings_ratio": 0.0,
+    "calls": {
+      "inducer_refiner": {
+        "inherit": 2
+      },
+      "formalizer_concept": {
+        "inherit": 2
+      }
+    }
+  },
+  "metrics": {
+    "domain_name": "near_skolem",
+    "problem_type": "type_II_existence_spectrum",
+    "rounds_completed": 2,
+    "gap_trajectory": [
+      1.0,
+      1.0
+    ],
+    "stagnant": false,
+    "mirage_rejection_precision": 0.0,
+    "orthogonal_metrics": {
+      "holdout_cegar_kill_rate": null,
+      "verifier_guide_reject_rate": 0.0,
+      "lean_first_pass_rate": 1.0,
+      "lean_audit_pass_rate": 1.0
+    },
+    "weighted_model_cost": 16.0,
+    "active_verified_filter_count": 0,
+    "verified_by_tier": {
+      "Tier A": 1,
+      "Tier B": 1
+    },
+    "counters": {
+      "cegar_candidates_mined": 0,
+      "cegar_killed_by_holdout": 0,
+      "llm_conjectures_proposed": 2,
+      "llm_killed_by_verifier": 0,
+      "llm_killed_by_guide": 0,
+      "llm_refuted_by_hunter": 0,
+      "candidates_evaluated": 2,
+      "conjectures_proposed": 0,
+      "conjectures_killed_by_holdout": 0,
+      "conjectures_killed_by_guide": 0,
+      "conjectures_refuted_by_hunter": 0,
+      "counterexamples_found": 0,
+      "lean_attempts_total": 2,
+      "lean_first_pass_successes": 2,
+      "lean_audits_passed": 2,
+      "lean_audits_failed": 0,
+      "abstentions": 0
+    },
+    "verified_count": 2,
+    "nogo_count": 0
+  }
+}

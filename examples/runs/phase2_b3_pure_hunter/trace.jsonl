@@ -1,0 +1,2 @@
+{"timestamp": "2026-12-17T11:36:26.065784+00:00", "round": 0, "event": "run_started", "payload": {"run_id": "phase2_b3_pure_hunter", "adapter": "near_skolem", "config": {"name": "baseline_pure_hunter"}}}
+{"timestamp": "2026-12-17T11:36:26.070630+00:00", "round": 1, "event": "pure_hunter_complete", "payload": {"hunts": [{"scale": 7, "slice": "full", "evaluations": 160, "counterexamples_found": 126, "best_margin": -9.0, "best_witness": "NearSkolem(m=7, [5,8,0,0,12,5,0,0,10,8,9,13,11,0,0...])", "map_elites_niches": 3}]}}

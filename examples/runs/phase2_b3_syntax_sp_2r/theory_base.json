@@ -1,0 +1,104 @@
+{
+  "domain_name": "near_skolem",
+  "problem_type": "type_II_existence_spectrum",
+  "round_index": 2,
+  "next_id": 3,
+  "kill_fast_rules": {},
+  "counters": {
+    "cegar_candidates_mined": 0,
+    "cegar_killed_by_holdout": 0,
+    "llm_conjectures_proposed": 2,
+    "llm_killed_by_verifier": 0,
+    "llm_killed_by_guide": 0,
+    "llm_refuted_by_hunter": 0,
+    "candidates_evaluated": 2,
+    "conjectures_proposed": 0,
+    "conjectures_killed_by_holdout": 0,
+    "conjectures_killed_by_guide": 0,
+    "conjectures_refuted_by_hunter": 0,
+    "counterexamples_found": 0,
+    "lean_attempts_total": 2,
+    "lean_first_pass_successes": 2,
+    "lean_audits_passed": 2,
+    "lean_audits_failed": 0,
+    "abstentions": 0
+  },
+  "weighted_model_cost": 16.0,
+  "active_verified_filters": [],
+  "gap_history": [
+    {
+      "round": 1,
+      "normalized_gap": 1.0,
+      "details": {
+        "baseline": "syntax_self_play"
+      },
+      "timestamp": "2026-12-17T12:46:44.099101+00:00"
+    },
+    {
+      "round": 2,
+      "normalized_gap": 1.0,
+      "details": {
+        "baseline": "syntax_self_play"
+      },
+      "timestamp": "2026-12-17T13:27:42.711960+00:00"
+    }
+  ],
+  "failure_feedback_queue": [],
+  "verified": [
+    {
+      "entry_id": "VER-0001",
+      "statement": "For every integer k ≥ 1 (setting m = 4k, covering the open residue class m ≡ 0 (mod 4), m ≥ 4), the explicit piecewise-linear pairing map a : ℕ → ℕ on the difference set D = {1, ..., 8k - 1} \\ {4k} defined by a(d) = 4k - d/2 for even d, a(1) = 14k, a(d) = 12k - (d - 1)/2 for odd 3 ≤ d ≤ 4k - 3, a(4k - 1) = 8k + 2, a(4k + 1) = 6k, a(8k - 1) = 2k, a(d) = 8k + 1 + (8k - 3 - d)/2 for 4k + 3 ≤ d ≤ 8k - 3 with d ≡ 1 (mod 4), and a(d) = 8k + 4 + (8k - 5 - d)/2 for 4k + 3 ≤ d ≤ 8k - 3 with d ≡ 3 (mod 4) yields an order-(8k - 1) 4k-near Skolem sequence with three hooks at positions (4k, 8k, 12k): both a and d ↦ a(d) + d are injective on D, their images are disjoint, and their union is exactly {1, ..., 16k - 1} \\ {4k, 8k, 12k}.",
+      "status": "verified",
+      "kind": "self_play",
+      "tier": "Tier A",
+      "round_created": 0,
+      "evidence": {
+        "attempt": 1,
+        "lean_audit": {
+          "target": "Frontier.Runs.Run_phase2_b3_syntax_sp_2r.NearSkolemMod4Zero",
+          "build_ok": true,
+          "fully_certified": true,
+          "forbidden_hits": [],
+          "axioms_ok": true,
+          "nonstandard_axioms": {},
+          "diagnostics": [],
+          "raw_output_tail": "Build completed successfully (791 jobs).\n\n"
+        }
+      },
+      "lean_module": "Frontier.Runs.Run_phase2_b3_syntax_sp_2r.NearSkolemMod4Zero",
+      "lean_theorems": [
+        "near_skolem_three_hooks_mod_four_zero"
+      ],
+      "created_at": "2026-12-17T12:46:44.098140+00:00"
+    },
+    {
+      "entry_id": "VER-0002",
+      "statement": "For every integer k ≥ 1 (setting m = 4k + 1, covering the open residue class m ≡ 1 (mod 4), m ≥ 5), the explicit piecewise-linear pairing map a : ℕ → ℕ on the difference set D = {1, ..., 8k + 1} \\ {4k + 1} defined by a(1) = 2k, a(d) = 4k + 1 - (d - 1)/2 for odd 3 ≤ d ≤ 4k - 1, a(d) = 4k - (d - 1)/2 for odd 4k + 3 ≤ d ≤ 8k - 1, a(8k + 1) = 8k + 1, a(d) = 12k + 3 - d/2 for d ≡ 0 (mod 4), a(2) = 14k, a(8k - 2) = 4k + 2, a(d) = 12k - 1 - d/2 for 6 ≤ d ≤ 4k - 2 with d ≡ 2 (mod 4), a(4k + 2) = 12k - 2 (when k ≥ 2), and a(d) = 12k + 1 - d/2 for 4k + 6 ≤ d ≤ 8k - 6 with d ≡ 2 (mod 4) yields an order-(8k + 1) (4k + 1)-near Skolem sequence with three hooks at positions (4k + 1, 8k + 2, 12k + 3): both a and d ↦ a(d) + d are injective on D, their images are disjoint, and their union is exactly {1, ..., 16k + 3} \\ {4k + 1, 8k + 2, 12k + 3}.",
+      "status": "verified",
+      "kind": "self_play",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "attempt": 1,
+        "lean_audit": {
+          "target": "Frontier.Runs.Run_phase2_b3_syntax_sp_2r.NearSkolemMod4One",
+          "build_ok": true,
+          "fully_certified": true,
+          "forbidden_hits": [],
+          "axioms_ok": true,
+          "nonstandard_axioms": {},
+          "diagnostics": [],
+          "raw_output_tail": "Build completed successfully (791 jobs).\n\n"
+        }
+      },
+      "lean_module": "Frontier.Runs.Run_phase2_b3_syntax_sp_2r.NearSkolemMod4One",
+      "lean_theorems": [
+        "near_skolem_three_hooks_mod_four_one"
+      ],
+      "created_at": "2026-12-17T13:27:42.711519+00:00"
+    }
+  ],
+  "observed": [],
+  "hypothesized": [],
+  "nogo_bank": []
+}

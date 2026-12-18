@@ -1,0 +1,468 @@
+{
+  "domain_name": "near_skolem",
+  "problem_type": "type_II_existence_spectrum",
+  "round_index": 2,
+  "next_id": 13,
+  "kill_fast_rules": {
+    "kill_fast_test": "For any candidate explicit construction targeting m == 0 (mod 4) (m >= 4) or m == 3 (mod 4) (m >= 7), instantiate the closed-form endpoint map left(d) in O(m) time across at least 6 consecutive scales spanning all mod-8 subcases — m in {4, 8, 12, 16, 20, 24} for m == 0 (mod 4), and m in {7, 11, 15, 19, 23, 27} for m == 3 (mod 4) — and check: (1) |D| = 2m - 2 for D = [1, 2m-1] \\ {m}; (2) for every d in D, both left(d) and left(d) + d lie in [1, 4m-1] \\ {m, 2m, 3m}; (3) the multiset of 4m - 4 endpoints equals validPositions(m) with zero collisions and zero gaps; and (4) any excised residual sub-problem satisfies sum(R_pos) == sum(R_diff) (mod 2) and |R_pos| = 2|R_diff|. For any proposed necessary/filter predicate (CEGAR or symbolic), immediately refute it if it conflicts with the verified spectrum witnesses (negative at m = 2, 3; positive at m = 4, 5, 6 and any verified witnesses at m = 7, 8).",
+    "upgrade_trigger": "Upgrade a candidate construction to full Lean 4 formalization and audit when: (1) its piecewise-affine endpoint map left(d) passes the Kill-Fast exact-coverage verifier with 0 collisions and 0 hook hits across all 6+ test scales covering all mod-8 (or mod-period) branches (e.g., m in {4, 8, 12, 16, 20, 24} for 0 mod 4, or m in {7, 11, 15, 19, 23, 27} for 3 mod 4), plus explicit base cases if the general formula starts at m >= 8 or m >= 11; (2) the construction factors cleanly into outer even/odd ladders, finitely many cross-hook bridge pairs, and a normalized periodic sub-tiling lemma (analogous to exists_smallOddSubTiling in ThreeHookMod4Eq1.lean) with explicit piecewise-linear inverse maps p |-> d; and (3) all range, hook-avoidance, and surjectivity obligations reduce to linear Nat arithmetic solvable via omega after unfolding definitions using ThreeHookNearSkolemPairing.of_surj.",
+    "downgrade_trigger": "Downgrade or abandon a candidate construction/ansatz if any of the following occur: (1) it fails exact coverage (collision, hook hit, out-of-bounds endpoint, or missing position) at any scale m <= 28 in the target residue class; (2) after stripping outer even/odd ladders and cross-hook bridges, the residual position set R_pos and residual difference set R_diff violate the exact pairing sum-parity invariant sum(R_pos) == sum(R_diff) (mod 2) or cardinality invariant |R_pos| = 2|R_diff|; (3) the residual sub-tiling requires unbounded ad-hoc corrections that fail to stabilize into a fixed periodic affine tile (period 4, 8, or 16) by m = 20; or (4) Lean 4 formalization fails two consecutive audit cycles due to unfactored case explosion or opaque-definition omega failures (downgrade to factoring a normalized sub-tiling lemma before retrying Lean)."
+  },
+  "counters": {
+    "cegar_candidates_mined": 12,
+    "cegar_killed_by_holdout": 2,
+    "llm_conjectures_proposed": 6,
+    "llm_killed_by_verifier": 0,
+    "llm_killed_by_guide": 0,
+    "llm_refuted_by_hunter": 0,
+    "candidates_evaluated": 18,
+    "conjectures_proposed": 6,
+    "conjectures_killed_by_holdout": 2,
+    "conjectures_killed_by_guide": 0,
+    "conjectures_refuted_by_hunter": 0,
+    "counterexamples_found": 0,
+    "lean_attempts_total": 3,
+    "lean_first_pass_successes": 1,
+    "lean_audits_passed": 2,
+    "lean_audits_failed": 1,
+    "abstentions": 0
+  },
+  "weighted_model_cost": 36.0,
+  "active_verified_filters": [
+    {
+      "entry_id": "VER-0006",
+      "kind": "sufficient",
+      "name": "Frontier.Runs.Run_phase2_b3_rp_acg_v1_2r.ThreeHookMod4Eq1",
+      "python_predicate": "def check(ev):\n    m = ev.get('scale')\n    if m is None:\n        m = ev.get('features', {}).get('m')\n    if not isinstance(m, int) or m < 5 or m % 4 != 1:\n        return False\n    if m == 5:\n        pairs = [(3, 4), (6, 8), (16, 19), (13, 17), (12, 18), (7, 14), (1, 9), (2, 11)]\n    else:\n        k = (m - 1) // 2\n        pairs = []\n        for i in range(1, k):\n            pairs.append((m - i, m + i))\n        for i in range(k + 1, 2 * k + 1):\n            pairs.append((m - i, m + i))\n        pairs.append((k + 1, 5 * k + 2))\n        pairs.append((3 * k + 1, 5 * k + 1))\n        pairs.append((7 * k + 2, 7 * k + 3))\n        pairs.append((5 * k + 5, 7 * k + 4))\n        pairs.append((6 * k, 8 * k + 3))\n        for i in range(k - 2):\n            pairs.append((5 * k - i, 7 * k + 5 + i))\n        if m == 9:\n            pairs.append((26, 29))\n            pairs.append((23, 28))\n        else:\n            n = k - 2\n            q, r = divmod(n, 4)\n            pairs.append((6 * k + 1, 6 * k + 4))\n            pairs.append((6 * k + 2, 6 * k + 7))\n            for t in range(q - 1):\n                pairs.append((6 * k - 1 - 4 * t, 6 * k + 6 + 4 * t))\n                pairs.append((6 * k - 4 - 4 * t, 6 * k + 5 + 4 * t))\n                pairs.append((6 * k - 3 - 4 * t, 6 * k + 8 + 4 * t))\n                pairs.append((6 * k - 2 - 4 * t, 6 * k + 11 + 4 * t))\n            if r == 0:\n                pairs.append((5 * k + 4, 7 * k - 1))\n                pairs.append((5 * k + 3, 7 * k))\n            else:\n                pairs.append((5 * k + 7, 7 * k - 2))\n                pairs.append((5 * k + 4, 7 * k - 3))\n                pairs.append((5 * k + 6, 7 * k + 1))\n                pairs.append((5 * k + 3, 7 * k))\n    pos = set()\n    diffs = set()\n    hooks = {m, 2 * m, 3 * m}\n    for a, b in pairs:\n        if not (1 <= a < b <= 4 * m - 1):\n            return False\n        if a in hooks or b in hooks or a in pos or b in pos:\n            return False\n        d = b - a\n        if d == m or d < 1 or d > 2 * m - 1 or d in diffs:\n            return False\n        pos.add(a)\n        pos.add(b)\n        diffs.add(d)\n    return len(pos) == 4 * m - 4 and len(diffs) == 2 * m - 2",
+      "round_registered": 1
+    },
+    {
+      "entry_id": "VER-0012",
+      "kind": "sufficient",
+      "name": "Frontier.Runs.Run_phase2_b3_rp_acg_v1_2r.ThreeHookMod4Eq0",
+      "python_predicate": "def check(ev):\n    feats = ev.get(\"features\") or {}\n    m = feats.get(\"m\", ev[\"scale\"])\n    if m < 4 or m % 4 != 0:\n        return False\n    base4 = {1: 14, 2: 11, 3: 3, 5: 5, 6: 1, 7: 2}\n    base8 = {1: 30, 2: 7, 3: 20, 4: 6, 5: 21, 6: 5, 7: 22, 9: 18, 10: 3, 11: 17, 12: 2, 13: 12, 14: 1, 15: 4}\n    def subLeft0(k, d):\n        if k == 6:\n            return {3: 4, 5: 3, 7: 2, 9: 5, 11: 0}[d]\n        if d == 3: return k - 2\n        if d == 5: return k - 3\n        if d == 7: return k - 1\n        if d == 9: return k - 4\n        if d <= 8 * (k // 4) - 7:\n            t = (d - 11) // 8\n            rem = (d - 11) % 8\n            if rem == 0: return k - 8 - 4 * t\n            if rem == 2: return k - 5 - 4 * t\n            if rem == 4: return k - 6 - 4 * t\n            return k - 7 - 4 * t\n        if k % 4 == 0:\n            if d == 2 * k - 5: return 0\n            if d == 2 * k - 3: return 2\n            return 3\n        if d == 2 * k - 9: return 2\n        if d == 2 * k - 7: return 4\n        if d == 2 * k - 5: return 3\n        if d == 2 * k - 3: return 5\n        return 0\n    def left_fn(d):\n        if m == 4: return base4[d]\n        if m == 8: return base8[d]\n        k = m // 2\n        if d % 2 == 0: return 2 * k - d // 2\n        if d == 1: return 7 * k\n        if d <= 2 * k - 1: return 5 * k + subLeft0(k, d)\n        if d == 2 * k + 1: return 3 * k\n        if d == 2 * k + 3: return 4 * k + 1\n        if d <= 4 * k - 3: return 5 * k - 2 - (d - (2 * k + 5)) // 2\n        return k\n    hooks = {m, 2 * m, 3 * m}\n    used = set()\n    for d in range(1, 2 * m):\n        if d == m: continue\n        l = left_fn(d)\n        r = l + d\n        if l < 1 or r >= 4 * m or l in hooks or r in hooks or l in used or r in used:\n            return False\n        used.add(l)\n        used.add(r)\n    return len(used) == 4 * m - 4",
+      "round_registered": 2
+    }
+  ],
+  "gap_history": [
+    {
+      "round": 1,
+      "normalized_gap": 1.0,
+      "details": {
+        "largest_train_scale": 5,
+        "holdout_scale": 6,
+        "train_residual_count": 1,
+        "holdout_residual_count": 0,
+        "active_sufficient_filters": 0
+      },
+      "timestamp": "2026-12-17T13:32:16.331572+00:00"
+    },
+    {
+      "round": 2,
+      "normalized_gap": 0.0,
+      "details": {
+        "largest_train_scale": 5,
+        "holdout_scale": 6,
+        "train_residual_count": 0,
+        "holdout_residual_count": 0,
+        "active_sufficient_filters": 1
+      },
+      "timestamp": "2026-12-17T14:10:06.743796+00:00"
+    }
+  ],
+  "failure_feedback_queue": [
+    {
+      "round": 1,
+      "timestamp": "2026-12-17T14:08:39.188818+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 1,
+      "target_module": "Frontier.Runs.Run_phase2_b3_rp_acg_v1_2r.ThreeHookMod4Eq1",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/Runs/Run_phase2_b3_rp_acg_v1_2r/ThreeHookMod4Eq1.lean",
+          "line": 166,
+          "kind": "other",
+          "message": "[error] omega could not prove the goal:",
+          "stuck_goal": "No usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase2_b3_rp_acg_v1_2r/ThreeHookMod4Eq1.lean",
+          "line": 166,
+          "kind": "other",
+          "message": "[error] omega could not prove the goal:",
+          "stuck_goal": "No usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase2_b3_rp_acg_v1_2r/ThreeHookMod4Eq1.lean",
+          "line": 166,
+          "kind": "other",
+          "message": "[error] omega could not prove the goal:",
+          "stuck_goal": "No usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase2_b3_rp_acg_v1_2r/ThreeHookMod4Eq1.lean",
+          "line": 166,
+          "kind": "other",
+          "message": "[error] omega could not prove the goal:",
+          "stuck_goal": "No usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase2_b3_rp_acg_v1_2r/ThreeHookMod4Eq1.lean",
+          "line": 166,
+          "kind": "other",
+          "message": "[error] omega could not prove the goal:",
+          "stuck_goal": "No usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.",
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    }
+  ],
+  "verified": [
+    {
+      "entry_id": "VER-0006",
+      "statement": "For every integer m >= 5 with m == 1 (mod 4), there exists an order-(2m-1) m-near Skolem sequence with three hooks at (m, 2m, 3m), constructed explicitly via an even ladder on [1, 2m-1] \\ {m} skipping i = (m-1)/2, two cross-hook bridge pairs, a large odd ladder on [2m+1, 4m-1] \\ {3m}, and a 4-pair periodic affine tile with 2 mod-8 boundary tails (plus explicit base cases m = 5, 9).",
+      "status": "verified",
+      "kind": "sufficient",
+      "tier": "Unclassified",
+      "round_created": 1,
+      "evidence": {
+        "conjecture_id": "CONJ-0001",
+        "attempts": 2,
+        "lean_audit": {
+          "target": "Frontier.Runs.Run_phase2_b3_rp_acg_v1_2r.ThreeHookMod4Eq1",
+          "build_ok": true,
+          "fully_certified": true,
+          "forbidden_hits": [],
+          "axioms_ok": true,
+          "nonstandard_axioms": {},
+          "diagnostics": [],
+          "raw_output_tail": "✔ [791/791] Built Frontier.Runs.Run_phase2_b3_rp_acg_v1_2r.ThreeHookMod4Eq1 (8.9s)\nBuild completed successfully (791 jobs).\n\n"
+        },
+        "notes": "Replaced `dsimp only [left5]; omega` (which unfolded `left5` to an unreduced `match` term opaque to `omega`) in `pairing5` with explicit case branches using `rw [show left5 d = v from rfl]; omega` for each of the 8 valid differences d ∈ {1,2,3,4,6,7,8,9}."
+      },
+      "lean_module": "Frontier.Runs.Run_phase2_b3_rp_acg_v1_2r.ThreeHookMod4Eq1",
+      "lean_theorems": [
+        "exists_threeHookNearSkolem_mod_four_eq_one",
+        "exists_smallOddSubTiling",
+        "ThreeHookNearSkolemPairing.of_surj",
+        "card_validDiffs",
+        "card_validPositions"
+      ],
+      "created_at": "2026-12-17T14:10:06.692192+00:00"
+    },
+    {
+      "entry_id": "VER-0012",
+      "statement": "For every integer m >= 4 with m == 0 (mod 4), there exists an order-(2m-1) m-near Skolem sequence with three hooks at positions (m, 2m, 3m), constructed explicitly via finite base cases m in {4, 8} and, for all m = 2k (k >= 6 even), an outer even ladder on [1, 2m-1] \\ {m, k, 3k}, two odd cross-hook bridges (k, 5k-1) and (3k, 5k+1), a boundary pair (4k+1, 6k+4), an adjacent pair (7k, 7k+1), a large odd ladder on [4k+2, 5k-2] x [7k+3, 8k-1], and a 4-pair periodic affine sub-tiling subLeft0 on [5k, 6k-1] \\ {5k+1} with two k mod 4 boundary tails.",
+      "status": "verified",
+      "kind": "sufficient",
+      "tier": "Unclassified",
+      "round_created": 2,
+      "evidence": {
+        "conjecture_id": "CONJ-001",
+        "attempts": 1,
+        "lean_audit": {
+          "target": "Frontier.Runs.Run_phase2_b3_rp_acg_v1_2r.ThreeHookMod4Eq0",
+          "build_ok": true,
+          "fully_certified": true,
+          "forbidden_hits": [],
+          "axioms_ok": true,
+          "nonstandard_axioms": {},
+          "diagnostics": [],
+          "raw_output_tail": "✔ [792/792] Built Frontier.Runs.Run_phase2_b3_rp_acg_v1_2r.ThreeHookMod4Eq0 (14s)\nBuild completed successfully (792 jobs).\n\n"
+        },
+        "notes": "Implemented ThreeHookMod4Eq0.lean reusing validDiffs, validPositions, mem_validDiffs_iff, mem_validPositions_iff, ThreeHookNearSkolemPairing, and ThreeHookNearSkolemPairing.of_surj from Frontier.Runs.Run_phase2_b3_rp_acg_v1_2r.ThreeHookMod4Eq1. Proved finite base cases pairing4 and pairing8 via of_surj without native_decide, standalone normalized periodic sub-tiling theorem exists_smallOddSubTiling0 for all even k >= 6, general explicit pairing pairingGen0 for m = 2*k (k >= 6 even), and main existence theorem exists_threeHookNearSkolem_mod_four_eq_zero for all m >= 4 with m % 4 = 0. Verified all branch identities and coverage numerically across m in [4, 200] in Python and audited Lean 4.35 --wfail compliance (module/public import/@[expose] public section, ite_eq_left/ite_eq_right, no unused variables, no sorry/admit/axiom/native_decide)."
+      },
+      "lean_module": "Frontier.Runs.Run_phase2_b3_rp_acg_v1_2r.ThreeHookMod4Eq0",
+      "lean_theorems": [
+        "exists_smallOddSubTiling0",
+        "exists_threeHookNearSkolem_mod_four_eq_zero"
+      ],
+      "created_at": "2026-12-17T14:28:13.632175+00:00"
+    }
+  ],
+  "observed": [
+    {
+      "entry_id": "OBS-0001",
+      "statement": "Scale reconnaissance on [2, 3, 4, 5] (holdout 6): largest train n=5 has 1/1 positives, residual=1 (coverage=0.0%).",
+      "status": "observed",
+      "kind": "threshold",
+      "tier": "Unclassified",
+      "round_created": 1,
+      "evidence": {
+        "scale_summaries": {
+          "2": {
+            "scale": 2,
+            "canonical_count": 1,
+            "target_positive_count": 0,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 0,
+              "covered_by_thm31": 0
+            }
+          },
+          "3": {
+            "scale": 3,
+            "canonical_count": 1,
+            "target_positive_count": 0,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 0,
+              "covered_by_thm31": 0
+            }
+          },
+          "4": {
+            "scale": 4,
+            "canonical_count": 1,
+            "target_positive_count": 1,
+            "residual_count": 1,
+            "coverage_rate": 0.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 1,
+              "covered_by_thm31": 0
+            }
+          },
+          "5": {
+            "scale": 5,
+            "canonical_count": 1,
+            "target_positive_count": 1,
+            "residual_count": 1,
+            "coverage_rate": 0.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 1,
+              "covered_by_thm31": 0
+            }
+          },
+          "6": {
+            "scale": 6,
+            "canonical_count": 1,
+            "target_positive_count": 1,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {
+              "silvesan_shalaby_thm31_mod4_eq_2": 1
+            },
+            "secondary_counts": {
+              "valid_sequence": 1,
+              "covered_by_thm31": 1
+            }
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T13:32:16.331596+00:00"
+    },
+    {
+      "entry_id": "OBS-0007",
+      "statement": "Scale reconnaissance on [2, 3, 4, 5] (holdout 6): largest train n=5 has 1/1 positives, residual=0 (coverage=100.0%).",
+      "status": "observed",
+      "kind": "threshold",
+      "tier": "Unclassified",
+      "round_created": 2,
+      "evidence": {
+        "scale_summaries": {
+          "2": {
+            "scale": 2,
+            "canonical_count": 1,
+            "target_positive_count": 0,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 0,
+              "covered_by_thm31": 0
+            }
+          },
+          "3": {
+            "scale": 3,
+            "canonical_count": 1,
+            "target_positive_count": 0,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 0,
+              "covered_by_thm31": 0
+            }
+          },
+          "4": {
+            "scale": 4,
+            "canonical_count": 1,
+            "target_positive_count": 1,
+            "residual_count": 1,
+            "coverage_rate": 0.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 1,
+              "covered_by_thm31": 0
+            }
+          },
+          "5": {
+            "scale": 5,
+            "canonical_count": 1,
+            "target_positive_count": 1,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {
+              "verified:VER-0006": 1
+            },
+            "secondary_counts": {
+              "valid_sequence": 1,
+              "covered_by_thm31": 0
+            }
+          },
+          "6": {
+            "scale": 6,
+            "canonical_count": 1,
+            "target_positive_count": 1,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {
+              "silvesan_shalaby_thm31_mod4_eq_2": 1
+            },
+            "secondary_counts": {
+              "valid_sequence": 1,
+              "covered_by_thm31": 1
+            }
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T14:10:06.743821+00:00"
+    }
+  ],
+  "hypothesized": [
+    {
+      "entry_id": "HYP-0003",
+      "statement": "For every integer m >= 5 with m == 1 (mod 4), there exists an order-(2m-1) m-near Skolem sequence with three hooks at (m, 2m, 3m), constructed explicitly via an even ladder on [1, 2m-1] \\ {m} skipping i = (m-1)/2, two cross-hook bridge pairs, a large odd ladder on [2m+1, 4m-1] \\ {3m}, and a 4-pair periodic affine tile with 2 mod-8 boundary tails (plus explicit base cases m = 5, 9).",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Unclassified",
+      "round_created": 1,
+      "evidence": {
+        "formal_sketch": "Fix m == 1 (mod 4), m >= 5. Base case m = 5 is given explicitly by 8 pairs: {(3,4),(6,8),(16,19),(13,17),(12,18),(7,14),(1,9),(2,11)}. For m >= 9, write m = 2k + 1 (k even >= 4) and partition [1, 4m-1] \\ {m, 2m, 3m} into I0=[1,2k], I1=[2k+2,4k+1], I2=[4k+3,6k+2], I3=[6k+4,8k+3].\nStep 1 (Even ladder on I0 U I1): Take (m-i, m+i) for i in [1, k-1] U [k+1, 2k]. This covers all even differences {2, 4, ..., 4k} \\ {2k} and all of (I0 U I1) \\ {k+1, 3k+1}.\nStep 2 (Bridge, diff-1, and large odd ladder on I2 U I3): Take the 5 fixed pairs (k+1, 5k+2) [diff 4k+1=2m-1], (3k+1, 5k+1) [diff 2k], (7k+2, 7k+3) [diff 1], (5k+5, 7k+4) [diff 2k-1], (6k, 8k+3) [diff 2k+3], and the affine ladder (5k-i, 7k+5+i) for i in [0, k-3] [diffs {2k+5, 2k+7, ..., 4k-1}, covering [4k+3, 5k] and [7k+5, 8k+2]].\nStep 3 (Normalized small-odd sub-tiling): Remaining positions are (5k+3) + A in I2 and (5k+3) + C in I3, where n = k - 2 (even >= 2), A = [0, n+1] \\ {2, n-1}, C = [n+3, 2n+2], and remaining differences are D = {3, 5, ..., 2n+1}.\n- For m = 9 (n = 2): shifted pairs (3,6) and (0,5), i.e., (26,29) and (23,28).\n- For m >= 13 (n >= 4): write n = 4q + r with q >= 1, r in {0, 2} (corresponding to m == 5, 1 mod 8).\n  * Head: (n, n+3), (n+1, n+6) [diffs 3, 5].\n  * 4-pair periodic tile for t in [0, q-2]: (n-2-4t, n+5+4t), (n-5-4t, n+4+4t), (n-4-4t, n+7+4t), (n-3-4t, n+10+4t) [diffs 7+8t, 9+8t, 11+8t, 13+8t; left endpoints partition [r+3, n-2]; right endpoints partition ([n+4, n+4q-1] \\ {n+6}) U {n+4q+2}].\n  * Tail: if r = 0, {(1, 2n), (0, 2n+1)}; if r = 2, {(4, 2n-1), (1, 2n-2), (3, 2n+2), (0, 2n+1)}.\nEvery block's left endpoints, right endpoints, and differences are disjoint linear arithmetic progressions/intervals verifiable directly via omega/Finset arithmetic in Lean 4."
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T13:49:05.856950+00:00"
+    },
+    {
+      "entry_id": "HYP-0004",
+      "statement": "For every integer m >= 4 with m == 0 (mod 4), there exists an order-(2m-1) m-near Skolem sequence with three hooks at (m, 2m, 3m), constructed explicitly via an even ladder on [1, 2m-1] \\ {m} skipping i = m/2 (which simultaneously omits forbidden difference m), two cross-hook bridge pairs, a large odd ladder on [2m+1, 4m-1] \\ {3m}, and a 6-pair periodic affine tile with 3 mod-12 boundary tails (plus explicit base cases m = 4, 8).",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Unclassified",
+      "round_created": 1,
+      "evidence": {
+        "formal_sketch": "Fix m == 0 (mod 4), m >= 4. Base cases:\n- m = 4: {(14,15),(11,13),(3,6),(5,10),(1,7),(2,9)}.\n- m = 8: {(7,9),(6,10),(5,11),(3,13),(2,14),(1,15),(4,19),(12,21),(28,29),(18,25),(17,30),(23,26),(22,27),(20,31)}.\nFor m >= 12, write m = 2k (k even >= 6) and partition [1, 4m-1] \\ {m, 2m, 3m} into I0=[1,2k-1], I1=[2k+1,4k-1], I2=[4k+1,6k-1], I3=[6k+1,8k-1].\nStep 1 (Even ladder on I0 U I1): Take (2k-i, 2k+i) for i in [1, k-1] U [k+1, 2k-1]. Skipping i = k automatically omits the forbidden difference m = 2k, covers all remaining even differences {2, 4, ..., 4k-2} \\ {2k}, and covers all of (I0 U I1) \\ {k, 3k}.\nStep 2 (Bridge, diff-1, and large odd ladder on I2 U I3): Take the 4 fixed pairs (k, 5k-1) [diff 4k-1=2m-1], (3k, 5k+1) [diff 2k+1=m+1], (7k, 7k+1) [diff 1], (6k-4, 8k-1) [diff 2k+3], and the affine ladder (6k-1-i, 6k+i) for i in [k+2, 2k-2] [diffs {2k+5, 2k+7, ..., 4k-3}, covering [4k+1, 5k-3] and [7k+2, 8k-2]].\nStep 3 (Normalized small-odd sub-tiling): Remaining positions are (5k-2) + A in I2 and (5k-2) + C in I3, where n = k - 1 (odd >= 5), A = [0, n+2] \\ {1, 3, n-1}, C = [n+4, 2n+3], and remaining differences are D = {3, 5, ..., 2n+1}. Write n = 6q + r with q >= 0 and r in {1, 3, 5} (corresponding to m == 4, 8, 0 mod 12).\n  * 6-pair periodic tile for t in [0, q-1]: (n+1-6t, n+4+6t), (n-6t, n+5+6t), (n+2-6t, n+9+6t), (n-2-6t, n+7+6t), (n-3-6t, n+8+6t), (n-7-6t, n+6+6t) [diffs 3+12t, 5+12t, 7+12t, 9+12t, 11+12t, 13+12t; left endpoints partition ([r+3, n+2] \\ {n-1}) U {r-1}; right endpoints partition contiguous [n+4, n+6q+3]].\n  * Tail: if r = 1, {(2, 2n+3)}; if r = 3, {(5, 2n+2), (4, 2n+3), (0, 2n+1)}; if r = 5, {(7, 2n), (6, 2n+1), (5, 2n+2), (0, 2n-1), (2, 2n+3)}.\nAll position blocks and difference blocks form disjoint linear intervals/progressions modulo 6 verifiable via omega/Finset arithmetic in Lean 4."
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T13:49:05.857555+00:00"
+    },
+    {
+      "entry_id": "HYP-0005",
+      "statement": "For every odd integer m >= 5 (unifying both open classes m == 1 mod 4 and m == 3 mod 4), there exists an order-(2m-1) m-near Skolem sequence with three hooks at (m, 2m, 3m), constructed explicitly via the hook-m even ladder skipping i = (m-1)/2, two cross-hook bridge pairs, a large odd ladder, and a universal 4-pair periodic affine tile with 4 mod-8 boundary tails (plus explicit base cases m = 5, 7, 9, 11).",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Unclassified",
+      "round_created": 1,
+      "evidence": {
+        "formal_sketch": "Fix odd m >= 5 (covering both m == 1 mod 4 and m == 3 mod 4). Base cases:\n- m = 5: {(3,4),(6,8),(16,19),(13,17),(12,18),(7,14),(1,9),(2,11)}.\n- m = 7: {(25,26),(20,22),(24,27),(19,23),(6,11),(4,10),(9,17),(3,12),(8,18),(5,16),(1,13),(2,15)}.\n- m = 11: even ladder {(11-i, 11+i) : i in [1,10] \\ {4}} union {(7,28),(15,23),(36,37),(31,34),(30,35),(29,38),(27,40),(26,41),(25,42),(24,43),(32,39)}.\nFor m = 9 or any odd m >= 13, write m = 2k + 1 (k >= 4):\nStep 1 (Even ladder on I0 U I1): (m-i, m+i) for i in [1, k-1] U [k+1, 2k], leaving {k+1, 3k+1} and difference 2k.\nStep 2 (Bridge, diff-1, boundary, and large odd ladder): Fixed pairs (k+1, 5k+2) [diff 2m-1], (3k+1, 5k+1) [diff 2k], (7k+2, 7k+3) [diff 1], (5k+5, 7k+4) [diff 2k-1], (6k, 8k+3) [diff 2k+3], plus large odd ladder (5k-i, 7k+5+i) for i in [0, k-3] [diffs {2k+5, ..., 4k-1}].\nStep 3 (Normalized sub-tiling shifted by 5k+3, n = k - 2): Matches A = [0, n+1] \\ {2, n-1} with C = [n+3, 2n+2] for D = {3, 5, ..., 2n+1}.\n- For m = 9 (n = 2): {(3,6), (0,5)}.\n- For m >= 13 (n >= 4): write n = 4q + r with q >= 1, r in {0, 1, 2, 3} (corresponding to m == 5, 7, 1, 3 mod 8).\n  * Head: (n, n+3), (n+1, n+6).\n  * 4-pair periodic tile for t in [0, q-2]: (n-2-4t, n+5+4t), (n-5-4t, n+4+4t), (n-4-4t, n+7+4t), (n-3-4t, n+10+4t) [left endpoints cover [r+3, n-2]; right endpoints cover ([n+4, n+4q-1] \\ {n+6}) U {n+4q+2}; diffs cover odd integers in [7, 8q-3]].\n  * Tail:\n    - r = 0: {(1, 2n), (0, 2n+1)};\n    - r = 1: {(3, 2n), (0, 2n-1), (1, 2n+2)};\n    - r = 2: {(4, 2n-1), (1, 2n-2), (3, 2n+2), (0, 2n+1)};\n    - r = 3: {(4, 2n-3), (3, 2n-2), (5, 2n+2), (1, 2n), (0, 2n+1)}.\nAll blocks decompose into disjoint linear progressions verifiable in Lean 4 via elementary Nat/Int arithmetic (omega)."
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T13:49:05.858000+00:00"
+    },
+    {
+      "entry_id": "HYP-0009",
+      "statement": "For every integer m >= 4 with m == 0 (mod 4), there exists an order-(2m-1) m-near Skolem sequence with three hooks at positions (m, 2m, 3m), constructed explicitly via finite base cases m in {4, 8} and, for all m = 2k (k >= 6 even), an outer even ladder on [1, 2m-1] \\ {m, k, 3k}, two odd cross-hook bridges (k, 5k-1) and (3k, 5k+1), a boundary pair (4k+1, 6k+4), an adjacent pair (7k, 7k+1), a large odd ladder on [4k+2, 5k-2] x [7k+3, 8k-1], and a 4-pair periodic affine sub-tiling subLeft0 on [5k, 6k-1] \\ {5k+1} with two k mod 4 boundary tails.",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Unclassified",
+      "round_created": 2,
+      "evidence": {
+        "formal_sketch": "Reuse `ThreeHookNearSkolemPairing.of_surj` from `Frontier.Runs.Run_phase2_b3_rp_acg_v1_2r.ThreeHookMod4Eq1` (unfolding definitions explicitly before `omega`). Handle `m = 4` (`left4`: 1->14, 2->11, 3->3, 5->5, 6->1, 7->2) and `m = 8` (`left8`: 1->30, 2->7, 3->20, 4->6, 5->21, 6->5, 7->22, 9->18, 10->3, 11->17, 12->2, 13->12, 14->1, 15->4) as finite base cases via `of_surj`. For general `m = 2*k` with `k >= 6` even, first prove standalone normalized sub-tiling lemma `exists_smallOddSubTiling0`: for even `k >= 6`, `subLeft0 k : Nat -> Nat` maps odd `d in [3, 2*k - 1]` bijectively onto `L = [0, k - 1] \\ {1}` with right endpoints `subLeft0 k d + d` covering `R = ([k + 1, 2*k - 1] \\ {k + 4}) U {2*k + 2}`:\n- `k = 6`: 3->4, 5->3, 7->2, 9->5, 11->0.\n- `k >= 8`: head `3 -> k-2`, `5 -> k-3`, `7 -> k-1`, `9 -> k-4`; 4-pair periodic tile for `11 <= d <= 8*(k/4) - 7` with `t = (d - 11)/8`: `(d-11)%8 = 0 -> k-8-4t`, `2 -> k-5-4t`, `4 -> k-6-4t`, `6 -> k-7-4t`; tail for `k % 4 = 0`: `2k-5 -> 0`, `2k-3 -> 2`, `2k-1 -> 3`; tail for `k % 4 = 2`: `2k-9 -> 2`, `2k-7 -> 4`, `2k-5 -> 3`, `2k-3 -> 5`, `2k-1 -> 0`.\nProve `subLeft0_bounds`, `subLeft0_surj_left` (using `t = (k - 5 - x)/4` for `x >= (k % 4) + 4` with `(k - 5 - x) % 4 in {0->13+8t, 1->15+8t, 2->17+8t, 3->11+8t}`), and `subLeft0_surj_right` (using `(y - k) % 4 in {3->11+8*((y-(k+3))/4), 0->13+8*((y-(k+8))/4), 1->15+8*((y-(k+9))/4), 2->17+8*((y-(k+10))/4)}` outside the head/tail values).\nThen define `leftGen0 k d`: even `d -> 2*k - d/2`; `d = 1 -> 7*k`; odd `d <= 2*k - 1 -> 5*k + subLeft0 k d`; `d = 2*k + 1 -> 3*k`; `d = 2*k + 3 -> 4*k + 1`; odd `d <= 4*k - 3 -> 5*k - 2 - (d - (2*k + 5))/2`; `d = 4*k - 1 -> k`. Apply `of_surj` block-by-block on I0=[1,2k-1], I1=[2k+1,4k-1], I2=[4k+1,6k-1], I3=[6k+1,8k-1] with explicit per-branch rewrite lemmas before `omega`."
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T14:19:32.783691+00:00"
+    },
+    {
+      "entry_id": "HYP-0010",
+      "statement": "For every integer m >= 7 with m == 3 (mod 4), there exists an order-(2m-1) m-near Skolem sequence with three hooks at positions (m, 2m, 3m), constructed explicitly by reusing the outer ladder-and-bridge architecture of VER-0006 (ThreeHookMod4Eq1.lean) with one base case m = 11 and extending the normalized small-odd sub-tiling subLeft to odd n = (m - 5)/2 >= 1 (n != 3) via the identical 4-pair periodic tile and two odd-n boundary tails.",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Unclassified",
+      "round_created": 2,
+      "evidence": {
+        "formal_sketch": "Reuse `ThreeHookNearSkolemPairing.of_surj` and the exact outer `leftGen` ladder/bridge decomposition from `Frontier.Runs.Run_phase2_b3_rp_acg_v1_2r.ThreeHookMod4Eq1`! Only two additions are required:\n1. Handle `m = 11` (`k = 5`, where `5k + 5 = 6k = 30` collides) as a single explicit finite base case `left11`: 1->42, 2->10, 3->28, 4->9, 5->29, 6->8, 7->30, 8->7, 9->32, 10->26, 12->5, 13->25, 14->4, 15->24, 16->3, 17->23, 18->2, 19->16, 20->1, 21->6.\n2. Extend `exists_smallOddSubTiling` to all odd `n >= 1` with `n != 3` (`subLeftOdd n d`, mapping odd `d in [3, 2*n + 1]` bijectively from `[0, n + 1] \\ {2, n - 1}` to `[n + 3, 2*n + 2]`):\n- `n = 1` (covers `m = 7`, `k = 3`): `d = 3 -> 1` (note `[0, 2] \\ {2, 0} = {1}` and `[4, 4] = {4}`).\n- `n >= 5` odd: reuse the EXACT same head (`d = 3 -> n`, `d = 5 -> n + 1`) and the EXACT same 4-pair periodic tile for `d <= 8*(n/4) - 3` (`t = (d - 7)/8`: `0 -> n-2-4t`, `2 -> n-5-4t`, `4 -> n-4-4t`, `6 -> n-3-4t`) as `subLeft` in `ThreeHookMod4Eq1.lean`, with two new odd-`n` tails:\n  * `n % 4 = 1`: `2n-3 -> 3`, `2n-1 -> 0`, `2n+1 -> 1`;\n  * `n % 4 = 3`: `2n-7 -> 4`, `2n-5 -> 3`, `2n-3 -> 5`, `2n-1 -> 1`, `2n+1 -> 0`.\nProve `subLeftOdd_bounds`, `subLeftOdd_surj_left` (using `t = (n - 2 - x)/4` for `x >= (n % 4) + 3`), and `subLeftOdd_surj_right` (reusing the exact same `subLeft_surj_right_tile` inverse formula on `(y - n) % 4`!). Then plug `subLeftOdd (k - 2)` into the identical `leftGen` outer wrapper for `m = 2*k + 1` (`k >= 3` odd, `k != 5`) and apply `of_surj`."
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T14:19:32.783707+00:00"
+    },
+    {
+      "entry_id": "HYP-0011",
+      "statement": "For every integer m >= 2, the existence of an order-(2m-1) m-near Skolem sequence with three hooks at (m, 2m, 3m) requires m >= 4: no pairing exists at m = 2 (odd-position parity obstruction on V(2) = {1, 3, 5, 7}) or at m = 3 (forced-chain obstruction from left(5) in {2, 5} isolating position 4 or 8).",
+      "status": "hypothesized",
+      "kind": "necessary",
+      "tier": "Unclassified",
+      "round_created": 2,
+      "evidence": {
+        "formal_sketch": "Prove `not_nonempty_threeHookNearSkolem_two : ¬ Nonempty (ThreeHookNearSkolemPairing 2)` and `not_nonempty_threeHookNearSkolem_three : ¬ Nonempty (ThreeHookNearSkolemPairing 3)`, hence `∀ m ≥ 2, Nonempty (ThreeHookNearSkolemPairing m) → 4 ≤ m`:\n- Case `m = 2`: `1 ∈ validDiffs 2`, so `P.left 1 ∈ validPositions 2` and `P.left 1 + 1 ∈ validPositions 2`. Unfolding `mem_validPositions_iff`, every `p ∈ validPositions 2` satisfies `p ∈ {1, 3, 5, 7}` (hence `p % 2 = 1`), contradicting `(P.left 1 + 1) % 2 = 1` by `omega`.\n- Case `m = 3`: `5 ∈ validDiffs 3`, so `P.left 5 ∈ validPositions 3` and `P.left 5 + 5 ∈ validPositions 3`, forcing `P.left 5 = 2 ∨ P.left 5 = 5` by `omega`.\n  * Subcase `P.left 5 = 2`: `{2, 7}` are occupied by `d = 5`. By `P.union_eq`, position `1 ∈ validPositions 3` must be `P.left d` or `P.right d` for some `d ∈ {1, 2, 4, 5}`; disjointness and hook-avoidance force `d = 4` with `P.left 4 = 1`, occupying `{1, 5}`. Then position `4 ∈ validPositions 3` cannot be covered by any remaining `d ∈ {1, 2}` (its neighbors `3, 5` and distance-2 neighbors `2, 6` are hooks or occupied), contradiction by `omega`.\n  * Subcase `P.left 5 = 5`: `{5, 10}` are occupied by `d = 5`. Symmetrically, covering `11 ∈ validPositions 3` forces `P.left 4 = 7` (occupying `{7, 11}`), leaving `8 ∈ validPositions 3` uncoverable by any `d ∈ {1, 2}` (`6, 9` are hooks; `7, 10` are occupied), contradiction by `omega`."
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T14:19:32.783711+00:00"
+    }
+  ],
+  "nogo_bank": [
+    {
+      "entry_id": "NOGO-0002",
+      "statement": "Small-n mirage killed by holdout: m_mod_4 <= 1",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "NearSkolem(m=6, [10,11,1,1,9,0,3,7,8,3,10,0,11,9,7...])"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T13:32:16.331780+00:00"
+    },
+    {
+      "entry_id": "NOGO-0008",
+      "statement": "Small-n mirage killed by holdout: m_mod_4 <= 1",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 2,
+      "evidence": {
+        "holdout_counterexamples": [
+          "NearSkolem(m=6, [10,11,1,1,9,0,3,7,8,3,10,0,11,9,7...])"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-17T14:10:06.744405+00:00"
+    }
+  ]
+}

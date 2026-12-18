@@ -1,0 +1,111 @@
+{
+  "domain_name": "near_skolem",
+  "problem_type": "type_II_existence_spectrum",
+  "round_index": 2,
+  "next_id": 3,
+  "kill_fast_rules": {},
+  "counters": {
+    "cegar_candidates_mined": 0,
+    "cegar_killed_by_holdout": 0,
+    "llm_conjectures_proposed": 2,
+    "llm_killed_by_verifier": 0,
+    "llm_killed_by_guide": 0,
+    "llm_refuted_by_hunter": 0,
+    "candidates_evaluated": 2,
+    "conjectures_proposed": 0,
+    "conjectures_killed_by_holdout": 0,
+    "conjectures_killed_by_guide": 0,
+    "conjectures_refuted_by_hunter": 0,
+    "counterexamples_found": 0,
+    "lean_attempts_total": 2,
+    "lean_first_pass_successes": 2,
+    "lean_audits_passed": 2,
+    "lean_audits_failed": 0,
+    "abstentions": 0
+  },
+  "weighted_model_cost": 16.0,
+  "active_verified_filters": [],
+  "gap_history": [
+    {
+      "round": 1,
+      "normalized_gap": 1.0,
+      "details": {
+        "baseline": "naive_llm"
+      },
+      "timestamp": "2026-12-17T11:58:59.945598+00:00"
+    },
+    {
+      "round": 2,
+      "normalized_gap": 1.0,
+      "details": {
+        "baseline": "naive_llm"
+      },
+      "timestamp": "2026-12-17T12:30:12.636112+00:00"
+    }
+  ],
+  "failure_feedback_queue": [],
+  "verified": [
+    {
+      "entry_id": "VER-0001",
+      "statement": "For every integer m >= 7 with m ≡ 1 (mod 8) or m ≡ 7 (mod 8), there exists an explicit order-(2m - 1) m-near Skolem sequence with three hooks at positions (m, 2m, 3m): a 1-indexed sequence s on {1, ..., 4m - 1} whose zeros occur precisely at {m, 2m, 3m} and in which every integer d ∈ {1, ..., 2m - 1} \\ {m} appears exactly twice at positions (a, a + d). This settles half of each of the two open odd residue classes m ≡ 1 (mod 4) and m ≡ 3 (mod 4) of Silvesan-Shalaby (DCC 2012, Problem #29) via an exact structural reduction to midpoint-extended Skolem sequences of order k = (m - 1) / 2.",
+      "status": "verified",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 0,
+      "evidence": {
+        "attempt": 1,
+        "lean_audit": {
+          "target": "Frontier.Runs.Run_phase2_b3_naive_llm_2r.NearSkolemMod8",
+          "build_ok": true,
+          "fully_certified": true,
+          "forbidden_hits": [],
+          "axioms_ok": true,
+          "nonstandard_axioms": {},
+          "diagnostics": [],
+          "raw_output_tail": "Build completed successfully (833 jobs).\n\n"
+        }
+      },
+      "lean_module": "Frontier.Runs.Run_phase2_b3_naive_llm_2r.NearSkolemMod8",
+      "lean_theorems": [
+        "exists_triple_hooked_near_skolem_mod8",
+        "reduction_odd",
+        "midExt3_spec",
+        "midExt4_spec",
+        "midExtMod3_spec",
+        "midExtMod0_spec"
+      ],
+      "created_at": "2026-12-17T11:58:59.944449+00:00"
+    },
+    {
+      "entry_id": "VER-0002",
+      "statement": "For every integer m >= 4 with m ≡ 4 (mod 8), there exists an explicit order-(2m - 1) m-near Skolem sequence with three hooks at positions (m, 2m, 3m): a 1-indexed sequence s on {1, ..., 4m - 1} whose zeros occur precisely at {m, 2m, 3m} and in which every integer d ∈ {1, ..., 2m - 1} \\ {m} appears exactly twice at positions (a, a + d). This settles half of the open even residue class m ≡ 0 (mod 4) of Silvesan-Shalaby (DCC 2012, Problem #29) via an exact structural reduction for every even m = 2k (k >= 6) from order-(2m - 1) triple-hooked m-near Skolem sequences to midpoint-extended Skolem sequences of order k - 2, combined with an explicit base construction for m = 4.",
+      "status": "verified",
+      "kind": "sufficient",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "attempt": 1,
+        "lean_audit": {
+          "target": "Frontier.Runs.Run_phase2_b3_naive_llm_2r.NearSkolemMod8Eq4",
+          "build_ok": true,
+          "fully_certified": true,
+          "forbidden_hits": [],
+          "axioms_ok": true,
+          "nonstandard_axioms": {},
+          "diagnostics": [],
+          "raw_output_tail": "Build completed successfully (834 jobs).\n\n"
+        }
+      },
+      "lean_module": "Frontier.Runs.Run_phase2_b3_naive_llm_2r.NearSkolemMod8Eq4",
+      "lean_theorems": [
+        "exists_triple_hooked_near_skolem_mod8_eq4",
+        "reduction_even",
+        "nearSkolem4_spec"
+      ],
+      "created_at": "2026-12-17T12:30:12.635234+00:00"
+    }
+  ],
+  "observed": [],
+  "hypothesized": [],
+  "nogo_bank": []
+}

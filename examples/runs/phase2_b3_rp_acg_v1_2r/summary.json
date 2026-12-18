@@ -1,0 +1,130 @@
+{
+  "mode": "full_loop",
+  "run_id": "phase2_b3_rp_acg_v1_2r",
+  "run_dir": "/home/tsc/mathlib4/Frontier/g-acg-lean4/runs/phase2_b3_rp_acg_v1_2r",
+  "adapter": "near_skolem",
+  "ablation": "rp_acg_v1",
+  "rounds": 2,
+  "formalization_results": [
+    {
+      "certified": true,
+      "target_module": "Frontier.Runs.Run_phase2_b3_rp_acg_v1_2r.ThreeHookMod4Eq1",
+      "target_file": "/home/tsc/mathlib4/Frontier/Runs/Run_phase2_b3_rp_acg_v1_2r/ThreeHookMod4Eq1.lean",
+      "last_exec": {
+        "abstain_reason": "",
+        "blocking_subgoal": "",
+        "exported_theorems": [
+          "exists_threeHookNearSkolem_mod_four_eq_one",
+          "exists_smallOddSubTiling",
+          "ThreeHookNearSkolemPairing.of_surj",
+          "card_validDiffs",
+          "card_validPositions"
+        ],
+        "file_path": "/home/tsc/mathlib4/Frontier/Runs/Run_phase2_b3_rp_acg_v1_2r/ThreeHookMod4Eq1.lean",
+        "notes": "Replaced `dsimp only [left5]; omega` (which unfolded `left5` to an unreduced `match` term opaque to `omega`) in `pairing5` with explicit case branches using `rw [show left5 d = v from rfl]; omega` for each of the 8 valid differences d ∈ {1,2,3,4,6,7,8,9}.",
+        "status": "implemented",
+        "target_module": "Frontier.Runs.Run_phase2_b3_rp_acg_v1_2r.ThreeHookMod4Eq1"
+      },
+      "last_audit": {
+        "target": "Frontier.Runs.Run_phase2_b3_rp_acg_v1_2r.ThreeHookMod4Eq1",
+        "build_ok": true,
+        "fully_certified": true,
+        "forbidden_hits": [],
+        "axioms_ok": true,
+        "nonstandard_axioms": {},
+        "diagnostics": [],
+        "raw_output_tail": "✔ [791/791] Built Frontier.Runs.Run_phase2_b3_rp_acg_v1_2r.ThreeHookMod4Eq1 (8.9s)\nBuild completed successfully (791 jobs).\n\n"
+      }
+    },
+    {
+      "certified": true,
+      "target_module": "Frontier.Runs.Run_phase2_b3_rp_acg_v1_2r.ThreeHookMod4Eq0",
+      "target_file": "/home/tsc/mathlib4/Frontier/Runs/Run_phase2_b3_rp_acg_v1_2r/ThreeHookMod4Eq0.lean",
+      "last_exec": {
+        "abstain_reason": "",
+        "blocking_subgoal": "",
+        "exported_theorems": [
+          "exists_smallOddSubTiling0",
+          "exists_threeHookNearSkolem_mod_four_eq_zero"
+        ],
+        "file_path": "/home/tsc/mathlib4/Frontier/Runs/Run_phase2_b3_rp_acg_v1_2r/ThreeHookMod4Eq0.lean",
+        "notes": "Implemented ThreeHookMod4Eq0.lean reusing validDiffs, validPositions, mem_validDiffs_iff, mem_validPositions_iff, ThreeHookNearSkolemPairing, and ThreeHookNearSkolemPairing.of_surj from Frontier.Runs.Run_phase2_b3_rp_acg_v1_2r.ThreeHookMod4Eq1. Proved finite base cases pairing4 and pairing8 via of_surj without native_decide, standalone normalized periodic sub-tiling theorem exists_smallOddSubTiling0 for all even k >= 6, general explicit pairing pairingGen0 for m = 2*k (k >= 6 even), and main existence theorem exists_threeHookNearSkolem_mod_four_eq_zero for all m >= 4 with m % 4 = 0. Verified all branch identities and coverage numerically across m in [4, 200] in Python and audited Lean 4.35 --wfail compliance (module/public import/@[expose] public section, ite_eq_left/ite_eq_right, no unused variables, no sorry/admit/axiom/native_decide).",
+        "status": "implemented",
+        "target_module": "Frontier.Runs.Run_phase2_b3_rp_acg_v1_2r.ThreeHookMod4Eq0"
+      },
+      "last_audit": {
+        "target": "Frontier.Runs.Run_phase2_b3_rp_acg_v1_2r.ThreeHookMod4Eq0",
+        "build_ok": true,
+        "fully_certified": true,
+        "forbidden_hits": [],
+        "axioms_ok": true,
+        "nonstandard_axioms": {},
+        "diagnostics": [],
+        "raw_output_tail": "✔ [792/792] Built Frontier.Runs.Run_phase2_b3_rp_acg_v1_2r.ThreeHookMod4Eq0 (14s)\nBuild completed successfully (792 jobs).\n\n"
+      }
+    }
+  ],
+  "model_router": {
+    "use_tiered_routing": false,
+    "total_weighted_cost": 36.0,
+    "all_inherit_equivalent_cost": 36.0,
+    "cost_savings_ratio": 0.0,
+    "calls": {
+      "router_scout": {
+        "inherit": 2
+      },
+      "inducer_refiner": {
+        "inherit": 2
+      },
+      "formalizer_concept": {
+        "inherit": 4
+      },
+      "formalizer_syntax_fix": {
+        "inherit": 1
+      }
+    }
+  },
+  "metrics": {
+    "domain_name": "near_skolem",
+    "problem_type": "type_II_existence_spectrum",
+    "rounds_completed": 2,
+    "gap_trajectory": [
+      1.0,
+      0.0
+    ],
+    "stagnant": false,
+    "mirage_rejection_precision": 0.1111,
+    "orthogonal_metrics": {
+      "holdout_cegar_kill_rate": 0.1667,
+      "verifier_guide_reject_rate": 0.0,
+      "lean_first_pass_rate": 0.5,
+      "lean_audit_pass_rate": 0.6667
+    },
+    "weighted_model_cost": 36.0,
+    "active_verified_filter_count": 2,
+    "verified_by_tier": {
+      "Unclassified": 2
+    },
+    "counters": {
+      "cegar_candidates_mined": 12,
+      "cegar_killed_by_holdout": 2,
+      "llm_conjectures_proposed": 6,
+      "llm_killed_by_verifier": 0,
+      "llm_killed_by_guide": 0,
+      "llm_refuted_by_hunter": 0,
+      "candidates_evaluated": 18,
+      "conjectures_proposed": 6,
+      "conjectures_killed_by_holdout": 2,
+      "conjectures_killed_by_guide": 0,
+      "conjectures_refuted_by_hunter": 0,
+      "counterexamples_found": 0,
+      "lean_attempts_total": 3,
+      "lean_first_pass_successes": 1,
+      "lean_audits_passed": 2,
+      "lean_audits_failed": 1,
+      "abstentions": 0
+    },
+    "verified_count": 2,
+    "nogo_count": 2
+  }
+}
