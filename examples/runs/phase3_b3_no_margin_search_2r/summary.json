@@ -1,0 +1,138 @@
+{
+  "mode": "full_loop",
+  "run_id": "phase3_b3_no_margin_search_2r",
+  "run_dir": "/home/tsc/mathlib4/Frontier/g-acg-lean4/runs/phase3_b3_no_margin_search_2r",
+  "adapter": "near_skolem",
+  "ablation": "no_margin_search",
+  "rounds": 2,
+  "formalization_results": [
+    {
+      "certified": true,
+      "target_module": "Frontier.Runs.Run_phase3_b3_no_margin_search_2r.ModFourEqOne",
+      "target_file": "/home/tsc/mathlib4/Frontier/Runs/Run_phase3_b3_no_margin_search_2r/ModFourEqOne.lean",
+      "last_exec": {
+        "abstain_reason": "",
+        "blocking_subgoal": "",
+        "exported_theorems": [
+          "IsThreeHookNearSkolem.of_leftPos_inverse",
+          "IsThreeHookNearSkolem.card_filter_eq_two",
+          "mod1_hook_zeros",
+          "mod1_eval_left_right",
+          "mod1_position_inverse",
+          "isThreeHookNearSkolem_seqMod1",
+          "exists_threeHookNearSkolem_mod_four_eq_one"
+        ],
+        "file_path": "/home/tsc/mathlib4/Frontier/Runs/Run_phase3_b3_no_margin_search_2r/ModFourEqOne.lean",
+        "notes": "Eliminated split_ifs heartbeat timeouts in mod1_eval_odd and mod1_eval_mod2 and omega failures on literal d = 2 in mod1_inv_evenLow by adding direct private branch-reduction lemmas for leftPosMod1, leftPosMod1Odd, leftPosMod1Mod2, seqMod1, seqMod1OddLow, seqMod1EvenLow, and seqMod1High, and rewriting mod1_eval_* and mod1_inv_* to dispatch each branch deterministically with rw + all_goals omega.",
+        "status": "implemented",
+        "target_module": "Frontier.Runs.Run_phase3_b3_no_margin_search_2r.ModFourEqOne"
+      },
+      "last_audit": {
+        "target": "Frontier.Runs.Run_phase3_b3_no_margin_search_2r.ModFourEqOne",
+        "build_ok": true,
+        "fully_certified": true,
+        "forbidden_hits": [],
+        "axioms_ok": true,
+        "nonstandard_axioms": {},
+        "diagnostics": [],
+        "raw_output_tail": "✔ [791/791] Built Frontier.Runs.Run_phase3_b3_no_margin_search_2r.ModFourEqOne (11s)\nBuild completed successfully (791 jobs).\n\n"
+      }
+    },
+    {
+      "certified": true,
+      "target_module": "Frontier.Runs.Run_phase3_b3_no_margin_search_2r.ModFourEqZero",
+      "target_file": "/home/tsc/mathlib4/Frontier/Runs/Run_phase3_b3_no_margin_search_2r/ModFourEqZero.lean",
+      "last_exec": {
+        "abstain_reason": "",
+        "blocking_subgoal": "",
+        "exported_theorems": [
+          "mod0_hook_zeros",
+          "mod0_eval_left_right",
+          "mod0_position_inverse",
+          "isThreeHookNearSkolem_seqMod0",
+          "exists_threeHookNearSkolem_mod_four_eq_zero"
+        ],
+        "file_path": "/home/tsc/mathlib4/Frontier/Runs/Run_phase3_b3_no_margin_search_2r/ModFourEqZero.lean",
+        "notes": "Implemented the zero-exception explicit construction for m ≡ 0 (mod 4) (m = 4t, t ≥ 1) reusing IsThreeHookNearSkolem and IsThreeHookNearSkolem.of_leftPos_inverse from ModFourEqOne. Uses modular helpers (leftPosMod0Odd, leftPosMod0, seqMod0Low, seqMod0I3, seqMod0I4, seqMod0) and dedicated ite_eq_left/ite_eq_right + omega branch evaluator lemmas with zero sorry/admit/axiom/native_decide. Note: local sandbox lake invocation failed due to read-only /home/tsc/.elan, so final compilation relies on LeanAuditor as instructed; all formulas were verified under Nat truncated subtraction for t = 1..30 and all proof branches audited line-by-line against Lean 4.35 --wfail rules.",
+        "status": "implemented",
+        "target_module": "Frontier.Runs.Run_phase3_b3_no_margin_search_2r.ModFourEqZero"
+      },
+      "last_audit": {
+        "target": "Frontier.Runs.Run_phase3_b3_no_margin_search_2r.ModFourEqZero",
+        "build_ok": true,
+        "fully_certified": true,
+        "forbidden_hits": [],
+        "axioms_ok": true,
+        "nonstandard_axioms": {},
+        "diagnostics": [],
+        "raw_output_tail": "✔ [792/792] Built Frontier.Runs.Run_phase3_b3_no_margin_search_2r.ModFourEqZero (11s)\nBuild completed successfully (792 jobs).\n\n"
+      }
+    }
+  ],
+  "model_router": {
+    "use_tiered_routing": true,
+    "total_weighted_cost": 35.0,
+    "all_inherit_equivalent_cost": 44.0,
+    "cost_savings_ratio": 0.2045,
+    "calls": {
+      "router_scout": {
+        "inherit": 2
+      },
+      "guide_filter": {
+        "flash": 2
+      },
+      "inducer_refiner": {
+        "inherit": 2
+      },
+      "formalizer_concept": {
+        "inherit": 4
+      },
+      "formalizer_syntax_fix": {
+        "flash": 1
+      }
+    }
+  },
+  "metrics": {
+    "domain_name": "near_skolem",
+    "problem_type": "type_II_existence_spectrum",
+    "rounds_completed": 2,
+    "gap_trajectory": [
+      1.0,
+      0.0
+    ],
+    "stagnant": false,
+    "mirage_rejection_precision": 0.1667,
+    "orthogonal_metrics": {
+      "holdout_cegar_kill_rate": 0.1667,
+      "verifier_guide_reject_rate": 0.3333,
+      "lean_first_pass_rate": 0.5,
+      "lean_audit_pass_rate": 0.6667
+    },
+    "weighted_model_cost": 35.0,
+    "active_verified_filter_count": 2,
+    "verified_by_tier": {
+      "Tier A": 2
+    },
+    "counters": {
+      "cegar_candidates_mined": 12,
+      "cegar_killed_by_holdout": 2,
+      "llm_conjectures_proposed": 6,
+      "llm_killed_by_verifier": 1,
+      "llm_killed_by_guide": 1,
+      "llm_refuted_by_hunter": 0,
+      "candidates_evaluated": 18,
+      "conjectures_proposed": 5,
+      "conjectures_killed_by_holdout": 2,
+      "conjectures_killed_by_guide": 1,
+      "conjectures_refuted_by_hunter": 0,
+      "counterexamples_found": 0,
+      "lean_attempts_total": 3,
+      "lean_first_pass_successes": 1,
+      "lean_audits_passed": 2,
+      "lean_audits_failed": 1,
+      "abstentions": 0
+    },
+    "verified_count": 2,
+    "nogo_count": 2
+  }
+}

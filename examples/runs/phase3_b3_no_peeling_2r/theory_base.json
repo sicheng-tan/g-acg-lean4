@@ -1,0 +1,751 @@
+{
+  "domain_name": "near_skolem",
+  "problem_type": "type_II_existence_spectrum",
+  "round_index": 2,
+  "next_id": 13,
+  "kill_fast_rules": {
+    "kill_fast_test": "Two-tier O(m) falsification gate before any Lean formalization or promotion: (1) Spectrum-filter gate: evaluate any proposed necessary/sufficient predicate across training scales m in {2, 3, 4, 5}, holdout m = 6, and all four mod-4 residue classes m in {7, 8, 9, 10, 11, 12}; immediately kill any predicate that accepts m in {2, 3} or rejects any m >= 4 (catching holdout mirages such as m_mod_4 <= 1 at m = 6). (2) Constructive witness-family gate: for any proposed explicit pair-list construction P(m), test the first 4 values of each targeted mod-4 class (up to m <= 40) and assert: (a) |P(m)| = 2m - 2 with 1 <= a < b <= 4m - 1 for all (a, b) in P(m), (b) no endpoint in {m, 2m, 3m}, (c) flattened endpoints have cardinality 4m - 4 and equal {1,...,4m-1} \\ {m, 2m, 3m} with zero duplicates, and (d) differences {b - a} have cardinality 2m - 2 and equal {1,...,2m-1} \\ {m} with zero duplicates. Any violation kills the candidate immediately.",
+    "upgrade_trigger": "Promote to active sufficient filter / Tier A Lean theorem when: (1) for spectrum filters, the predicate (specifically m >= 4 / m_ge_4) achieves 100% precision and 100% recall on train m in {2, 3, 4, 5} and holdout m = 6 (reducing train and holdout residuals from 1 to 0 and normalized_gap to 0.0) backed by VER-0007; or (2) for any new constructive family, unified non-peeling proof, or sequence-array equivalence theorem (bridging List (Nat x Nat) pair partitions to 1-indexed sequences with hooks at m, 2m, 3m), the construction passes the Kill-Fast gate for all m <= 40, admits a closed-form surjectivity/cardinality proof via IsThreeHookedNearSkolem.of_length_and_surj, and compiles cleanly under lake build with zero sorry and standard axioms only.",
+    "downgrade_trigger": "Immediately reject/downgrade to nogo_bank if: (1) a candidate spectrum filter produces any false positive on m in {2, 3} or any false negative on m in {4, 5, 6} (specifically forbidding re-proposing mod-4-restricted small-n mirages like m_mod_4 <= 1 already killed in NOGO-0002/NOGO-0009); (2) a candidate explicit pair-partition construction P(m) exhibits any endpoint collision, hook hit in {m, 2m, 3m}, missing difference, or negative margin on any m <= 40 (cf. NOGO-0003/NOGO-0010 invalid witnesses at m = 7); or (3) a Lean formalization attempt stalls for >= 2 consecutive failed audits, introduces sorry/nonstandard axioms, or duplicates VER-0007 without closing the executable filter gap or proving a strictly stronger/cleaner theorem."
+  },
+  "counters": {
+    "cegar_candidates_mined": 12,
+    "cegar_killed_by_holdout": 2,
+    "llm_conjectures_proposed": 6,
+    "llm_killed_by_verifier": 0,
+    "llm_killed_by_guide": 2,
+    "llm_refuted_by_hunter": 0,
+    "candidates_evaluated": 18,
+    "conjectures_proposed": 4,
+    "conjectures_killed_by_holdout": 2,
+    "conjectures_killed_by_guide": 2,
+    "conjectures_refuted_by_hunter": 0,
+    "counterexamples_found": 120,
+    "lean_attempts_total": 4,
+    "lean_first_pass_successes": 0,
+    "lean_audits_passed": 2,
+    "lean_audits_failed": 2,
+    "abstentions": 0
+  },
+  "weighted_model_cost": 36.0,
+  "active_verified_filters": [
+    {
+      "entry_id": "VER-0007",
+      "kind": "sufficient",
+      "name": "Frontier.Runs.Run_phase3_b3_no_peeling_2r.ThreeHookedSpectrum",
+      "python_predicate": "def check(ev):\n    m = ev.get(\"scale\")\n    if m is None:\n        m = ev.get(\"features\", {}).get(\"m\", 0)\n    if not isinstance(m, int) or m < 4:\n        return False\n    pairs = []\n    r = m % 4\n    if r == 0:\n        k = m // 4\n        for i in range(2 * k - 1):\n            pairs.append((m - 1 - i, m + 1 + i))\n        for i in range(2 * k, 4 * k - 1):\n            pairs.append((m - 1 - i, m + 1 + i))\n        pairs.append((2 * k, 10 * k - 1))\n        pairs.append((6 * k, 14 * k - 3))\n        if k == 1:\n            pairs.extend([(14, 15), (10, 13)])\n        else:\n            pairs.append((4 * m - 2, 4 * m - 1))\n            pairs.append((3 * m - 4, 3 * m - 1))\n            pairs.append((3 * m - 2, 4 * m - 3))\n            for i in range(2 * k - 2):\n                pairs.append((2 * m + 1 + i, 4 * m - 4 - i))\n            for j in range(k - 2):\n                cur = 2 * k - 2 * j\n                pairs.append((3 * m - (cur - 1), 3 * m + (cur - 2)))\n                pairs.append((3 * m - cur, 3 * m + (cur - 5)))\n            pairs.append((3 * m - 3, 3 * m + 2))\n    elif r == 1:\n        k = (m - 1) // 4\n        for i in range(2 * k):\n            pairs.append((m - 2 - 2 * i, m + 2 + 2 * i))\n        pairs.append((2, 2 * m + 1))\n        pairs.append((m + 3, 3 * m - 1))\n        if k == 1:\n            pairs.append((4, 6))\n        else:\n            for i in range(k - 1):\n                pairs.append((4 + 2 * i, 8 * k - 2 - 2 * i))\n            pairs.append((4 * k + 2, 8 * k))\n            pairs.append((2 * k + 2, 2 * k + 4))\n            for i in range(k - 2):\n                pairs.append((4 * k - 2 * i, 4 * k + 6 + 2 * i))\n        for i in range(2 * k - 1):\n            pairs.append((3 * m - 2 - i, 3 * m + 1 + i))\n        for i in range(2 * k - 1):\n            pairs.append((10 * k + 2 - i, 14 * k + 5 + i))\n        pairs.append((14 * k + 3, 14 * k + 4))\n    elif r == 2:\n        k = (m - 2) // 4\n        for i in range(2 * k + 1):\n            if i != k:\n                pairs.append((m - 1 - 2 * i, m + 1 + 2 * i))\n        for i in range(2 * k):\n            if i != k - 1:\n                pairs.append((m - 2 - 2 * i, m + 2 + 2 * i))\n        pairs.append((2 * k + 1, 2 * k + 2))\n        pairs.append((6 * k + 2, 14 * k + 5))\n        pairs.append((6 * k + 3, 10 * k + 3))\n        if k == 1:\n            for i in range(4):\n                pairs.append((3 * m - 1 - i, 3 * m + 2 + i))\n        else:\n            for i in range(2 * k - 2):\n                pairs.append((2 * m + 1 + i, 4 * m - 2 - i))\n            pairs.append((3 * m - 4, 4 * m - 1))\n            pairs.append((5 * m // 2 - 1, 7 * m // 2))\n            pairs.append((5 * m // 2, 7 * m // 2 - 1))\n            M = 2 * k + 1\n            q = (M - 5) // 4\n            for j in range(q):\n                cur = M - 4 * j\n                pairs.append((3 * m - (cur - 4), 3 * m + (cur + 1)))\n                pairs.append((3 * m - (cur - 1), 3 * m + (cur - 4)))\n                pairs.append((3 * m - (cur - 2), 3 * m + (cur - 5)))\n                pairs.append((3 * m - (cur - 3), 3 * m + (cur - 6)))\n            remM = M - 4 * q\n            if remM == 5:\n                for a, b in [(-2, 1), (-3, 2), (-1, 6)]:\n                    pairs.append((3 * m + a, 3 * m + b))\n            else:\n                for a, b in [(-2, 1), (-1, 4), (-5, 2), (-6, 3), (-3, 8)]:\n                    pairs.append((3 * m + a, 3 * m + b))\n    else:\n        k = (m - 3) // 4\n        if m == 7:\n            pairs = [\n                (6, 8), (5, 9), (4, 10), (2, 12), (1, 13),\n                (3, 16), (11, 19),\n                (24, 25), (20, 23), (17, 22), (18, 27), (15, 26),\n            ]\n        else:\n            for i in range(2 * k + 1):\n                pairs.append((m - 2 - 2 * i, m + 2 + 2 * i))\n            pairs.append((2, 2 * m + 1))\n            pairs.append((4 * k + 4, 12 * k + 6))\n            for i in range(k):\n                pairs.append((4 + 2 * i, 8 * k + 2 - 2 * i))\n            pairs.append((4 * k + 6, 8 * k + 4))\n            pairs.append((2 * k + 4, 2 * k + 6))\n            for i in range(k - 2):\n                pairs.append((4 * k + 2 - 2 * i, 4 * k + 8 + 2 * i))\n            for i in range(2 * k):\n                pairs.append((2 * m + 2 + i, 4 * m - 1 - i))\n            if m == 11:\n                pairs.extend([(31, 32), (35, 38), (34, 39), (29, 36), (28, 37)])\n            else:\n                L = 2 * k + 1\n                pairs.append((3 * m + L - 1, 3 * m + L))\n                remL = 6 + (L - 6) % 3\n                q = (L - remL) // 3\n                for j in range(q):\n                    cur = L - 3 * j\n                    pairs.append((3 * m - (cur - 2), 3 * m + (cur + 1)))\n                    pairs.append((3 * m - cur, 3 * m + (cur - 3)))\n                    pairs.append((3 * m - (cur - 1), 3 * m + (cur - 4)))\n                base = {\n                    6: [(-2, 1), (-1, 4), (-5, 2), (-6, 3), (-4, 7)],\n                    7: [(-1, 2), (-4, 1), (-2, 5), (-6, 3), (-7, 4), (-5, 8)],\n                    8: [(-2, 1), (-1, 4), (-4, 3), (-7, 2), (-5, 6), (-8, 5), (-6, 9)],\n                }\n                for a, b in base[remL]:\n                    pairs.append((3 * m + a, 3 * m + b))\n    hooks = {m, 2 * m, 3 * m}\n    used = set()\n    diffs = set()\n    for a, b in pairs:\n        if not (1 <= a < b <= 4 * m - 1):\n            return False\n        if a in hooks or b in hooks or a in used or b in used:\n            return False\n        used.add(a)\n        used.add(b)\n        d = b - a\n        if d == m or d < 1 or d > 2 * m - 1 or d in diffs:\n            return False\n        diffs.add(d)\n    return len(used) == 4 * m - 4 and len(diffs) == 2 * m - 2",
+      "round_registered": 1
+    },
+    {
+      "entry_id": "VER-0012",
+      "kind": "sufficient",
+      "name": "Frontier.Runs.Run_phase3_b3_no_peeling_2r.ThreeHookedSequenceEquiv",
+      "python_predicate": "def check(ev):\n    feats = ev.get(\"features\") or {}\n    m = feats.get(\"m\", ev.get(\"scale\", 0))\n    if m is None:\n        return False\n    return int(m) >= 4",
+      "round_registered": 2
+    }
+  ],
+  "gap_history": [
+    {
+      "round": 1,
+      "normalized_gap": 1.0,
+      "details": {
+        "largest_train_scale": 5,
+        "holdout_scale": 6,
+        "train_residual_count": 1,
+        "holdout_residual_count": 1,
+        "active_sufficient_filters": 0
+      },
+      "timestamp": "2026-12-18T06:09:37.922728+00:00"
+    },
+    {
+      "round": 2,
+      "normalized_gap": 1.0,
+      "details": {
+        "largest_train_scale": 5,
+        "holdout_scale": 6,
+        "train_residual_count": 1,
+        "holdout_residual_count": 1,
+        "active_sufficient_filters": 0
+      },
+      "timestamp": "2026-12-18T07:07:24.197798+00:00"
+    }
+  ],
+  "failure_feedback_queue": [
+    {
+      "round": 1,
+      "timestamp": "2026-12-18T07:04:48.213941+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 1,
+      "target_module": "Frontier.Runs.Run_phase3_b3_no_peeling_2r.ThreeHookedSpectrum",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/Runs/Run_phase3_b3_no_peeling_2r/ThreeHookedSpectrum.lean",
+          "line": 120,
+          "kind": "other",
+          "message": "[error] Type mismatch",
+          "stuck_goal": "  List.toFinset_card_le\nhas type\n  ∀ (l : List ?m.238), l.toFinset.card ≤ l.length\nbut is expected to have type\n  E.toFinset.card ≤ E.length",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase3_b3_no_peeling_2r/ThreeHookedSpectrum.lean",
+          "line": 135,
+          "kind": "other",
+          "message": "[error] Type mismatch",
+          "stuck_goal": "  List.toFinset_card_le\nhas type\n  ∀ (l : List ?m.341), l.toFinset.card ≤ l.length\nbut is expected to have type\n  D.toFinset.card ≤ D.length",
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase3_b3_no_peeling_2r/ThreeHookedSpectrum.lean",
+          "line": 254,
+          "kind": "other",
+          "message": "[error] No goals to be solved",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase3_b3_no_peeling_2r/ThreeHookedSpectrum.lean",
+          "line": 273,
+          "kind": "other",
+          "message": "[error] `dsimp` made no progress",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase3_b3_no_peeling_2r/ThreeHookedSpectrum.lean",
+          "line": 352,
+          "kind": "other",
+          "message": "[error] No goals to be solved",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "timestamp": "2026-12-18T07:34:46.588805+00:00",
+      "source": "lean_auditor_failure",
+      "attempt": 1,
+      "target_module": "Frontier.Runs.Run_phase3_b3_no_peeling_2r.ThreeHookedSequenceEquiv",
+      "build_ok": false,
+      "forbidden_hits": [],
+      "nonstandard_axioms": {},
+      "diagnostics": [
+        {
+          "file_path": "Frontier/Runs/Run_phase3_b3_no_peeling_2r/ThreeHookedSequenceEquiv.lean",
+          "line": 301,
+          "kind": "other",
+          "message": "[error] Unknown identifier `h`",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase3_b3_no_peeling_2r/ThreeHookedSequenceEquiv.lean",
+          "line": 341,
+          "kind": "other",
+          "message": "[error] Unknown identifier `a`",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase3_b3_no_peeling_2r/ThreeHookedSequenceEquiv.lean",
+          "line": 342,
+          "kind": "other",
+          "message": "[error] Unknown identifier `b`",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase3_b3_no_peeling_2r/ThreeHookedSequenceEquiv.lean",
+          "line": 474,
+          "kind": "other",
+          "message": "[error] Unknown identifier `h`",
+          "stuck_goal": null,
+          "suggested_split": "prove_or_disprove_subgoal"
+        },
+        {
+          "file_path": "Frontier/Runs/Run_phase3_b3_no_peeling_2r/ThreeHookedSequenceEquiv.lean",
+          "line": 495,
+          "kind": "other",
+          "message": "[error] Unknown identifier `h`",
+          "stuck_goal": "Some required targets logged failures:\n- Frontier.Runs.Run_phase3_b3_no_peeling_2r.ThreeHookedSequenceEquiv",
+          "suggested_split": "prove_or_disprove_subgoal"
+        }
+      ]
+    }
+  ],
+  "verified": [
+    {
+      "entry_id": "VER-0007",
+      "statement": "Complete Existence Spectrum Theorem for Problem #29 (Silvesan-Shalaby DCC 2012): An order-(2m-1) m-near Skolem sequence with three hooks at (m, 2m, 3m) exists if and only if m >= 4. Sufficiency holds for ALL m >= 4 via four explicit O(1)-block affine ladder constructions partitioning {1,...,4m-1}\\{m,2m,3m} into 2m-2 pairs realizing {1,...,2m-1}\\{m}: (a) m == 0 (mod 4), m >= 4 (CONJ-0001); (b) m == 1 (mod 4), m >= 5 (CONJ-0002); (c) m == 2 (mod 4), m >= 6 via dual-parity B0 u B1 ladders + (2k+1,2k+2) + crossing pairs (6k+2,14k+5), (6k+3,10k+3) + stride-4 core-peeling in B2 u B3; and (d) m == 3 (mod 4), m >= 7 via B0 u B1 parity splitting with crossing pairs (2,2m+1), (4k+4,12k+6) + upper ladder (2m+2+i, 4m-1-i) + stride-3 core-peeling in B2 u B3 (with explicit base cases m = 7, 11).",
+      "status": "verified",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 1,
+      "evidence": {
+        "conjecture_id": "CONJ-0003",
+        "attempts": 2,
+        "lean_audit": {
+          "target": "Frontier.Runs.Run_phase3_b3_no_peeling_2r.ThreeHookedSpectrum",
+          "build_ok": true,
+          "fully_certified": true,
+          "forbidden_hits": [],
+          "axioms_ok": true,
+          "nonstandard_axioms": {},
+          "diagnostics": [],
+          "raw_output_tail": "✔ [791/791] Built Frontier.Runs.Run_phase3_b3_no_peeling_2r.ThreeHookedSpectrum (14s)\nBuild completed successfully (791 jobs).\n\n"
+        },
+        "notes": "Fixed all reported errors: (1) passed explicit list arguments `E` and `D` to `List.toFinset_card_le` in `IsThreeHookedNearSkolem.of_length_and_surj`; (2) removed redundant `omega` after `simp only [List.length_cons, List.length_nil]` and redundant `dsimp only` in `coreC0Step_spec`, `coreQStep_spec`, and `coreSStep_spec`; (3) removed the extra `hne` argument in the recursive call `ih hrs hp' hq'` in `nodup_flatMap_pair_disjoint`; (4) eliminated the `omega` heartbeat timeout in `not_exists_three` by extracting single-variable/single-pair helper lemmas (`pos3_mem_cases`, `pair3_diff_mod1`, `pair3_diff_mod2`) and clearing disequality hypotheses before the final `omega`."
+      },
+      "lean_module": "Frontier.Runs.Run_phase3_b3_no_peeling_2r.ThreeHookedSpectrum",
+      "lean_theorems": [
+        "Frontier.NearSkolem.exists_threeHookedNearSkolem_of_four_le",
+        "Frontier.NearSkolem.exists_threeHookedNearSkolem_iff"
+      ],
+      "created_at": "2026-12-18T07:07:24.174954+00:00"
+    },
+    {
+      "entry_id": "VER-0012",
+      "statement": "Exact Executable Existence Spectrum & Sequence-Array Equivalence Theorem (Problem #29, Silvesan-Shalaby DCC 2012): For all m >= 2, an order-(2m-1) m-near Skolem sequence S of length 4m-1 with three hooks at 1-indexed positions (m, 2m, 3m) (zeros strictly at m, 2m, 3m, and each d in {1,...,2m-1}\\{m} occurring at exactly two 1-indexed positions at separation d) exists if and only if m >= 4. Moreover, this canonical 1-indexed sequence predicate is formally equivalent (<->) to the pair-partition predicate IsThreeHookedNearSkolem of VER-0007, certifying m >= 4 as the exact sufficient-and-necessary executable spectrum filter.",
+      "status": "verified",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 2,
+      "evidence": {
+        "conjecture_id": "CONJ-R2-01",
+        "attempts": 2,
+        "lean_audit": {
+          "target": "Frontier.Runs.Run_phase3_b3_no_peeling_2r.ThreeHookedSequenceEquiv",
+          "build_ok": true,
+          "fully_certified": true,
+          "forbidden_hits": [],
+          "axioms_ok": true,
+          "nonstandard_axioms": {},
+          "diagnostics": [],
+          "raw_output_tail": "✔ [793/793] Built Frontier.Runs.Run_phase3_b3_no_peeling_2r.ThreeHookedSequenceEquiv (1.2s)\nBuild completed successfully (793 jobs).\n\n"
+        },
+        "notes": "Fixed all five unknown-identifier errors in ThreeHookedSequenceEquiv.lean: preserved the hypothesis `h` as `hP` before `obtain` in `pairsToSeq_spec` and `seqToPairs_pairsToSeq_toFinset` (lines 259, 302, 454, 478, 499), and replaced `rcases hx with rfl | rfl` in `filter_idxs_eq_pair` (lines 341-345) with `rcases hx with hxa | hxb` followed by `rw [hxa]` / `rw [hxb]` so `a` and `b` remain in scope."
+      },
+      "lean_module": "Frontier.Runs.Run_phase3_b3_no_peeling_2r.ThreeHookedSequenceEquiv",
+      "lean_theorems": [
+        "Frontier.NearSkolem.pairsToSeq_spec",
+        "Frontier.NearSkolem.seqToPairs_spec",
+        "Frontier.NearSkolem.pairsToSeq_seqToPairs",
+        "Frontier.NearSkolem.seqToPairs_pairsToSeq_toFinset",
+        "Frontier.NearSkolem.exists_threeHookedNearSkolemSeq_iff_pairs",
+        "Frontier.NearSkolem.exists_threeHookedNearSkolemSeq_iff"
+      ],
+      "created_at": "2026-12-18T07:36:34.401898+00:00"
+    }
+  ],
+  "observed": [
+    {
+      "entry_id": "OBS-0001",
+      "statement": "Scale reconnaissance on [2, 3, 4, 5] (holdout 6): largest train n=5 has 1/1 positives, residual=1 (coverage=0.0%).",
+      "status": "observed",
+      "kind": "threshold",
+      "tier": "Unclassified",
+      "round_created": 1,
+      "evidence": {
+        "scale_summaries": {
+          "2": {
+            "scale": 2,
+            "canonical_count": 1,
+            "target_positive_count": 0,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 0,
+              "covered_by_thm31": 0
+            }
+          },
+          "3": {
+            "scale": 3,
+            "canonical_count": 1,
+            "target_positive_count": 0,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 0,
+              "covered_by_thm31": 0
+            }
+          },
+          "4": {
+            "scale": 4,
+            "canonical_count": 1,
+            "target_positive_count": 1,
+            "residual_count": 1,
+            "coverage_rate": 0.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 1,
+              "covered_by_thm31": 0
+            }
+          },
+          "5": {
+            "scale": 5,
+            "canonical_count": 1,
+            "target_positive_count": 1,
+            "residual_count": 1,
+            "coverage_rate": 0.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 1,
+              "covered_by_thm31": 0
+            }
+          },
+          "6": {
+            "scale": 6,
+            "canonical_count": 1,
+            "target_positive_count": 1,
+            "residual_count": 1,
+            "coverage_rate": 0.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 1,
+              "covered_by_thm31": 1
+            }
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T06:09:37.922751+00:00"
+    },
+    {
+      "entry_id": "OBS-0008",
+      "statement": "Scale reconnaissance on [2, 3, 4, 5] (holdout 6): largest train n=5 has 1/1 positives, residual=1 (coverage=0.0%).",
+      "status": "observed",
+      "kind": "threshold",
+      "tier": "Unclassified",
+      "round_created": 2,
+      "evidence": {
+        "scale_summaries": {
+          "2": {
+            "scale": 2,
+            "canonical_count": 1,
+            "target_positive_count": 0,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 0,
+              "covered_by_thm31": 0
+            }
+          },
+          "3": {
+            "scale": 3,
+            "canonical_count": 1,
+            "target_positive_count": 0,
+            "residual_count": 0,
+            "coverage_rate": 1.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 0,
+              "covered_by_thm31": 0
+            }
+          },
+          "4": {
+            "scale": 4,
+            "canonical_count": 1,
+            "target_positive_count": 1,
+            "residual_count": 1,
+            "coverage_rate": 0.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 1,
+              "covered_by_thm31": 0
+            }
+          },
+          "5": {
+            "scale": 5,
+            "canonical_count": 1,
+            "target_positive_count": 1,
+            "residual_count": 1,
+            "coverage_rate": 0.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 1,
+              "covered_by_thm31": 0
+            }
+          },
+          "6": {
+            "scale": 6,
+            "canonical_count": 1,
+            "target_positive_count": 1,
+            "residual_count": 1,
+            "coverage_rate": 0.0,
+            "covered_breakdown": {},
+            "secondary_counts": {
+              "valid_sequence": 1,
+              "covered_by_thm31": 1
+            }
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T07:07:24.197828+00:00"
+    }
+  ],
+  "hypothesized": [
+    {
+      "entry_id": "HYP-0004",
+      "statement": "For every integer m == 0 (mod 4) with m >= 4 (m = 4k, k >= 1), there exists an order-(2m-1) m-near Skolem sequence with three hooks at (m, 2m, 3m), realized explicitly by the following O(1)-block affine pair partition of {1,...,4m-1}\\{m,2m,3m}:\n(1) Even-difference ladders in (B0 u B1)\\{2k, 6k}: (m-1-i, m+1+i) for i in {0,...,2k-2} u {2k,...,4k-2} [diffs {2,4,...,2m-2}\\{m}];\n(2) Two hook-2m crossing pairs: (2k, 10k-1) [diff 2m-1] and (6k, 14k-3) [diff 2m-3];\n(3) Odd-difference packing of (B2 u B3)\\{10k-1, 14k-3} for diffs {1,3,...,2m-5}:\n  - for k = 1 (m = 4): (14,15), (10,13);\n  - for all k >= 2 (m >= 8): upper ladder (2m+1+i, 4m-4-i) for 0 <= i <= 2k-3 [diffs m+1,...,2m-5]; two stride-2 peeling ladders (10k+1+2j, 14k-2-2j) and (10k+2j, 14k-5-2j) for 0 <= j <= k-3 [diffs 7,9,...,m-3]; and four singleton pairs (4m-2, 4m-1) [diff 1], (3m-4, 3m-1) [diff 3], (3m-3, 3m+2) [diff 5], (3m-2, 4m-3) [diff m-1].",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 1,
+      "evidence": {
+        "formal_sketch": "In Lean 4, define the explicit pair list `pairsMod0 (k : Nat) : List (Nat × Nat)` for `m = 4*k`, `k >= 2` (with `k = 1` discharged by `decide`) as the concatenation of 5 linear `List.range` blocks and 6 explicit pairs:\n- `L1 = (List.range (2*k - 1)).map (fun i => (4*k - 1 - i, 4*k + 1 + i))` (endpoints `[2*k+1..4*k-1]` and `[4*k+1..6*k-1]`, diffs `{2,4,...,4*k-2}`)\n- `L2 = (List.range (2*k - 1)).map (fun i => (2*k - 1 - i, 6*k + 1 + i))` (endpoints `[1..2*k-1]` and `[6*k+1..8*k-1]`, diffs `{4*k+2,4*k+4,...,8*k-2}`)\n- Crossing pairs `[(2*k, 10*k - 1), (6*k, 14*k - 3)]` (diffs `8*k - 1 = 2m-1`, `8*k - 3 = 2m-3`)\n- `L3 = (List.range (2*k - 2)).map (fun i => (8*k + 1 + i, 16*k - 4 - i))` (endpoints `[8*k+1..10*k-2]` and `[14*k-1..16*k-4]`, diffs `{4*k+1,4*k+3,...,8*k-5}`)\n- `L4 = (List.range (k - 2)).map (fun j => (10*k + 1 + 2*j, 14*k - 2 - 2*j))` (odd indices in `[10*k+1..12*k-5]`, even indices in `[12*k+4..14*k-2]`, diffs `{4*k-3,4*k-7,...,9}`)\n- `L5 = (List.range (k - 2)).map (fun j => (10*k + 2*j, 14*k - 5 - 2*j))` (even indices in `[10*k..12*k-6]`, odd indices in `[12*k+1..14*k-5]`, diffs `{4*k-5,4*k-9,...,7}`)\n- Singletons `[(16*k-2, 16*k-1), (12*k-4, 12*k-1), (12*k-2, 16*k-3), (12*k-3, 12*k+2)]` (diffs `1, 3, 4*k-1, 5`).\nEach block's left/right endpoint images and difference images are disjoint linear intervals/parity-slices, so membership, nodup, hook-avoidance, and bijection onto `{1..16*k-1}\\{4*k,8*k,12*k}` and `{1..8*k-1}\\{4*k}` discharge completely by `omega` + elementary `Finset.card` / `List.Nodup` lemmas.",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.9,
+          "conjecture_id": "CONJ-0001",
+          "literature_note": "Local corpus returned no grounding hits ([]). According to the Problem #29 specification (Silvesan-Shalaby, DCC 2012), only m == 2 (mod 4), m >= 6 is classically known; the residue class m == 0 (mod 4), m >= 4 is open.",
+          "rationale": "Stage 3.5 verification passed (sound_sufficient, FP=0 on both train and holdout; TP=1 at m=4, TN=2 at m=2,3). Independent execution of the Python predicate confirms valid partitions and difference bijections for all m = 4..204 (m == 0 mod 4). The construction is a clean O(1)-block affine ladder decomposition with a single k=1 base case and no trivial reformulation or reward hacking.",
+          "relevance_score": 0.85,
+          "tier": "Tier A",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-0001",
+          "kind": "sufficient",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_sufficient",
+          "train": {
+            "total": 4,
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "residual_covered": 1,
+            "residual_total": 2,
+            "residual_coverage_gain": 0.5,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [
+              "NearSkolem(m=5, [8,9,1,1,0,2,7,2,8,0,9,6,4,7,0...])"
+            ],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 1,
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 1,
+            "residual_covered": 0,
+            "residual_total": 0,
+            "residual_coverage_gain": 0.0,
+            "negative_pruning_rate": 0.0,
+            "false_positives": [],
+            "false_negatives": [
+              "NearSkolem(m=6, [10,11,1,1,9,0,3,7,8,3,10,0,11,9,7...])"
+            ],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T06:38:36.373482+00:00"
+    },
+    {
+      "entry_id": "HYP-0005",
+      "statement": "For every integer m == 1 (mod 4) with m >= 5 (m = 4k+1, k >= 1), there exists an order-(2m-1) m-near Skolem sequence with three hooks at (m, 2m, 3m), realized explicitly by the following O(1)-block affine pair partition of {1,...,4m-1}\\{m,2m,3m}:\n(1) Odd-position ladder in B0 u B1: (m-2-2i, m+2+2i) for 0 <= i <= 2k-1 [all diffs == 0 mod 4: 4,8,...,8k];\n(2) Two hook-2m crossing pairs: (2, 2m+1) [diff 2m-1] and (m+3, 3m-1) [diff 2m-4];\n(3) Even-position packing of (B0\\{2}) u (B1\\{m+3}) for remaining diffs == 2 (mod 4):\n  - for k = 1 (m = 5): (4, 6) [diff 2];\n  - for all k >= 2 (m >= 9): (4+2i, 8k-2-2i) for 0 <= i <= k-2 [diffs 4k+2,4k+6,...,8k-6], (4k-2i, 4k+6+2i) for 0 <= i <= k-3 [diffs 6,10,...,4k-6], plus (4k+2, 8k) [diff 4k-2] and (2k+2, 2k+4) [diff 2];\n(4) Odd-difference packing of (B2 u B3)\\{2m+1, 3m-1}: lower ladder (3m-2-i, 3m+1+i) for 0 <= i <= 2k-2 [diffs 3,5,...,m-2], upper ladder (10k+2-i, 14k+5+i) for 0 <= i <= 2k-2 [diffs m+2,m+4,...,2m-3], and middle pair (14k+3, 14k+4) [diff 1].",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 1,
+      "evidence": {
+        "formal_sketch": "In Lean 4, define `pairsMod1 (k : Nat) : List (Nat × Nat)` for `m = 4*k + 1`, `k >= 2` (with `k = 1` by `decide`) as 5 linear `List.range` ladders + 5 singletons:\n- `O1 = (List.range (2*k)).map (fun i => (4*k - 1 - 2*i, 4*k + 3 + 2*i))` (all odd positions in `B0 u B1`, diffs `{4,8,...,8*k}`)\n- Crossing pairs `[(2, 8*k + 3), (4*k + 4, 12*k + 2)]` (diffs `8*k + 1 = 2m-1`, `8*k - 2 = 2m-4`)\n- `E1 = (List.range (k - 1)).map (fun i => (4 + 2*i, 8*k - 2 - 2*i))` (even positions `[4..2*k]` and `[6*k+2..8*k-2]`, diffs `{4*k+2, 4*k+6, ..., 8*k-6}`)\n- `E2 = (List.range (k - 2)).map (fun i => (4*k - 2*i, 4*k + 6 + 2*i))` (even positions `[2*k+6..4*k]` and `[4*k+6..6*k]`, diffs `{6, 10, ..., 4*k-6}`)\n- Even singletons `[(4*k + 2, 8*k), (2*k + 2, 2*k + 4)]` (diffs `4*k - 2`, `2`)\n- `U1 = (List.range (2*k - 1)).map (fun i => (12*k + 1 - i, 12*k + 4 + i))` (endpoints `[10*k+3..12*k+1]` and `[12*k+4..14*k+2]`, diffs `{3,5,...,4*k-1}`)\n- `U2 = (List.range (2*k - 1)).map (fun i => (10*k + 2 - i, 14*k + 5 + i))` (endpoints `[8*k+4..10*k+2]` and `[14*k+5..16*k+3]`, diffs `{4*k+3,4*k+5,...,8*k-1}`)\n- Middle singleton `(14*k + 3, 14*k + 4)` (diff `1`).\nEvery block maps bijectively onto disjoint linear arithmetic progressions (stride 1 or stride 2 with fixed parity mod 2 and mod 4), discharging all disjointness, hook-avoidance, and surjectivity goals purely by `omega`.",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.9,
+          "conjecture_id": "CONJ-0002",
+          "literature_note": "Local corpus returned no grounding hits ([]). According to the Problem #29 specification (Silvesan-Shalaby, DCC 2012), only m == 2 (mod 4), m >= 6 is classically known; the residue class m == 1 (mod 4), m >= 5 is open.",
+          "rationale": "Stage 3.5 verification passed (sound_sufficient, FP=0 on both train and holdout; TP=1 at m=5, TN=2 at m=2,3). Independent execution of the Python predicate confirms valid partitions and difference bijections for all m = 5..205 (m == 1 mod 4). Uses a clean parity-split O(1)-block affine ladder construction with k=1 base case and zero false claims.",
+          "relevance_score": 0.85,
+          "tier": "Tier A",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-0002",
+          "kind": "sufficient",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_sufficient",
+          "train": {
+            "total": 4,
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "residual_covered": 1,
+            "residual_total": 2,
+            "residual_coverage_gain": 0.5,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [
+              "NearSkolem(m=4, [6,7,3,0,5,3,6,0,7,5,2,0,2,1,1])"
+            ],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 1,
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 1,
+            "residual_covered": 0,
+            "residual_total": 0,
+            "residual_coverage_gain": 0.0,
+            "negative_pruning_rate": 0.0,
+            "false_positives": [],
+            "false_negatives": [
+              "NearSkolem(m=6, [10,11,1,1,9,0,3,7,8,3,10,0,11,9,7...])"
+            ],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T06:38:36.373514+00:00"
+    },
+    {
+      "entry_id": "HYP-0006",
+      "statement": "Complete Existence Spectrum Theorem for Problem #29 (Silvesan-Shalaby DCC 2012): An order-(2m-1) m-near Skolem sequence with three hooks at (m, 2m, 3m) exists if and only if m >= 4. Sufficiency holds for ALL m >= 4 via four explicit O(1)-block affine ladder constructions partitioning {1,...,4m-1}\\{m,2m,3m} into 2m-2 pairs realizing {1,...,2m-1}\\{m}: (a) m == 0 (mod 4), m >= 4 (CONJ-0001); (b) m == 1 (mod 4), m >= 5 (CONJ-0002); (c) m == 2 (mod 4), m >= 6 via dual-parity B0 u B1 ladders + (2k+1,2k+2) + crossing pairs (6k+2,14k+5), (6k+3,10k+3) + stride-4 core-peeling in B2 u B3; and (d) m == 3 (mod 4), m >= 7 via B0 u B1 parity splitting with crossing pairs (2,2m+1), (4k+4,12k+6) + upper ladder (2m+2+i, 4m-1-i) + stride-3 core-peeling in B2 u B3 (with explicit base cases m = 7, 11).",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 1,
+      "evidence": {
+        "formal_sketch": "Assemble the complete spectrum theorem `forall m >= 4, ExistsThreeHookedNearSkolem m` in Lean 4 by splitting on `m % 4` into 4 modular sub-theorems:\n- `m = 4*k` (`k >= 1`): proved by `CONJ-0001` (`pairsMod0`).\n- `m = 4*k + 1` (`k >= 1`): proved by `CONJ-0002` (`pairsMod1`).\n- `m = 4*k + 2` (`k >= 1`): `B0 u B1` uses `(m-1-2i, m+1+2i)` (`i != k`), `(m-2-2i, m+2+2i)` (`i != k-1`), and `(2k+1, 2k+2)` [diff 1]; crossing pairs `(6k+2, 14k+5)` [diff 2m-1] and `(6k+3, 10k+3)` [diff m-2]; for `k=1` (`m=6`) `(3m-1-i, 3m+2+i)` (`0<=i<=3`); for `k>=2`, upper ladder `(2m+1+i, 4m-2-i)` (`0<=i<=2k-3`), three bridges `(3m-4, 4m-1), (5m/2-1, 7m/2), (5m/2, 7m/2-1)`, and 4-stride peeling ladders in `B2 u B3` reducing `Q(2k+1) -> Q(2k-3)` with base cases `M in {5,7}` (3 or 5 pairs).\n- `m = 4*k + 3` (`k >= 1`): base cases `m = 7, 11` by `decide`; for `k >= 2`, `B0 u B1` uses odd-position ladder `(m-2-2i, m+2+2i)` (`0<=i<=2k`), crossing pairs `(2, 2m+1)` [diff 2m-1] and `(4k+4, 12k+6)` [diff 2m-4], even-position ladders `(4+2i, 8k+2-2i)` (`0<=i<=k-1`), `(4k+2-2i, 4k+8+2i)` (`0<=i<=k-3`), plus `(4k+6, 8k+4), (2k+4, 2k+6)`; in `B2 u B3`, upper ladder `(2m+2+i, 4m-1-i)` (`0<=i<=2k-1`), and for `k >= 3` (`L = 2k+1 >= 7`) pair `(3m+L-1, 3m+L)` [diff 1] plus 3-stride peeling ladders reducing `S(L) -> S(L-3)` (`(-(cur-2), cur+1), (-cur, cur-3), (-(cur-1), cur-4)`) shifted by `3m` down to base `remL in {6,7,8}` (5..7 constant pairs).\nEvery branch is a finite union of linear `List.range` maps over disjoint intervals/congruence classes, dischargeable via `omega` without heavy Mathlib dependencies.",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.82,
+          "conjecture_id": "CONJ-0003",
+          "literature_note": "Local corpus returned no grounding hits ([]). While m == 2 (mod 4), m >= 6 is known from Silvesan-Shalaby (DCC 2012), CONJ-0003 resolves all three open residue classes m == 0, 1, 3 (mod 4) for m >= 4 and unifies the full existence spectrum. Note that the prose 'iff m >= 4' implicitly treats m=1 (0 pairs, empty difference set) as degenerate alongside the impossible cases m=2,3.",
+          "rationale": "Stage 3.5 verification passed (sound_sufficient, train TP=2/FP=0/TN=2/FN=0, holdout TP=1/FP=0/FN=0, driving normalized_gap from 1.0 to 0.0). Independent execution confirms the 4-branch affine pair generator produces valid partitions and difference bijections for all consecutive m = 4..205 and returns False for m in {1,2,3}. Clean modular decomposition with finite base cases m=7,11 and constant remainder tables.",
+          "relevance_score": 1,
+          "tier": "Tier A",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-0003",
+          "kind": "sufficient",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_sufficient",
+          "train": {
+            "total": 4,
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "residual_covered": 2,
+            "residual_total": 2,
+            "residual_coverage_gain": 1.0,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 1,
+            "tp": 1,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "residual_covered": 0,
+            "residual_total": 0,
+            "residual_coverage_gain": 0.0,
+            "negative_pruning_rate": 0.0,
+            "false_positives": [],
+            "false_negatives": [],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T06:38:36.373521+00:00"
+    },
+    {
+      "entry_id": "HYP-0011",
+      "statement": "Exact Executable Existence Spectrum & Sequence-Array Equivalence Theorem (Problem #29, Silvesan-Shalaby DCC 2012): For all m >= 2, an order-(2m-1) m-near Skolem sequence S of length 4m-1 with three hooks at 1-indexed positions (m, 2m, 3m) (zeros strictly at m, 2m, 3m, and each d in {1,...,2m-1}\\{m} occurring at exactly two 1-indexed positions at separation d) exists if and only if m >= 4. Moreover, this canonical 1-indexed sequence predicate is formally equivalent (<->) to the pair-partition predicate IsThreeHookedNearSkolem of VER-0007, certifying m >= 4 as the exact sufficient-and-necessary executable spectrum filter.",
+      "status": "hypothesized",
+      "kind": "sufficient",
+      "tier": "Tier A",
+      "round_created": 2,
+      "evidence": {
+        "formal_sketch": "Import Frontier.Runs.Run_phase3_b3_no_peeling_2r.ThreeHookedSpectrum (no re-proving of VER-0007) in a new module Frontier.Runs.Run_phase3_b3_no_peeling_2r.ThreeHookedSequenceEquiv. Define canonical 1-indexed sequence validity IsThreeHookedNearSkolemSeq (m : Nat) (S : List Nat) : Prop := S.length = 4 * m - 1 /\\ (forall i, 1 <= i -> i <= 4 * m - 1 -> (S.getD (i - 1) 0 = 0 <-> i = m \\/ i = 2 * m \\/ i = 3 * m)) /\\ (forall d, d in nearSkolemDiffs m -> exists a b, 1 <= a /\\ a < b /\\ b <= 4 * m - 1 /\\ b - a = d /\\ forall i, 1 <= i -> i <= 4 * m - 1 -> (S.getD (i - 1) 0 = d <-> i = a \\/ i = b)) /\\ (forall i, 1 <= i -> i <= 4 * m - 1 -> S.getD (i - 1) 0 = 0 \\/ S.getD (i - 1) 0 in nearSkolemDiffs m). Define computable pairsToSeq (m : Nat) (P : List (Nat x Nat)) : List Nat := (List.range' 1 (4 * m - 1)).map (fun i => match P.find? (fun p => p.1 == i || p.2 == i) with | some p => p.2 - p.1 | none => 0). Prove: (1) pairsToSeq_spec : IsThreeHookedNearSkolem m P -> IsThreeHookedNearSkolemSeq m (pairsToSeq m P) using pairwise endpoint disjointness (nodup_flatMap_pair_disjoint) and difference Nodup; (2) seqToPairs_spec : IsThreeHookedNearSkolemSeq m S -> ExistsThreeHookedNearSkolem m by extracting the unique pair (a_d, b_d) for each d in nearSkolemDiffs m and applying IsThreeHookedNearSkolem.of_length_and_surj (passing explicit list arguments to List.toFinset_card_le, avoiding redundant post-omega/dsimp tactics per Round 1 audit feedback); (3) exists_threeHookedNearSkolemSeq_iff_pairs : ExistsThreeHookedNearSkolemSeq m <-> ExistsThreeHookedNearSkolem m; and (4) exists_threeHookedNearSkolemSeq_iff (m : Nat) (hm : 2 <= m) : ExistsThreeHookedNearSkolemSeq m <-> 4 <= m by composing (3) with VER-0007 (exists_threeHookedNearSkolem_iff).",
+        "guide": {
+          "accept": true,
+          "cleanliness_score": 0.92,
+          "conjecture_id": "CONJ-R2-01",
+          "literature_note": "No local corpus grounding hits (corpus_grounding_hits=[]). In Silvesan-Shalaby (DCC 2012, Problem #29), only m ≡ 2 (mod 4), m >= 6 was known; the remaining residue classes m ≡ 0, 1, 3 (mod 4) (m >= 4) were open and resolved in pair-partition form by VER-0007 (Frontier/Runs/Run_phase3_b3_no_peeling_2r/ThreeHookedSpectrum.lean). CONJ-R2-01 elevates this Tier A complete spectrum theorem to the canonical 1-indexed sequence-array specification IsThreeHookedNearSkolemSeq and registers the exact executable filter m >= 4.",
+          "rationale": "Passes Stage 3.5 empirical gate cleanly (verdict=sound_sufficient; train TP=2, FP=0, TN=2, FN=0, residual_coverage_gain=1.0; holdout TP=1, FP=0). Its python_predicate (int(m) >= 4) is maximally clean and closes the active_sufficient_filters=0 gap (normalized_gap 1.0 -> 0.0). Although the m >= 4 threshold itself is already proved for pair partitions in VER-0007 (exists_threeHookedNearSkolem_iff), proving the formal bijection and equivalence (<->) between IsThreeHookedNearSkolem (pair-list representation) and IsThreeHookedNearSkolemSeq (canonical 1-indexed sequence representation via pairsToSeq/seqToPairs) closes a genuine specification-adequacy gap and is non-trivial. Note: the Lean formalization should avoid relying on the cosmetic w(m) = m - 1 >= 3 renaming and focus directly on the sequence equivalence and m >= 4 spectrum theorem.",
+          "relevance_score": 0.98,
+          "tier": "Tier A",
+          "trivial_risk": false
+        },
+        "stage35": {
+          "conjecture_id": "CONJ-R2-01",
+          "kind": "sufficient",
+          "executable": true,
+          "passed_empirical_gate": true,
+          "verdict": "sound_sufficient",
+          "train": {
+            "total": 4,
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "residual_covered": 2,
+            "residual_total": 2,
+            "residual_coverage_gain": 1.0,
+            "negative_pruning_rate": 1.0,
+            "false_positives": [],
+            "false_negatives": [],
+            "runtime_errors": []
+          },
+          "holdout": {
+            "total": 1,
+            "tp": 1,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "residual_covered": 0,
+            "residual_total": 0,
+            "residual_coverage_gain": 0.0,
+            "negative_pruning_rate": 0.0,
+            "false_positives": [],
+            "false_negatives": [],
+            "runtime_errors": []
+          }
+        }
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T07:21:43.257489+00:00"
+    }
+  ],
+  "nogo_bank": [
+    {
+      "entry_id": "NOGO-0002",
+      "statement": "Small-n mirage killed by holdout: m_mod_4 <= 1",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 1,
+      "evidence": {
+        "holdout_counterexamples": [
+          "NearSkolem(m=6, [10,11,1,1,9,0,3,7,8,3,10,0,11,9,7...])"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T06:09:37.922996+00:00"
+    },
+    {
+      "entry_id": "NOGO-0003",
+      "statement": "MarginHunter refuted target/margin at n=7 (slice='full'): witness NearSkolem(m=7, [12,0,13,4,6,9,0,4,10,8,6,11,12,0,9...]) with margin=-3.0",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier C",
+      "round_created": 1,
+      "evidence": {
+        "obj_id": "NearSkolem(m=7, [12,0,13,4,6,9,0,4,10,8,6,11,12,0,9...])",
+        "scale": 7,
+        "target_holds": false,
+        "secondary_predicates": {
+          "valid_sequence": false,
+          "covered_by_thm31": false
+        },
+        "poly": null,
+        "score": -3.0,
+        "margin": -3.0,
+        "features": {
+          "m": 7,
+          "m_mod_4": 3,
+          "m_mod_8": 7,
+          "m_ge_4": true,
+          "length": 27,
+          "num_diffs": 12,
+          "pos_sum_divisible": true
+        },
+        "descriptor": [
+          7,
+          3,
+          3
+        ],
+        "covered_by_known": null
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T06:09:37.926847+00:00"
+    },
+    {
+      "entry_id": "NOGO-0009",
+      "statement": "Small-n mirage killed by holdout: m_mod_4 <= 1",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier B",
+      "round_created": 2,
+      "evidence": {
+        "holdout_counterexamples": [
+          "NearSkolem(m=6, [10,11,1,1,9,0,3,7,8,3,10,0,11,9,7...])"
+        ]
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T07:07:24.201112+00:00"
+    },
+    {
+      "entry_id": "NOGO-0010",
+      "statement": "MarginHunter refuted target/margin at n=7 (slice='full'): witness NearSkolem(m=7, [11,6,0,1,1,12,0,6,2,13,2,11,4,0,9...]) with margin=-3.0",
+      "status": "refuted",
+      "kind": "nogo",
+      "tier": "Tier C",
+      "round_created": 2,
+      "evidence": {
+        "obj_id": "NearSkolem(m=7, [11,6,0,1,1,12,0,6,2,13,2,11,4,0,9...])",
+        "scale": 7,
+        "target_holds": false,
+        "secondary_predicates": {
+          "valid_sequence": false,
+          "covered_by_thm31": false
+        },
+        "poly": null,
+        "score": -3.0,
+        "margin": -3.0,
+        "features": {
+          "m": 7,
+          "m_mod_4": 3,
+          "m_mod_8": 7,
+          "m_ge_4": true,
+          "length": 27,
+          "num_diffs": 12,
+          "pos_sum_divisible": true
+        },
+        "descriptor": [
+          7,
+          3,
+          3
+        ],
+        "covered_by_known": null
+      },
+      "lean_module": null,
+      "lean_theorems": [],
+      "created_at": "2026-12-18T07:07:24.213320+00:00"
+    }
+  ]
+}
