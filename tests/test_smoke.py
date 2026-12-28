@@ -364,6 +364,109 @@ def test_type_iii_tree_independence_poly_and_baselines() -> None:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def test_api_runner_mock_e2e() -> None:
+    import asyncio
+    import json
+    import os
+    from g_acg.orchestrator.api_runner import (
+        UsageLedger,
+        _exec_tool,
+        build_api_agent,
+        extract_json,
+        run_script_via_api,
+    )
+    from g_acg.orchestrator.prompts import FORMALIZER_EXEC_SCHEMA
+
+    # 1. Exact Token / Cache-Hit / USD metering
+    ledger = UsageLedger(pricing_tier="off_peak")
+    ledger.record(
+        "Lean Prover",
+        "deepseek-flash",
+        {
+            "prompt_tokens": 100_000,
+            "prompt_cache_hit_tokens": 80_000,
+            "completion_tokens": 10_000,
+            "completion_tokens_details": {"reasoning_tokens": 6_000},
+        },
+        tools_n=2,
+    )
+    # 20K miss * 0.15/1M + 80K hit * 0.003/1M + 10K out * 0.60/1M = 0.003 + 0.00024 + 0.006 = 0.00924
+    assert abs(ledger.totals["estimated_usd"] - 0.00924) < 1e-6, ledger.totals
+    assert ledger.totals["reasoning_tokens"] == 6_000 and ledger.totals["tool_calls"] == 2
+    assert extract_json("Sure!\n```json\n{\"ok\": true}\n```")["ok"] is True
+
+    # 2. Tool isolation sandbox & multi-turn tool-call loop
+    tmp = Path(tempfile.mkdtemp(prefix="g_acg_api_test_"))
+    old_runs_dir = os.environ.get("G_ACG_RUNS_DIR")
+    old_lean_root = os.environ.get("G_ACG_LEAN_PROJECT_ROOT")
+    try:
+        os.environ["G_ACG_RUNS_DIR"] = str(tmp / "runs")
+        os.environ["G_ACG_LEAN_PROJECT_ROOT"] = str(tmp)
+        allowed_dir = (tmp / "Frontier" / "Runs" / "Run_mock_iso").resolve()
+        outside = tmp / "Frontier" / "PegSolitaire" / "Secret.lean"
+        outside.parent.mkdir(parents=True, exist_ok=True)
+        outside.write_text("-- secret\n", encoding="utf-8")
+        aud = LeanAuditor(project_root=tmp)
+        assert "blocked" in _exec_tool("read_file", {"path": str(outside)}, allowed_dir, tmp, aud, "Frontier.Runs.Run_mock_iso.")
+        assert "blocked" in _exec_tool("write_file", {"path": str(outside), "content": "x"}, allowed_dir, tmp, aud, "Frontier.Runs.Run_mock_iso.")
+        own_file = allowed_dir / "Demo.lean"
+        assert _exec_tool("write_file", {"path": str(own_file), "content": "theorem a : True := trivial\n"}, allowed_dir, tmp, aud, "Frontier.Runs.Run_mock_iso.").startswith("OK:")
+        assert _exec_tool("edit_file", {"path": str(own_file), "target": "theorem a", "replacement": "theorem b"}, allowed_dir, tmp, aud, "Frontier.Runs.Run_mock_iso.").startswith("OK:")
+        assert "theorem b" in own_file.read_text(encoding="utf-8")
+
+        class _MockClient:
+            url = "https://mock.api/v1/chat/completions"
+            temperature = 0.2
+            seed = 7
+            def __init__(self) -> None:
+                self.step = 0
+            def chat(self, model, messages, tools=None, json_mode=False):
+                self.step += 1
+                u = {"prompt_tokens": 1000, "prompt_cache_hit_tokens": 500, "completion_tokens": 200}
+                if tools and self.step == 1:
+                    return {"choices": [{"message": {"role": "assistant", "content": "", "tool_calls": [{"id": "tc1", "type": "function", "function": {"name": "write_file", "arguments": json.dumps({"path": str(own_file), "content": "theorem c : True := trivial\n"})}}]}}], "usage": u}
+                if tools:
+                    return {"choices": [{"message": {"role": "assistant", "content": json.dumps({"status": "implemented", "target_module": "Frontier.Runs.Run_mock_iso.Demo", "file_path": str(own_file), "exported_theorems": ["c"], "blocking_subgoal": "", "abstain_reason": "", "notes": "ok"})}}], "usage": u}
+                # End-to-end G-ACG Round 1 dry run (Router -> Inducer ABSTAIN)
+                if "ROUTER" in messages[1]["content"].upper() or "kill_fast_test" in messages[1]["content"]:
+                    payload = {"confirmed_problem_type": "type_II_construction", "kill_fast_test": "test", "upgrade_trigger": "up", "downgrade_trigger": "down", "representation_shift_needed": False, "representation_shift_proposal": "", "priority_focus": "mock"}
+                else:
+                    payload = {"conjectures": [], "new_invariant_definitions": [], "abstain": True, "abstain_reason": "mock_e2e_ok"}
+                return {"choices": [{"message": {"role": "assistant", "content": json.dumps(payload)}}], "usage": u}
+
+        # Verify tool loop
+        mc = _MockClient()
+        ag = build_api_agent(mc, ledger, "deepseek-flash", "deepseek-flash", "mock_iso", tmp, max_tool_turns=4)
+        out = asyncio.run(ag(prompt="Write Demo.lean", schema=FORMALIZER_EXEC_SCHEMA, role="MockProver", model="inherit"))
+        assert out["status"] == "implemented" and "theorem c" in own_file.read_text(encoding="utf-8")
+
+        # Verify full workflow_runner.py injection via run_script_via_api
+        mc2 = _MockClient()
+        mc2.step = 10
+        usage = run_script_via_api(
+            "g_acg",
+            {"adapter": "near_skolem", "ablation": "full", "rounds": 1, "execute_lean": False, "run_id": "mock_api_e2e"},
+            mc2,
+            strong_model="deepseek-flash",
+            fast_model="deepseek-flash",
+        )
+        assert usage["totals"]["requests"] == 2
+        assert (tmp / "runs" / "mock_api_e2e" / "api_usage.json").exists()
+        summ = json.loads((tmp / "runs" / "mock_api_e2e" / "summary.json").read_text(encoding="utf-8"))
+        assert "api_usage" in summ and summ["api_usage"]["totals"]["requests"] == 2
+        print("[PASS] test_api_runner_mock_e2e")
+    finally:
+        if old_runs_dir is None:
+            os.environ.pop("G_ACG_RUNS_DIR", None)
+        else:
+            os.environ["G_ACG_RUNS_DIR"] = old_runs_dir
+        if old_lean_root is None:
+            os.environ.pop("G_ACG_LEAN_PROJECT_ROOT", None)
+        else:
+            os.environ["G_ACG_LEAN_PROJECT_ROOT"] = old_lean_root
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 if __name__ == "__main__":
     test_core_purity()
     test_poly_and_obstructions()
@@ -373,4 +476,5 @@ if __name__ == "__main__":
     test_p1_near_skolem_program_evolver_and_replay()
     test_guardrails_router_grounding_lean_and_report()
     test_type_iii_tree_independence_poly_and_baselines()
-    print("ALL G-ACG v1.0-frozen (CORE + PLUGINS + GUARDRAILS + 4 ADAPTERS + BASELINES) TESTS PASSED!")
+    test_api_runner_mock_e2e()
+    print("ALL G-ACG v1.0-frozen (CORE + PLUGINS + GUARDRAILS + 4 ADAPTERS + BASELINES + API RUNNER) TESTS PASSED!")

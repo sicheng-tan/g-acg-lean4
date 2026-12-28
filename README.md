@@ -65,7 +65,8 @@ g-acg-lean4/
 │   ├── orchestrator/            # Agentic execution frontends
 │   │   ├── prompts.py           #   Strict JSON schemas + Prove-or-Disprove prompts
 │   │   ├── workflow_runner.py   #   Path A: Native Antigravity `run_workflow` end-to-end orchestrator
-│   │   └── sdk_runner.py        #   Path B: Standalone `google-antigravity` Python SDK runner
+│   │   ├── sdk_runner.py        #   Path B: Standalone `google-antigravity` Python SDK runner
+│   │   └── api_runner.py        #   Path C: Zero-dependency OpenAI-compatible API runner (exact Token/USD)
 │   └── configs/
 │       └── ablations.json       # 4 core ablations + `all_strong_model` + `rp_acg_v1` baseline
 ├── baselines/                   # 4 fair RQ2 paper baselines (matched model/budget/LeanAuditor)
@@ -145,6 +146,33 @@ export G_ACG_CORPUS_DIR=/path/to/your/docs_or_corpus   # optional
 ```
 
 (If this repository is cloned directly inside a `mathlib4` workspace, `G_ACG_LEAN_PROJECT_ROOT` is auto-detected.)
+
+### Running via Standard OpenAI-Compatible API (Path C, Zero External Dependencies)
+
+For fully transparent, API-key-reproducible experiments with exact token, cache-hit, reasoning-token, and USD cost tracking (without modifying any `v1.0-frozen` core or workflow files), use `g_acg/orchestrator/api_runner.py` (178 lines of pure Python stdlib). It works with DeepSeek (`deepseek-flash` / `deepseek-v4-pro`), Gemini OpenAI-compatible endpoints, OpenAI, OpenRouter, or local vLLM servers, and enforces the same strict cross-run sandbox isolation across G-ACG and all baselines:
+
+```bash
+export DEEPSEEK_API_KEY="your_api_key"
+# Optional for other providers: export G_ACG_API_BASE="https://api.openai.com/v1"
+
+# 1. Run G-ACG (`full` or any ablation preset) with `deepseek-flash` (V4.1-Flash-1214)
+python3 -m g_acg.orchestrator.api_runner \
+  --script g_acg --adapter near_skolem --ablation full --rounds 2 \
+  --strong-model deepseek-flash --fast-model deepseek-flash \
+  --pricing-tier off_peak --seed 42 --run-id api_b3_flash_s42
+
+# 2. Run two-tier routing (`deepseek-v4-pro` strong + `deepseek-flash` fast)
+python3 -m g_acg.orchestrator.api_runner \
+  --script g_acg --adapter near_skolem --ablation full --rounds 2 \
+  --strong-model deepseek-v4-pro --fast-model deepseek-flash \
+  --pricing-tier off_peak --seed 42
+
+# 3. Run fair baselines (`naive_llm`, `syntax_self_play`) or ablations (`rp_acg_v1`, `no_peeling`, ...)
+python3 -m g_acg.orchestrator.api_runner --script naive_llm --adapter near_skolem --rounds 2 --seed 42
+python3 -m g_acg.orchestrator.api_runner --script g_acg --adapter near_skolem --ablation no_margin_search --rounds 2 --seed 42
+```
+
+Every API run writes a detailed per-role token & USD ledger to `runs/<run_id>/api_usage.json` and merges it into `runs/<run_id>/summary.json`.
 
 ---
 
